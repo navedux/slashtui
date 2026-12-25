@@ -1,8 +1,11 @@
 import {openApp} from '@slashtui/core/testing';
-import {describe, test} from 'vitest';
+import {describe, test, vi} from 'vitest';
 import {all, asLog, still} from './grid.js';
 
 const file = (part: string, name: string) => `./pictures/${part}/${name.replaceAll(/[^\w]+/g, '-')}.txt`;
+
+// The clock that moves spinners never ticks here, so a busy computer gives the same pictures.
+vi.useFakeTimers({toFake: ['setInterval']});
 
 // Plain text a person can read. When one changes on purpose: pnpm vitest run registry/test/pictures.test.tsx -u
 describe.concurrent('at 80 columns', () => {

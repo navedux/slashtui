@@ -1,5 +1,5 @@
 // slashtui token-status-bar 0.1.0 https://slashui.dev/docs/token-status-bar
-import {formatCost, formatCount, formatDuration, spansWidth, useElapsed, useLog, useTheme, useWidth, type Hint, type Span} from '@slashtui/core';
+import {formatCost, formatCount, formatDuration, spansWidth, useCapabilities, useElapsed, useLog, useTheme, useWidth, type Hint, type Span} from '@slashtui/core';
 import {Box} from './box.js';
 import {hintSpans, KeyHints} from './key-hints.js';
 import {Line} from './text.js';
@@ -34,6 +34,7 @@ export function TokenStatusBar(props: TokenStatusBarProps) {
   const hints = props.hints ?? [];
   const {icons, unicode} = useTheme();
   const {columns, name} = useWidth();
+  const {rows} = useCapabilities();
   const elapsed = useElapsed(status === 'working' ? startedAt : undefined);
 
   const share = contextUsed !== undefined && contextLimit ? Math.min(1, contextUsed / contextLimit) : undefined;
@@ -78,6 +79,7 @@ export function TokenStatusBar(props: TokenStatusBarProps) {
 
   const isLines = useLog(printInLogs ? `[info] ${[...facts.map(({text}) => text), context.map(({text}) => text).join('')].filter(Boolean).join(', ')}` : undefined);
   if (isLines) return <KeyHints hints={hints} />; // nobody wants to hear numbers change
+  if (rows < 10) return null; // the prompt needs what is left
   return (
     <Box width={columns} height={1} paddingX={2} justifyContent="space-between" flexShrink={0}>
       <Line spans={left} />

@@ -1,4 +1,5 @@
 import {useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore} from 'react';
+import {useScreen} from '../app/screen.js';
 import {useSession} from '../app/session.js';
 import {useFocusable, useLayer, useScope} from '../keys/hooks.js';
 import type {KeyPress} from '../keys/press.js';
@@ -83,7 +84,6 @@ export interface Prompt {
 
 /** Longer pastes are shown as one mark, and sent whole. */
 const longPaste = 10;
-const menuRows = 6;
 /** How long "Press ctrl+c again to exit" stays. */
 const leavingMs = 2000;
 /** The app gets this long to say it's busy before the next message goes out. */
@@ -139,7 +139,10 @@ export function matchCommands(commands: readonly Command[], query: string): Comm
 }
 
 export function usePrompt(options: PromptOptions): Prompt {
-  const {width, maxRows = 8, value, commands = [], mentions, modes = [], busy = false, disabled = false} = options;
+  const {rows: windowRows} = useScreen();
+  // In a low window the prompt and its menu take less, so all of it stays in view.
+  const menuRows = Math.min(6, Math.max(1, windowRows - 8));
+  const {width, value, commands = [], mentions, modes = [], busy = false, disabled = false} = options;
   const {leave} = useSession();
   const {attention, router} = useScope().region;
   const {focused, target} = useFocusable({disabled});
@@ -399,6 +402,7 @@ export function usePrompt(options: PromptOptions): Prompt {
   const hidden = useSyncExternalStore(router.subscribe, attention.coversPrompt);
 
   // Rows
+  const maxRows = Math.min(options.maxRows ?? 8, Math.max(1, windowRows - 5));
   const {rows, caret} = layoutDraft(state.draft, width, show);
   const [lastTop, setTop] = useState(0);
   const top = Math.max(0, Math.min(Math.max(lastTop, caret.row - maxRows + 1), caret.row, rows.length - maxRows));

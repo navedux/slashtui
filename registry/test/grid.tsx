@@ -15,7 +15,7 @@ export const all = (await Promise.all(files.map(async file => (await import(join
 );
 
 /** Rows whose frame isn't straight: a side that is missing, or stands somewhere else than the corner above it. */
-function crooked(rows: string[]): string[] {
+export function crooked(rows: string[]): string[] {
   const bad: string[] = [];
   let edges: [left: number, right: number] | undefined;
   for (const row of rows) {

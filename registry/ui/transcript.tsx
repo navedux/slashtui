@@ -17,6 +17,8 @@ export interface TranscriptProps {
   /** One list. Add to it, and change the last ones. What's finished goes into the terminal's history by itself. */
   entries: TranscriptEntry[];
   maxOutputLines?: number;
+  /** What stands under the last entry while the agent works, like a plan. When the window is full it gives way, so a question stays in view. */
+  children?: ReactNode;
 }
 
 /** Every call is a piece of its own, so calls can be added to a group at any time. */
@@ -33,7 +35,7 @@ const toPieces = (entries: TranscriptEntry[]): Piece[] =>
   });
 
 /** The conversation so far. To add your own kind of entry: one more line in TranscriptEntry, drawPiece and logPiece. */
-export function Transcript({entries, maxOutputLines = 8}: TranscriptProps) {
+export function Transcript({entries, maxOutputLines = 8, children}: TranscriptProps) {
   const theme = useTheme();
   const draw = (piece: Piece, at: DrawAt): Drawing => {
     const drawing = drawPiece(piece, at, theme, maxOutputLines);
@@ -43,10 +45,10 @@ export function Transcript({entries, maxOutputLines = 8}: TranscriptProps) {
     return drawing;
   };
   return (
-    <>
-      <Scrollback entries={toPieces(entries)} draw={draw} log={logPiece} />
+    <Scrollback entries={toPieces(entries)} draw={draw} log={logPiece}>
       {entries.length > 0 && <Box height={theme.gap} />}
-    </>
+      {children}
+    </Scrollback>
   );
 }
 

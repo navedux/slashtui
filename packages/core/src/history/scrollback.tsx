@@ -4,6 +4,7 @@ import {useScreen} from '../app/screen.js';
 import {useSession, type LogLine} from '../app/session.js';
 import {useSteady} from '../motion/steady.js';
 import {useFullView} from './full-view.js';
+import {giveWay} from './give-way.js';
 import {Printer} from './printer.js';
 
 export interface Block {
@@ -35,6 +36,8 @@ export interface ScrollbackProps<Entry extends {id: string}> {
   draw(entry: Entry, at: DrawAt): Drawing;
   /** What a finished entry writes in a log and for a screen reader, or null for nothing. */
   log(entry: Entry): LogLine | null;
+  /** Stands under the last entry, like a plan. When the window is full it gives way too, after the rows above it. */
+  children?: ReactNode;
 }
 
 /** The conversation so far. Rows that can't change any more go into the terminal's own history, once. */
@@ -51,19 +54,23 @@ function DrawnHistory<Entry extends {id: string}>(props: ScrollbackProps<Entry>)
   useFullView(() => <FullHistory {...props} />);
   return (
     <>
-      <Static items={printed}>
+      {/* A box that aligns to its end would move it up, and Ink cuts off what is above the top. */}
+      <Static items={printed} style={{top: 0}}>
         {({key, node}) => (
           <Box key={key} flexDirection="column">
             {node}
           </Box>
         )}
       </Static>
-      <Box flexDirection="column" flexShrink={1} overflowY="hidden" justifyContent="flex-end">
+      <Box ref={giveWay} flexDirection="column" flexShrink={1} overflowY="hidden" justifyContent="flex-end">
         {live.map(({key, node}) => (
           <Box key={key} flexShrink={0} flexDirection="column">
             {node}
           </Box>
         ))}
+        <Box flexShrink={0} flexDirection="column">
+          {props.children}
+        </Box>
       </Box>
     </>
   );
@@ -87,7 +94,7 @@ function ReadHistory<Entry extends {id: string}>(props: ScrollbackProps<Entry>) 
   return <TextHistory {...props} />;
 }
 
-function TextHistory<Entry extends {id: string}>({entries, draw, log}: ScrollbackProps<Entry>) {
+function TextHistory<Entry extends {id: string}>({entries, draw, log, children}: ScrollbackProps<Entry>) {
   const {write} = useSession();
   const written = useRef(new Set<string>());
   useEffect(() => {
@@ -99,5 +106,5 @@ function TextHistory<Entry extends {id: string}>({entries, draw, log}: Scrollbac
       if (line) write(line);
     }
   });
-  return null;
+  return children;
 }

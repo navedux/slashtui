@@ -230,7 +230,8 @@ function Window({children}: {children: ReactNode}) {
   return (
     <Box flexDirection="column" width={tooNarrow ? columns : width} maxHeight={Math.max(1, rows - 1)}>
       {tooNarrow && <Text wrap="truncate">Terminal too narrow (need {minimumColumns} columns)</Text>}
-      <Box flexDirection="column" flexShrink={1} display={tooNarrow ? 'none' : 'flex'}>
+      {/* What has the keys is at the bottom. If it still doesn't fit, its top goes. */}
+      <Box flexDirection="column" flexShrink={1} justifyContent="flex-end" display={tooNarrow ? 'none' : 'flex'}>
         {children}
       </Box>
     </Box>

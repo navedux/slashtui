@@ -1,8 +1,8 @@
 // slashtui diff-approval 0.1.0 https://slashui.dev/docs/diff-approval
-import {diffLines, languageOf, safeText, useCapabilities, useDecision, useEditor, useTheme, useViewport, type DecisionOption} from '@slashtui/core';
+import {diffLines, languageOf, safeText, useDecision, useEditor, useTheme, useViewport, type DecisionOption} from '@slashtui/core';
 import {useState} from 'react';
 import {Box, useInside} from './box.js';
-import {CardFrame} from './card-frame.js';
+import {CardFrame, useCardRoom} from './card-frame.js';
 import {Choices, fitsInRow} from './choices.js';
 import {diffRows, logDiff, sourceOf} from './diff-view.js';
 import {Line, Text} from './text.js';
@@ -31,7 +31,6 @@ export interface DiffApprovalProps {
 export function DiffApproval({filename, patch, before, after, rule, onEdit, flag, onDecision, resolved}: DiffApprovalProps) {
   const theme = useTheme();
   const openEditor = useEditor();
-  const {rows: windowRows} = useCapabilities();
   const inside = useInside();
   const diff = diffLines(sourceOf({patch, before, after}), {language: languageOf(filename)});
   // Unchanged lines before the first change and after the last one say nothing here.
@@ -45,7 +44,7 @@ export function DiffApproval({filename, patch, before, after, rule, onEdit, flag
     ...(rule ? [{value: 'always', label: `Always allow ${safeText(rule)}`, lasting: true} as const] : []),
   ];
   const stacked = !fitsInRow(options.map(({label}) => label), inside);
-  const height = Math.max(3, windowRows - 9 - (stacked ? options.length : 1));
+  const {rows: height, framed} = useCardRoom(stacked ? options.length : 1);
   const id = `${filename}\n${patch ?? after}`;
   const view = useViewport({length: lines.length, height, id});
   const [problem, setProblem] = useState<string>();
@@ -64,15 +63,13 @@ export function DiffApproval({filename, patch, before, after, rule, onEdit, flag
 
   const title = `Edit ${safeText(filename)}`;
   return (
-    <CardFrame decision={decision} title={title} titleRight={changeCount(diff, theme.icons)}>
-      {windowRows >= 10 && (
-        <Box flexDirection="column" marginBottom={1}>
-          {lines.slice(view.from, view.to).map((spans, i) => <Line key={view.from + i} spans={spans} />)}
-          {view.above + view.below > 0 && (
-            <Text tone="muted">{view.below > 0 ? `${view.below} more ${view.below === 1 ? 'line' : 'lines'}` : 'That was all of it'}</Text>
-          )}
-        </Box>
-      )}
+    <CardFrame decision={decision} title={title} titleRight={changeCount(diff, theme.icons)} framed={framed}>
+      <Box flexDirection="column" marginBottom={framed ? 1 : 0}>
+        {lines.slice(view.from, view.to).map((spans, i) => <Line key={view.from + i} spans={spans} />)}
+        {view.above + view.below > 0 && (
+          <Text tone="muted">{view.below > 0 ? `${view.below} more ${view.below === 1 ? 'line' : 'lines'}` : 'That was all of it'}</Text>
+        )}
+      </Box>
       {problem && <Line spans={[{text: `${theme.icons.error} `, tone: 'danger'}, {text: safeText(problem)}]} />}
       <Choices decision={decision} stacked={stacked} />
     </CardFrame>

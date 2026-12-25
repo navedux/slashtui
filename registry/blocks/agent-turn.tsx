@@ -32,17 +32,10 @@ export function AgentTurn({firstMessage = 'The payment test fails about one time
   const isWorking = agent.startedAt !== undefined;
   return (
     <>
-      <Transcript entries={agent.entries} />
-      {agent.thinking && (
-        <Box marginBottom={gap} flexShrink={0}>
-          <ThinkingIndicator />
-        </Box>
-      )}
-      {agent.plan.length > 0 && (
-        <Box marginBottom={gap} flexShrink={0}>
-          <PlanList title="Plan" items={agent.plan} />
-        </Box>
-      )}
+      <Transcript entries={agent.entries}>
+        {agent.thinking && <Box marginBottom={gap}><ThinkingIndicator /></Box>}
+        {agent.plan.length > 0 && <Box marginBottom={gap}><PlanList title="Plan" items={agent.plan} /></Box>}
+      </Transcript>
       {agent.asks.map(ask => <Question key={ask.id} ask={ask} />)}
       <PromptBox
         defaultValue={firstMessage}
