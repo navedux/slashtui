@@ -51,9 +51,9 @@ export function PermissionCard({title, action, risk = 'low', details = [], scope
 
   const level: Span[] = risk === 'low' ? [] : [{text: `${icons.warning} ${risk === 'high' ? 'High' : 'Medium'} risk`, tone: risk === 'high' ? 'danger' : 'warning'}];
   return (
-    <CardFrame decision={decision} title={safeText(title)} titleRight={level}>
+    <CardFrame decision={decision} title={safeText(title)} titleRight={level} tone={risk === 'high' ? 'danger' : 'accent'}>
       <Box flexDirection="column" marginBottom={windowRows < 10 ? 0 : 1}>
-        {lines.slice(view.from, view.to).map(({text, end}) => <Text key={end}>{text || ' '}</Text>)}
+        {lines.slice(view.from, view.to).map(({text, end}) => <Text key={end} bold>{text || ' '}</Text>)}
         {view.below > 0 && <Text tone="muted">{`${view.below} more ${view.below === 1 ? 'line' : 'lines'}. Read to the end to allow it`}</Text>}
         {why.length > 0 && <Box height={1} />}
         {why.map(({text}, i) => <Text key={i} tone="muted">{text || ' '}</Text>)}

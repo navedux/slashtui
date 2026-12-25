@@ -40,7 +40,7 @@ export function AgentTurn({firstMessage = 'The payment test fails about one time
       )}
       {agent.plan.length > 0 && (
         <Box marginBottom={gap} flexShrink={0}>
-          <PlanList items={agent.plan} />
+          <PlanList title="Plan" items={agent.plan} />
         </Box>
       )}
       {agent.asks.map(ask => <Question key={ask.id} ask={ask} />)}

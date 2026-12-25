@@ -1,5 +1,5 @@
 // slashtui card-frame 0.1.0 https://slashui.dev/docs/card-frame
-import {spansWidth, useOwnHints, useTheme, useWidth, type Decision, type Span} from '@slashtui/core';
+import {spansWidth, useOwnHints, useTheme, useWidth, type Decision, type Span, type Tone} from '@slashtui/core';
 import type {ReactNode} from 'react';
 import {Box} from './box.js';
 import {KeyHints} from './key-hints.js';
@@ -9,11 +9,13 @@ export interface CardFrameProps {
   decision: Pick<Decision<string>, 'visible' | 'active' | 'waiting'>;
   title: string;
   titleRight?: readonly Span[];
+  /** The colour of the frame. */
+  tone?: Tone;
   children: ReactNode;
 }
 
 /** Around everything that asks for a yes. While someone is typing it waits in one row, and leaves the keys alone. */
-export function CardFrame({decision: {visible, active, waiting}, title, titleRight = [], children}: CardFrameProps) {
+export function CardFrame({decision: {visible, active, waiting}, title, titleRight = [], tone = 'accent', children}: CardFrameProps) {
   const {icons, border} = useTheme();
   const {columns} = useWidth();
   const hints = useOwnHints();
@@ -33,7 +35,7 @@ export function CardFrame({decision: {visible, active, waiting}, title, titleRig
   const count: Span[] = waiting > 1 ? [{text: `1 of ${waiting}${titleRight.length > 0 ? '  ' : ''}`, tone: 'muted'}] : [];
   return (
     <Box flexDirection="column" flexShrink={0}>
-      <Box border focused title={title} titleRight={[...count, ...titleRight]} marginBottom={border === 'bar' ? 1 : 0}>{children}</Box>
+      <Box border tone={tone} title={title} titleRight={[...count, ...titleRight]} marginBottom={border === 'bar' ? 1 : 0}>{children}</Box>
       {hints.length > 0 && <KeyHints hints={hints} />}
     </Box>
   );

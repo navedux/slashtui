@@ -4,7 +4,7 @@ import type {ReactNode} from 'react';
 import {Box} from './box.js';
 import {drawTurn, logTurn, type TurnStatus} from './streaming-turn.js';
 import {Line, Text} from './text.js';
-import {CallRows, firstRunning, hasEnded, logCall, longestName, type ToolCall} from './tool-call-tree.js';
+import {CallRows, firstRunning, hasEnded, logCall, wordColumn, type ToolCall} from './tool-call-tree.js';
 
 export type TranscriptEntry =
   | {id: string; kind: 'user'; text: string}
@@ -22,13 +22,13 @@ export interface TranscriptProps {
 /** Every call is a piece of its own, so calls can be added to a group at any time. */
 type Piece = {id: string; gap: boolean} & (
   | Exclude<TranscriptEntry, {kind: 'tools'}>
-  | {kind: 'call'; call: ToolCall; nameWidth: number; running?: string}
+  | {kind: 'call'; call: ToolCall; column: number; running?: string}
 );
 
 const toPieces = (entries: TranscriptEntry[]): Piece[] =>
   entries.flatMap((entry, at): Piece[] => {
     if (entry.kind !== 'tools') return [{...entry, gap: at > 0}];
-    const group = {nameWidth: longestName(entry.calls), running: firstRunning(entry.calls)};
+    const group = {column: wordColumn(entry.calls), running: firstRunning(entry.calls)};
     return entry.calls.map((call, i) => ({kind: 'call', id: `${entry.id}:${call.id}`, call, gap: at > 0 && i === 0, ...group}));
   });
 
@@ -62,8 +62,8 @@ function drawPiece(piece: Piece, at: DrawAt, theme: ActiveTheme, maxOutputLines:
     case 'assistant':
       return drawTurn({...piece, role: 'assistant', content: piece.text}, at, theme);
     case 'call': {
-      const {call, nameWidth, running} = piece;
-      return one(<CallRows call={call} width={width} nameWidth={nameWidth} running={running} maxOutputLines={maxOutputLines} full={at.full} />, hasEnded(call));
+      const {call, column, running} = piece;
+      return one(<CallRows call={call} width={width} column={column} running={running} maxOutputLines={maxOutputLines} full={at.full} />, hasEnded(call));
     }
     case 'note': {
       const rows = wrapSpans([{text: safeText(piece.text), tone: piece.tone ?? 'muted'}], width - 4);

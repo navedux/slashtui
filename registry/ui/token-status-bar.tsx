@@ -23,6 +23,10 @@ export interface TokenStatusBarProps {
 }
 
 const barWidth = 8;
+/** The meter needs this many columns. */
+const meterFrom = 88;
+/** Room for four keys. It stays free, or the facts would come and go while the keys change. */
+const keysRoom = 46;
 
 /** One row, always: keys on the left, where things stand on the right. What matters least goes first when it's narrow. */
 export function TokenStatusBar(props: TokenStatusBarProps) {
@@ -33,12 +37,12 @@ export function TokenStatusBar(props: TokenStatusBarProps) {
 
   const share = contextUsed !== undefined && contextLimit ? Math.min(1, contextUsed / contextLimit) : undefined;
   const isFull = share !== undefined && share > 0.8;
-  const context: Span[] = share === undefined ? [] : [
-    {text: `${isFull ? `${icons.warning} ` : ''}${Math.round(share * 100)}%`, tone: isFull ? 'warning' : 'muted'},
-    ...(name === 'compact' ? [] : [{text: ' context', tone: isFull ? 'warning' : 'muted'} as const]),
+  // When it's narrow, it only shows once it matters.
+  const context: Span[] = share === undefined || (name === 'compact' && !isFull) ? [] : [
+    {text: `${isFull ? `${icons.warning} ` : ''}${Math.round(share * 100)}% context`, tone: isFull ? 'warning' : 'muted'},
   ];
   const filled = share === undefined ? 0 : Math.max(share > 0 ? 1 : 0, Math.round(share * barWidth));
-  const meter: Span[] = share === undefined ? [] : [
+  const meter: Span[] = share === undefined || columns < meterFrom ? [] : [
     {text: icons.filled.repeat(filled), tone: isFull ? 'warning' : 'muted'},
     {text: `${icons.empty.repeat(barWidth - filled)} `, tone: 'subtle'},
   ];
@@ -51,10 +55,10 @@ export function TokenStatusBar(props: TokenStatusBarProps) {
     {text: costUsd !== undefined && formatCost(costUsd), leaves: 3},
     {text: model, leaves: 5},
   ].filter((fact): fact is {text: string; leaves: number} => Boolean(fact.text));
-  const right = (keep: number, withMeter: boolean): Span[] =>
+  const right = (keep: number): Span[] =>
     [
       ...facts.filter(({leaves}) => leaves > keep).map(({text}): Span[] => [{text, tone: 'muted'}]),
-      ...(context.length > 0 ? [[...(withMeter ? meter : []), ...context]] : []),
+      ...(context.length > 0 ? [[...meter, ...context]] : []),
     ].flatMap((item, i) => (i > 0 ? [{text: ` ${icons.dot} `, tone: 'subtle'} as const, ...item] : item));
 
   const work: Span[] = status === 'idle' ? [] : [
@@ -64,10 +68,10 @@ export function TokenStatusBar(props: TokenStatusBarProps) {
   ];
   const taken = (spans: readonly Span[]) => (spans.length > 0 ? spansWidth(spans) + 3 : 0);
   const width = columns - 4 - taken(work);
-  // The keys someone needs right now come before the facts. Four of them are enough.
-  const firstKeys = spansWidth(hintSpans(hints, {width, unicode, max: 4}));
-  const versions = [right(0, true), ...[0, 1, 2, 3, 4, 5].map(keep => right(keep, false)), []];
-  const state = versions.find(spans => firstKeys + taken(spans) <= width) ?? [];
+  // First the keys that work here, then the facts, then the keys that work everywhere.
+  const ownKeys = spansWidth(hintSpans(hints.filter(({everywhere}) => !everywhere), {width, unicode, max: 4}));
+  const factsRoom = isFull ? Infinity : columns - 4 - keysRoom;
+  const state = [0, 1, 2, 3, 4, 5].map(right).find(spans => taken(spans) <= factsRoom && ownKeys + taken(spans) <= width) ?? [];
   const keys = hintSpans(hints, {width: width - taken(state), unicode});
   const left = [...work, ...(work.length > 0 && keys.length > 0 ? [{text: '   '}] : []), ...keys];
 

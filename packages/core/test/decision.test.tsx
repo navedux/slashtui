@@ -299,6 +299,13 @@ describe.concurrent('no, with a reason', () => {
     expect(said).toEqual(['card:no (use a loop)']);
     await app.stop();
   });
+  test('the hints say what each key does to that line', async () => {
+    const {app} = await reject();
+    expect(app.rows().at(-1)).toBe('no');
+    await app.press('use a loop');
+    expect(app.rows().at(-1)).toBe('no and send, back');
+    await app.stop();
+  });
   test('Enter on an empty line skips it, but not when it is still the same Enter', async () => {
     const {app, said} = await reject();
     await app.press(keys.enter);

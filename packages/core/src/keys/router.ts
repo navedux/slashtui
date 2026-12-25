@@ -17,6 +17,8 @@ export interface KeyBinding<Command extends string = string> {
 export interface Hint {
   keys: string | readonly string[];
   label: string;
+  /** Works wherever the focus is. These can go first when there's little room. */
+  everywhere?: boolean;
 }
 
 /** A part of the app with its own keys. The app itself is one. */
@@ -237,21 +239,21 @@ export class Router {
 
   private findHints(): Hint[] {
     const region = this.region();
-    const found = new Map<string, Set<string>>();
-    const add = (label: string, keys: readonly string[]) => {
-      const known = found.get(label) ?? new Set();
-      for (const key of keys) known.add(key);
+    const found = new Map<string, {keys: Set<string>; everywhere: boolean}>();
+    const add = (label: string, keys: readonly string[], everywhere: boolean) => {
+      const known = found.get(label) ?? {keys: new Set(), everywhere};
+      for (const key of keys) known.keys.add(key);
       found.set(label, known);
     };
     const layers = this.reachable(region);
     const typing = layers.some(layer => layer.type);
-    for (const {bindings, extraHints = []} of layers) {
+    for (const {bindings, extraHints = [], target} of layers) {
       for (const {keys, description, when, allowInTextEntry} of bindings) {
         const letter = splitCharacters(keys[0]!).length === 1;
-        if (description && (when?.() ?? true) && !(typing && letter && !allowInTextEntry)) add(description, keys.slice(0, 1));
+        if (description && (when?.() ?? true) && !(typing && letter && !allowInTextEntry)) add(description, keys.slice(0, 1), !target);
       }
-      for (const {label, keys} of extraHints) add(label, [keys].flat());
+      for (const {label, keys} of extraHints) add(label, [keys].flat(), !target);
     }
-    return Array.from(found, ([label, keys]) => ({keys: [...keys], label}));
+    return Array.from(found, ([label, {keys, everywhere}]) => ({keys: [...keys], label, ...(everywhere && {everywhere})}));
   }
 }

@@ -1,8 +1,10 @@
 import {defineTheme, textWidth, type Border} from '@slashtui/core';
 import {keys, openApp} from '@slashtui/core/testing';
-import {expect, test} from 'vitest';
+import {describe, expect, test} from 'vitest';
 import {states as approvals} from '../states/approvals.js';
-import {TokenStatusBar} from '../ui/token-status-bar.js';
+import {states as transcript} from '../states/transcript.js';
+import {PromptBox} from '../ui/prompt-box.js';
+import {TokenStatusBar, type TokenStatusBarProps} from '../ui/token-status-bar.js';
 import {ToolCallTree} from '../ui/tool-call-tree.js';
 
 test.each(['rounded', 'bar'] as Border[])('words in a %s card stop where the status row stops', async border => {
@@ -43,9 +45,80 @@ test('esc in that line goes back to the choices', async () => {
   await app.stop();
 });
 
-test('a narrow status row drops keys or facts, never both for the same room', async () => {
-  const hints = [{keys: 'esc', label: 'stop'}, {keys: 'ctrl+o', label: 'full history'}];
-  const app = await openApp(<TokenStatusBar status="working" startedAt={Date.now()} hints={hints} contextUsed={6} contextLimit={200} />, {size: [48, 10]});
-  expect(app.rows()).toEqual([expect.stringMatching(/^ {2}Working 0s {4}esc stop .*3%$/)]);
+const hints = [{keys: 'esc', label: 'stop'}, {keys: 'ctrl+o', label: 'full history', everywhere: true}];
+const status = async (columns: number, props: TokenStatusBarProps) => {
+  const app = await openApp(<TokenStatusBar status="working" startedAt={Date.now()} hints={hints} model="atlas-2" contextLimit={200} {...props} />, {size: [columns, 10]});
+  const [row = ''] = app.rows();
+  await app.stop();
+  return row;
+};
+
+describe('the status row', () => {
+  test('is silent about context when it is narrow, until that matters', async () => {
+    expect(await status(48, {contextUsed: 6})).toBe('  Working 0s    esc stop');
+    expect(await status(48, {contextUsed: 166})).toMatch(/^ {2}Working 0s {4}esc stop +! 83% context$/);
+  });
+
+  test('keeps your keys, then the facts, then the keys that work everywhere', async () => {
+    const many = [{keys: ['up', 'down'], label: 'scroll'}, {keys: ['left', 'right'], label: 'choose'}, {keys: 'enter', label: 'confirm'}, ...hints];
+    expect(await status(80, {contextUsed: 6, status: 'idle', hints: many})).toMatch(/^ {2}↑↓ scroll {3}←→ choose {3}↵ confirm {3}esc stop +atlas-2 · 3% context$/);
+  });
+
+  test('has a meter only when there is room for all of it', async () => {
+    expect(await status(80, {contextUsed: 60})).toMatch(/ atlas-2 · 30% context$/);
+    expect(await status(94, {contextUsed: 60})).toMatch(/ atlas-2 · ━━─{6} 30% context$/);
+  });
+
+  test.each([[64, ''], [80, 'atlas-2 · 18% context'], [94, 'atlas-2 · ━─────── 18% context']])('at %i columns the facts stay while the keys change', async (size, facts) => {
+    const seen = new Set<string>();
+    for (const {app: card, press = []} of [approvals['an edit']!, approvals['after no']!, approvals['while someone types']!, approvals['a risky command']!]) {
+      const app = await openApp(card, {size: [size, 30]});
+      await app.press(...press, 50);
+      const [, right = ''] = app.rows().at(-1)!.trim().split(/ {4,}/);
+      seen.add(right);
+      await app.stop();
+    }
+    expect([...seen]).toEqual([facts]);
+  });
+});
+
+/** The colour codes right before a piece of text. */
+const codesBefore = (bytes: string, text: string) => /((?:\x1b\[[\d;]*m)+)$/.exec(bytes.slice(0, bytes.lastIndexOf(text)))?.[1];
+
+test('a risky command has a red frame, and the command itself is bold', async () => {
+  const app = await openApp(approvals['a risky command']!.app, {env: {COLORTERM: 'truecolor'}});
+  const frame = codesBefore(app.bytes(), '╰');
+  expect(frame).toBe(codesBefore(app.bytes(), '! High risk'));
+  expect(codesBefore(app.bytes(), 'curl -s')).toContain('\x1b[1m');
+  await app.stop();
+  const safe = await openApp(approvals['a command']!.app, {env: {COLORTERM: 'truecolor'}});
+  expect(codesBefore(safe.bytes(), '╰')).not.toBe(frame);
+  await safe.stop();
+});
+
+test('what a command does is still there at 48 columns, cut to fit', async () => {
+  const commands = [{id: 'review', label: 'Review', hint: 'Check the changes before you commit'}, {id: 'reset', label: 'Reset', hint: 'Start over'}];
+  const app = await openApp(<PromptBox commands={commands} onSubmit={() => {}} />, {size: [48, 20]});
+  await app.press('/re', 50);
+  const rows = app.rows().filter(row => /\/re(view|set)/.test(row));
+  expect(rows).toEqual([expect.stringMatching(/\/review {4}Check the changes before y.*…$/), expect.stringMatching(/\/reset {5}Start over$/)]);
+  expect(textWidth(rows[0]!)).toBe(44); // two cells free on the right, like everything else
+  await app.stop();
+});
+
+test('ctrl+c on an empty prompt says so in plain words, with nothing beside it', async () => {
+  const app = await openApp(<PromptBox commands={[{id: 'review', label: 'Review'}]} onSubmit={() => {}} />, {env: {COLORTERM: 'truecolor'}});
+  expect(app.text()).toContain('/ commands');
+  await app.press(keys.ctrl('c'), 50);
+  expect(app.text()).toContain('Press ctrl+c again to exit');
+  expect(app.text()).not.toContain('/ commands');
+  await app.stop();
+});
+
+test('calls inside calls: all the words start in one column', async () => {
+  const app = await openApp(transcript['calls inside calls']!.app);
+  const rows = app.rows();
+  const starts = ['Look into', 'test/charge', 'Try it', 'pnpm test', 'tries'].map(words => rows.map(row => row.indexOf(words)).find(at => at >= 0));
+  expect(new Set(starts).size).toBe(1);
   await app.stop();
 });

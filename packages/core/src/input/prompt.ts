@@ -384,7 +384,7 @@ export function usePrompt(options: PromptOptions): Prompt {
     },
     type,
     isEmpty,
-    extraHints: isEmpty() && !busy ? starts : [],
+    extraHints: isEmpty() && !busy && !state.leaving ? starts : [],
   });
 
   // Cards ask here whether they may take the prompt's place.

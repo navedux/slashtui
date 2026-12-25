@@ -52,7 +52,7 @@ describe('frames and marks', () => {
   test('plain characters', () => {
     const ascii = activate(slash, {...dark, unicode: false});
     expect(ascii.frame('accent')).toEqual({borderStyle: 'classic', borderColor: '#FC9E47'});
-    expect([ascii.icons.success, ascii.icons.pointer, ascii.icons.cut]).toEqual(['+', '>', '...']);
+    expect([ascii.icons.success, ascii.icons.pointer, ascii.icons.cut]).toEqual(['v', '>', '...']);
     expect(ascii.spinner.join('')).toBe('-\\|/');
     expect([...Object.values(ascii.icons), ...ascii.spinner].join('')).toMatch(/^[\x20-\x7e]*$/);
   });

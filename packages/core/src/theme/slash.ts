@@ -59,7 +59,7 @@ export const slash: Theme = {
     compact: {pad: 1, gap: 0},
   },
   icons: {
-    success: ['✓', '+'],
+    success: ['✓', 'v'],
     error: ['✗', 'x'],
     warning: ['!', '!'],
     info: ['i', 'i'],

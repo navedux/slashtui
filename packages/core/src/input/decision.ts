@@ -142,6 +142,7 @@ export function useDecision<V extends string>(input: DecisionInput<V>): Decision
 
   const isWriting = () => store.get().writing;
   const isChoosing = () => !isWriting();
+  const answer = (options.find(({value}) => value === state.at) ?? no)?.label.toLowerCase();
   const vertical = stacked ? 'choose' : view && (view.above > 0 || view.below > 0) ? 'scroll' : undefined;
   const bindings: KeyBinding[] = [
     {keys: ['left', 'h'], command: 'left', when: isChoosing, description: stacked ? undefined : 'choose'},
@@ -152,8 +153,9 @@ export function useDecision<V extends string>(input: DecisionInput<V>): Decision
     {keys: ['pagedown'], command: 'pageDown', when: isChoosing},
     ...options.flatMap(({key}) => (key ? [{keys: [key], command: `key:${key}`, when: isChoosing}] : [])),
     ...editKeys.map(binding => ({...binding, when: isWriting})),
-    {keys: ['enter'], command: 'confirm', description: 'confirm'},
-    {keys: ['esc'], command: 'no', description: state.writing && state.why.text ? 'back' : no?.label.toLowerCase()},
+    {keys: ['enter'], command: 'confirm', description: !state.writing ? 'confirm' : state.why.text ? `${answer} and send` : answer},
+    // On an empty line Enter says it already.
+    {keys: ['esc'], command: 'no', description: !state.writing ? no?.label.toLowerCase() : state.why.text ? 'back' : undefined},
     {keys: ['ctrl+c'], command: 'stop', when: () => attention.hasPrompt},
   ];
   useLayer({

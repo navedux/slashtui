@@ -72,6 +72,18 @@ test('the first list has the focus, tab moves it, and only it gets keys', async 
   await app.stop();
 });
 
+test('hints say which keys work wherever the focus is', async () => {
+  const App = () => {
+    useKeys([{keys: ['ctrl+o'], command: 'open', description: 'open'}], () => {});
+    const focus = useFocusable();
+    useKeys([{keys: ['enter'], command: 'pick', description: 'pick'}], () => {}, {focus});
+    return <Text>{useHints().map(({label, everywhere}) => `${label}${everywhere ? ' everywhere' : ''}`).join(', ')}</Text>;
+  };
+  const app = await open(<App />);
+  expect(app.rows()).toEqual(['pick, open everywhere']);
+  await app.stop();
+});
+
 test('a modal scope keeps the keys, closes with esc, and gives the focus back', async () => {
   const said: string[] = [];
   const log = (line: string) => said.push(line);

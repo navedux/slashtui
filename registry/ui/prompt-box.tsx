@@ -24,7 +24,7 @@ export function PromptBox({placeholder = 'Ask for a change', ...options}: Prompt
         title={prompt.above > 0 ? `${prompt.above} more above` : undefined}
         titleRight={prompt.mode && [{text: prompt.mode.label, tone: 'muted'}]}
       >
-        <Draft prompt={prompt} placeholder={prompt.leaving ? 'Press ctrl+c again to exit' : placeholder} disabled={options.disabled} />
+        <Draft prompt={prompt} placeholder={placeholder} disabled={options.disabled} />
       </Box>
       {prompt.menu && <Menu menu={prompt.menu} />}
       {hints.length > 0 && <KeyHints hints={hints} />}
@@ -33,7 +33,7 @@ export function PromptBox({placeholder = 'Ask for a change', ...options}: Prompt
   );
 }
 
-function Draft({prompt: {rows, empty, caret}, placeholder, disabled}: {prompt: Prompt; placeholder: string; disabled?: boolean}) {
+function Draft({prompt: {rows, empty, caret, leaving}, placeholder, disabled}: {prompt: Prompt; placeholder: string; disabled?: boolean}) {
   const {icons} = useTheme();
   const {columns} = useWidth();
   const box = useCaret(caret && {x: caret.x + 2, y: caret.y});
@@ -42,7 +42,7 @@ function Draft({prompt: {rows, empty, caret}, placeholder, disabled}: {prompt: P
       {rows.map((row, i) => (
         <Text key={i} tone={disabled ? 'muted' : 'default'} wrap="truncate">
           <Text tone={caret ? 'default' : 'muted'}>{i === 0 ? `${icons.pointer} ` : '  '}</Text>
-          {empty ? <Text tone="muted" truncate="end" maxWidth={columns - 2}>{placeholder}</Text> : row}
+          {!empty ? row : leaving ? 'Press ctrl+c again to exit' : <Text tone="muted" truncate="end" maxWidth={columns - 2}>{placeholder}</Text>}
         </Text>
       ))}
     </Box>
@@ -63,9 +63,10 @@ function Queued({text}: {text: string}) {
 
 function Menu({menu: {kind, items, above, below, loading}}: {menu: PromptMenu}) {
   const {icons, unicode} = useTheme();
-  const {columns, name} = useWidth();
+  const {columns} = useWidth();
   const longest = Math.min(Math.max(0, ...items.map(item => textWidth(item.name))), Math.floor(columns / 2));
   const cut = (text: string, width: number) => truncateText(text, width, {position: 'middle', ascii: !unicode});
+  const hintWidth = columns - longest - 10; // two cells on both sides, the pointer, and a gap
   if (items.length === 0) {
     const words = loading ? `Looking${icons.cut}` : kind === 'commands' ? 'No command matches' : 'No file matches';
     return (
@@ -83,7 +84,7 @@ function Menu({menu: {kind, items, above, below, loading}}: {menu: PromptMenu}) 
             {item.focused ? `${icons.pointer} ` : '  '}
             {cut(item.name, longest).padEnd(longest)}
           </Text>
-          {item.hint && name !== 'compact' && <Text tone="muted">{`    ${item.hint}`}</Text>}
+          {item.hint && hintWidth >= 8 && <Text tone="muted">{`    ${truncateText(item.hint, hintWidth, {ascii: !unicode})}`}</Text>}
         </Text>
       ))}
       {below > 0 && <Text tone="muted">{`  ${below} more`}</Text>}
