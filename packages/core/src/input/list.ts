@@ -13,7 +13,8 @@ export interface ListRow {
 }
 
 export interface ListOptions<Row extends ListRow> {
-  rows: readonly Row[];
+  /** A function is asked again at every key, for rows that keys change. */
+  rows: readonly Row[] | (() => readonly Row[]);
   /** The app keeps the pointer itself. */
   at?: string;
   /** Where the pointer starts. */
@@ -36,6 +37,8 @@ export interface ListOptions<Row extends ListRow> {
   /** Keys of its own, like space to tick. */
   more?: readonly KeyBinding[];
   onMore?(command: string, row: Row | undefined, press: KeyPress): void;
+  /** Where the pointer goes when its row is gone. Without it, to the row that took its place. */
+  standIn?(id: string): string | undefined;
 }
 
 export interface List<Row extends ListRow> {
@@ -50,6 +53,8 @@ export interface List<Row extends ListRow> {
   current: Row | undefined;
   /** What someone searches for, and where the cursor is. */
   query: {text: string; x: number} | undefined;
+  /** Puts the pointer on a row. */
+  moveTo(id: string | undefined): void;
 }
 
 type Command = 'up' | 'down' | 'pageUp' | 'pageDown' | 'first' | 'last' | 'number' | 'pick' | 'clear' | 'cancel';
@@ -81,13 +86,17 @@ export function useList<Row extends ListRow>(options: ListOptions<Row>): List<Ro
   const [state, store] = useStore((): {query: Draft; at: string | undefined; index: number} => ({query: emptyDraft, at: at ?? options.start, index: 0}));
 
   const rowsNow = () => {
+    const all = typeof options.rows === 'function' ? options.rows() : options.rows;
     const query = store.get().query.text.trim();
-    return search && query ? search(options.rows, query) : options.rows;
+    return search && query ? search(all, query) : all;
   };
   /** -1 when there's nothing the pointer can be on. When its row is gone, it goes to the one that took its place. */
   const indexIn = (rows: readonly Row[]) => {
-    const found = rows.findIndex(row => row.id === store.get().at);
-    return nearest(rows, found === -1 ? store.get().index : found);
+    const {at: id, index} = store.get();
+    const placeOf = (one: string | undefined) => rows.findIndex(row => row.id === one);
+    const found = placeOf(id);
+    const other = found === -1 && id !== undefined ? placeOf(options.standIn?.(id)) : found;
+    return nearest(rows, other === -1 ? index : other);
   };
   const point = (rows: readonly Row[], index: number) => {
     const row = rows[index];
@@ -187,5 +196,9 @@ export function useList<Row extends ListRow>(options: ListOptions<Row>): List<Ro
     total: rows.length,
     current,
     query: search && {text: query.text, x: textWidth(query.text.slice(0, query.at))},
+    moveTo(id) {
+      const now = rowsNow();
+      point(now, now.findIndex(row => row.id === id));
+    },
   };
 }

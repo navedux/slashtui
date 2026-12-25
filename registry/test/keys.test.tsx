@@ -7,13 +7,16 @@ import {describe, expect, test} from 'vitest';
 import {Confirm} from '../ui/confirm.js';
 import {DiffApproval} from '../ui/diff-approval.js';
 import {HelpOverlay} from '../ui/help-overlay.js';
+import {LogView} from '../ui/log-view.js';
 import {MultiSelect} from '../ui/multi-select.js';
 import {PasswordInput} from '../ui/password-input.js';
 import {PermissionCard} from '../ui/permission-card.js';
 import {PromptBox} from '../ui/prompt-box.js';
 import {SearchableSelect} from '../ui/searchable-select.js';
 import {Select} from '../ui/select.js';
+import {Table} from '../ui/table.js';
 import {TextInput} from '../ui/text-input.js';
+import {Tree} from '../ui/tree.js';
 import {Wizard} from '../ui/wizard.js';
 import {Transcript} from '../ui/transcript.js';
 import {after, before, noop} from '../states/kit.js';
@@ -57,6 +60,7 @@ const prompt = (say: Say, more = {}) => (
     {...more}
   />
 );
+const numbered = Array.from({length: 40}, (_, i) => `Line ${i + 1}`);
 const long = Array.from({length: 40}, (_, i) => `echo line ${i}`).join('\n');
 const command = (say: Say, action = 'pnpm test') => <PermissionCard title="Run this command?" action={action} onDecision={answer => say(answer)} />;
 const edit = (say: Say, text = after) => <DiffApproval filename="charge.ts" before={before} after={text} onDecision={answer => say(answer)} />;
@@ -222,6 +226,50 @@ const parts: Record<string, Part> = {
   transcript: {
     app: () => <Transcript entries={[{id: '1', kind: 'assistant', text: 'An answer', status: 'done'}]} />,
     checks: {'ctrl+o': {press: [ctrl('o'), 100], says: ['pager: An answer']}},
+  },
+  table: {
+    app: say => <Table columns={[{key: 'name', header: 'Service'}]} rows={numbered.map(name => ({name}))} visibleCount={8} onSelect={({name}) => say(name)} />,
+    checks: {
+      down: {press: [down, enter], says: ['Line 2']},
+      j: {press: ['j', enter], says: ['Line 2']},
+      up: {press: [down, down, up, enter], says: ['Line 2']},
+      k: {press: ['jjk', enter], says: ['Line 2']},
+      pagedown: {press: [pageDown, enter], says: ['Line 7']},
+      pageup: {press: [pageDown, pageDown, pageUp, enter], says: ['Line 7']},
+      end: {press: [keys.end, enter], says: ['Line 40']},
+      home: {press: [keys.end, keys.home, enter], says: ['Line 1']},
+      enter: {press: [enter], says: ['Line 1']},
+    },
+  },
+  'log-view': {
+    app: () => <LogView lines={numbered.map(line => ({text: line}))} height={5} />,
+    checks: {
+      down: {press: [down], shows: '2 to 6 of 40'},
+      j: {press: ['j'], shows: '2 to 6 of 40'},
+      up: {press: [down, down, up], shows: '2 to 6 of 40'},
+      k: {press: ['jjk'], shows: '2 to 6 of 40'},
+      pagedown: {press: [pageDown], shows: '5 to 9 of 40'},
+      space: {press: [' '], shows: '5 to 9 of 40'},
+      pageup: {press: [pageDown, pageDown, pageUp], shows: '5 to 9 of 40'},
+      G: {press: ['G'], shows: '36 to 40 of 40'},
+      end: {press: [keys.end], shows: '36 to 40 of 40'},
+      g: {press: ['Gg'], shows: '1 to 5 of 40'},
+      home: {press: ['G', keys.home], shows: '1 to 5 of 40'},
+      f: {app: () => <LogView follow lines={numbered.map(line => ({text: line}))} height={5} />, press: [up, 'f'], shows: 'Following, 40 lines'},
+    },
+  },
+  tree: {
+    app: say => <Tree nodes={[{id: 'src', label: 'src', children: [{id: 'a', label: 'a.ts'}]}, {id: 'b', label: 'b.ts'}]} onSelect={({id}) => say(id)} />,
+    checks: {
+      down: {press: [down, enter], says: ['b']},
+      up: {press: [down, up, enter], says: ['src']},
+      right: {press: [right, right, enter], says: ['a']},
+      l: {press: ['ll', enter], says: ['a']},
+      left: {press: [right, right, left, enter], says: ['src']},
+      h: {press: ['lhh'], hides: 'a.ts'},
+      space: {press: [' '], shows: 'a.ts'},
+      enter: {press: [enter], says: ['src']},
+    },
   },
   'permission-card': {app: command, checks: card('once', 'deny', command, say => command(say, long), 'echo line 0')},
   'diff-approval': {app: edit, checks: card('approve', 'reject', edit, longEdit, 'import {post}')},

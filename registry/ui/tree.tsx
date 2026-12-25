@@ -1,0 +1,40 @@
+// slashtui tree 0.1.0 https://slashui.dev/docs/tree
+import {safeText, treeRows, truncateText, useLog, useTheme, useTree, useWidth, type TreeOptions} from '@slashtui/core';
+import {Box} from './box.js';
+import {Text} from './text.js';
+
+export interface TreeProps extends TreeOptions {
+  /** Where a log gets it. */
+  logTo?: 'stdout' | 'stderr';
+}
+
+/** Folders inside folders, or anything else inside something. Without onSelect, onToggle or onChange all of it is open. */
+export function Tree({logTo = 'stdout', ...options}: TreeProps) {
+  const {icons, unicode, reader} = useTheme();
+  const {columns} = useWidth();
+  const tree = useTree(options);
+  const plain = () => treeRows(options.nodes, () => true).map(({node, follows}) => `${follows.slice(1, -1).map(goes => (goes ? '|  ' : '   ')).join('')}${follows.length > 1 ? '+- ' : ''}${node.label}`);
+  // Someone who listens gets it as lines, unless they can choose something in it.
+  const isOpen = reader && tree.focused;
+  if (useLog(isOpen ? undefined : {to: logTo, text: plain().join('\n')}) && !isOpen) return null;
+  return (
+    <Box flexDirection="column" flexShrink={0}>
+      {tree.above > 0 && <Text tone="muted">{`  ${tree.above} more`}</Text>}
+      {tree.rows.map(({id, node, open, follows, focused}) => {
+        const lines = follows.slice(1).map((goes, i, all) => (i < all.length - 1 ? (goes ? `${icons.guide} ` : '  ') : `${goes ? icons.branch : icons.lastBranch} `)).join('');
+        const mark = open === undefined ? '' : `${open ? icons.open : icons.closed} `;
+        const icon = node.icon ? `${node.icon} ` : '';
+        const room = columns - 4 - lines.length - mark.length - icon.length;
+        return (
+          <Text key={id} wrap="truncate">
+            <Text tone="accent" bold>{focused ? `${icons.pointer} ` : '  '}</Text>
+            <Text tone="subtle">{lines}</Text>
+            <Text tone="muted">{mark}</Text>
+            <Text tone={focused ? 'accent' : node.tone} bold={focused}>{icon + truncateText(safeText(node.label), room, {position: 'middle', ascii: !unicode})}</Text>
+          </Text>
+        );
+      })}
+      {tree.below > 0 && <Text tone="muted">{`  ${tree.below} more`}</Text>}
+    </Box>
+  );
+}

@@ -1,0 +1,9 @@
+  12:04:27  info   GET /health 200 in 1 ms
+  12:04:28  warn   POST /pay is slow: 2.4 s
+  12:04:29  info   worker picked up receipt 9134
+  12:04:30  error  POST /pay 502: the bank did not answer, trying again in …
+  12:04:31  info   GET /carts/42 200 in 12 ms
+  12:04:32  info   POST /pay 200 in 180 ms
+  12:04:33  debug  cache miss for carts:42
+  Following, 24 lines
+  ↑↓ scroll

@@ -1,0 +1,2 @@
+stderr:
+[error] Couldn't load the services: The network is down, or atlas.example.com is. Try again in a minute.

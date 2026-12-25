@@ -1,0 +1,42 @@
+stdout:
+Service     Status   Requests  Region     Deployed       Owner
+service-1   live      128,403  Frankfurt  2 hours ago    Payments
+service-2   live       98,120  Virginia   yesterday      Storefront
+service-3   failing        14  Frankfurt  3 minutes ago  Payments
+service-4   asleep          0  Tokyo      last month     Data
+service-5   live      128,403  Frankfurt  2 hours ago    Payments
+service-6   live       98,120  Virginia   yesterday      Storefront
+service-7   failing        14  Frankfurt  3 minutes ago  Payments
+service-8   asleep          0  Tokyo      last month     Data
+service-9   live      128,403  Frankfurt  2 hours ago    Payments
+service-10  live       98,120  Virginia   yesterday      Storefront
+service-11  failing        14  Frankfurt  3 minutes ago  Payments
+service-12  asleep          0  Tokyo      last month     Data
+service-13  live      128,403  Frankfurt  2 hours ago    Payments
+service-14  live       98,120  Virginia   yesterday      Storefront
+service-15  failing        14  Frankfurt  3 minutes ago  Payments
+service-16  asleep          0  Tokyo      last month     Data
+service-17  live      128,403  Frankfurt  2 hours ago    Payments
+service-18  live       98,120  Virginia   yesterday      Storefront
+service-19  failing        14  Frankfurt  3 minutes ago  Payments
+service-20  asleep          0  Tokyo      last month     Data
+service-21  live      128,403  Frankfurt  2 hours ago    Payments
+service-22  live       98,120  Virginia   yesterday      Storefront
+service-23  failing        14  Frankfurt  3 minutes ago  Payments
+service-24  asleep          0  Tokyo      last month     Data
+service-25  live      128,403  Frankfurt  2 hours ago    Payments
+service-26  live       98,120  Virginia   yesterday      Storefront
+service-27  failing        14  Frankfurt  3 minutes ago  Payments
+service-28  asleep          0  Tokyo      last month     Data
+service-29  live      128,403  Frankfurt  2 hours ago    Payments
+service-30  live       98,120  Virginia   yesterday      Storefront
+service-31  failing        14  Frankfurt  3 minutes ago  Payments
+service-32  asleep          0  Tokyo      last month     Data
+service-33  live      128,403  Frankfurt  2 hours ago    Payments
+service-34  live       98,120  Virginia   yesterday      Storefront
+service-35  failing        14  Frankfurt  3 minutes ago  Payments
+service-36  asleep          0  Tokyo      last month     Data
+service-37  live      128,403  Frankfurt  2 hours ago    Payments
+service-38  live       98,120  Virginia   yesterday      Storefront
+service-39  failing        14  Frankfurt  3 minutes ago  Payments
+service-40  asleep          0  Tokyo      last month     Data

@@ -17,3 +17,23 @@ export function useLog(line: string | LogLine | null | undefined): boolean {
   });
   return isLines;
 }
+
+/**
+ * For a list that only grows: each item once, when it's new. Keep the same objects while it does.
+ * Returns true when lines take the place of drawing.
+ */
+export function useLogLines<Item extends object>(items: readonly Item[], inWords: (item: Item) => string, to: LogLine['to'] = 'stdout'): boolean {
+  const {logs, reader, write} = useSession();
+  const isLines = logs || reader;
+  const written = useRef<{last: Item | undefined; count: number}>({last: undefined, count: 0});
+  useEffect(() => {
+    if (!isLines) return;
+    const {last, count} = written.current;
+    const at = last ? items.lastIndexOf(last) : -1;
+    // An app that makes new objects every time still has a list that got longer.
+    const next = at === -1 ? Math.min(count, items.length) : at + 1;
+    for (const item of items.slice(next)) write({to, text: inWords(item)});
+    written.current = {last: items.at(-1), count: items.length};
+  });
+  return isLines;
+}

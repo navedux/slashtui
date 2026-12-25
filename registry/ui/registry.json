@@ -235,6 +235,60 @@
       "meta": {"log": "A normal unified diff on stdout."}
     },
     {
+      "name": "table",
+      "title": "Table",
+      "categories": ["data"],
+      "description": "Rows and columns. Numbers stand on the right, long cells are cut, and in a narrow window the least important columns go first. With onSelect it has a pointer. To show one and leave, use print() from @slashtui/core.",
+      "meta": {
+        "keys": [
+          {"keys": ["up", "down", "k", "j"], "does": "Moves the pointer, with onSelect"},
+          {"keys": ["pageup", "pagedown"], "does": "Moves by page"},
+          {"keys": ["home", "end"], "does": "Goes to the first or the last row"},
+          {"keys": ["enter"], "does": "Picks the row"}
+        ],
+        "log": "Every row and every column as plain text, on stdout."
+      }
+    },
+    {
+      "name": "key-value-list",
+      "title": "KeyValueList",
+      "categories": ["data"],
+      "description": "Facts about one thing, with the values lined up. In a narrow place the key stands above its value.",
+      "meta": {"log": "Region: Frankfurt, one per line, on stdout."}
+    },
+    {
+      "name": "log-view",
+      "title": "LogView",
+      "categories": ["data"],
+      "description": "A window onto a long log that's always as high, with a time and a level on every line. Follows the end while lines arrive, until someone looks back.",
+      "meta": {
+        "keys": [
+          {"keys": ["up", "down", "k", "j"], "does": "Scrolls"},
+          {"keys": ["pageup", "pagedown", "space"], "does": "Scrolls by page"},
+          {"keys": ["g", "home"], "does": "Goes to the start"},
+          {"keys": ["G", "end"], "does": "Goes to the end"},
+          {"keys": ["f"], "does": "Follows the end again, with follow"}
+        ],
+        "log": "Every line once, whole, on stdout."
+      }
+    },
+    {
+      "name": "tree",
+      "title": "Tree",
+      "categories": ["data"],
+      "description": "Folders inside folders, or anything inside something. Opens and closes with the arrows. Without onSelect, onToggle or onChange all of it is open and it takes no keys.",
+      "meta": {
+        "keys": [
+          {"keys": ["up", "down"], "does": "Moves the pointer. All the other keys of Table work too"},
+          {"keys": ["right", "l"], "does": "Opens a folder, and then goes into it"},
+          {"keys": ["left", "h"], "does": "Closes a folder, or goes up to the one around it"},
+          {"keys": ["space"], "does": "Opens or closes a folder"},
+          {"keys": ["enter"], "does": "Picks it. Without onSelect it opens or closes a folder"}
+        ],
+        "log": "All of it, open, on stdout, with |, + and - as lines."
+      }
+    },
+    {
       "name": "box",
       "title": "Box",
       "categories": ["basics"],
@@ -332,6 +386,13 @@
       "categories": ["support"],
       "description": "The rows of every list with a pointer, with quieter words beside them and how many more there are.",
       "meta": {"log": "Draws nothing. The hook of the input writes the choice."}
+    },
+    {
+      "name": "states",
+      "title": "States",
+      "categories": ["support"],
+      "description": "What to show when there's nothing to show: Skeleton while something loads, EmptyState when there's nothing yet, and ErrorState when it didn't work.",
+      "meta": {"log": "[error] Couldn't load the services: The network is down, on stderr. A Skeleton writes nothing."}
     }
   ]
 }

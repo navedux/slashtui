@@ -1,0 +1,10 @@
+  Service     Status   Requests  Region     Deployed       Owner
+  service-1   live      128,403  Frankfurt  2 hours ago    Payments
+  service-2   live       98,120  Virginia   yesterday      Storefront
+  service-3   failing        14  Frankfurt  3 minutes ago  Payments
+❯ service-4   asleep          0  Tokyo      last month     Data
+  service-5   live      128,403  Frankfurt  2 hours ago    Payments
+  service-6   live       98,120  Virginia   yesterday      Storefront
+  service-7   failing        14  Frankfurt  3 minutes ago  Payments
+  33 more
+  ↑↓ choose   ↵ confirm

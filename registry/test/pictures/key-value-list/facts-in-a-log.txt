@@ -1,0 +1,5 @@
+stdout:
+Service: atlas-api
+Address: https://atlas-api.example.com
+Status: live
+Changed in this version: A failed payment is tried again only once, and the person sees why it failed before they are asked to pay again.
