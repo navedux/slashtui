@@ -16,6 +16,8 @@ export interface ScreenState {
   held: boolean;
   /** Another program has the terminal. */
   paused: boolean;
+  /** Too narrow to draw the app. One line stands in for it. */
+  tooNarrow: boolean;
 }
 
 /** Follows the window's size, and lays out narrower while someone drags it narrower. */
@@ -24,6 +26,7 @@ export class Screen {
   private readonly listeners = new Set<() => void>();
   private narrowing = false;
   private paused = false;
+  private leaving = false;
   private timer: NodeJS.Timeout | undefined;
 
   constructor(
@@ -54,7 +57,7 @@ export class Screen {
   finish(): void {
     clearTimeout(this.timer);
     this.narrowing = false;
-    this.paused = false;
+    this.leaving = true;
     this.update();
   }
 
@@ -68,17 +71,15 @@ export class Screen {
     const columns = this.stdout.columns || 80;
     const rows = this.stdout.rows || 24;
     const full = this.fullScreen ? columns : columns - margin;
+    const tooNarrow = columns < minimumColumns && !this.leaving;
     return {
       columns,
       rows,
       width: Math.max(1, this.narrowing ? Math.floor(columns * 0.75) : full),
-      held: this.narrowing || this.isHidden(columns),
+      held: this.narrowing || this.paused || tooNarrow,
       paused: this.paused,
+      tooNarrow,
     };
-  }
-
-  private isHidden(columns: number): boolean {
-    return this.paused || columns < minimumColumns;
   }
 
   private update(change: Partial<ScreenState> = {}): void {
@@ -102,7 +103,7 @@ export class Screen {
     // Back at full width, the next drag wraps rows again. Stay narrow while that could push the live area out at the top.
     if (!this.live().hasRoom()) {
       this.timer = setTimeout(this.settled, settleMs);
-      this.update({held: this.isHidden(this.state.columns)});
+      this.update({held: this.paused || this.state.tooNarrow});
       return;
     }
     this.narrowing = false;

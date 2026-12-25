@@ -7,8 +7,8 @@ const setting = String.raw`\x1b[\]P][^\x07\x1b]*(?:\x07|\x1b\\)`;
 const position = String.raw`\x1b\[(?<row>\d+);(?<column>[2-9]\d|\d{3,})R`;
 const reply = new RegExp(`${setting}|${position}`);
 /** One of those, cut in two on its way. */
-const startOfReply = /\x1b[\]P][^\x07\x1b]*\x1b?$|\x1b\[\d+(?:;\d*)?$/;
-/** Longer than this and it was someone pressing Option+]. */
+const startOfReply = /\x1b[\]P][^\x07\x1b]*\x1b?$|\x1b\[\d+(?:;\d*)?$|\x1b\[?$/;
+/** Longer than this and it was someone pressing Esc, or Option+]. */
 const unfinishedMs = 50;
 
 export interface Keyboard {

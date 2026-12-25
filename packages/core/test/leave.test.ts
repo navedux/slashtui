@@ -77,8 +77,8 @@ describeIf('leaving in a real terminal', () => {
     expect([light.appearance, dark.appearance]).toEqual(['light', 'dark']);
   });
 
-  test.concurrent('ctrl+o opens less, q comes back, and the console works after leaving', async () => {
-    const keys: Keys = [[900, ctrlO], [2300, 'q'], [3000, ctrlC]];
+  test.concurrent('ctrl+o opens less, ctrl+c in there changes nothing, q comes back, and the console works after leaving', async () => {
+    const keys: Keys = [[900, ctrlO], [1800, ctrlC], [2300, 'q'], [3000, ctrlC]];
     const {output, code, keyboard} = await inTerminal('LESS= PAGER= node dist/spike/main.js', keys);
     expect(output).toContain('\x1b[?1049h');
     expect(output).toContain('Back in the shell.');

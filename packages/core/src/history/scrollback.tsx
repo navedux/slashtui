@@ -86,12 +86,12 @@ function FullHistory<Entry extends {id: string}>({entries, draw}: ScrollbackProp
 
 function LogHistory<Entry extends {id: string}>({entries, draw, log}: ScrollbackProps<Entry>) {
   const {write} = useSession();
-  const last = useRef<string>(undefined);
+  const written = useRef(new Set<string>());
   useEffect(() => {
-    const next = entries.findLastIndex(({id}) => id === last.current) + 1;
+    const next = entries.findLastIndex(({id}) => written.current.has(id)) + 1;
     for (const entry of entries.slice(next)) {
       if (!draw(entry, {width: Infinity, from: 0}).done) return;
-      last.current = entry.id;
+      written.current.add(entry.id);
       const line = log(entry);
       if (line) write(line.text, line.to);
     }

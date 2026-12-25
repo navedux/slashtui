@@ -93,19 +93,27 @@ export function startApp(app: ReactNode, streams: Streams, options: AppOptions =
     const showFull = async (suspend: SuspendTerminal) => {
       if (!full || screen.get().paused) return;
       const text = renderToString(provide(full()), {columns: screen.get().columns});
+      let problem: unknown;
       screen.pause(true);
       await live.rest();
       try {
         await suspend(() => pager(text + '\n'));
-      } finally {
-        live.wake();
-        screen.pause(false);
-        held?.release();
+      } catch (error) {
+        problem = error;
       }
+      live.wake();
+      screen.pause(false);
+      held?.release();
+      if (problem) console.error(problem instanceof Error ? problem.message : String(problem));
     };
+    let fullView: Promise<void> | undefined;
 
     const drawn = (
-      <Root onFull={suspend => void showFull(suspend)}>
+      <Root
+        onFull={suspend => {
+          fullView = showFull(suspend);
+        }}
+      >
         <Window>{app}</Window>
       </Root>
     );
@@ -123,6 +131,7 @@ export function startApp(app: ReactNode, streams: Streams, options: AppOptions =
 
     const finish = async (code?: number) => {
       if (code !== undefined) process.exitCode = code;
+      await fullView; // someone may still be reading
       screen.finish();
       await live.rest(); // or the terminal's last answer is typed into the shell
       await ink.waitUntilRenderFlush(); // or the last thing the app said is lost
@@ -159,13 +168,12 @@ function Root({children, onFull}: {children: ReactNode; onFull(suspend: SuspendT
 
 /** Keeps the live area inside the window. */
 function Window({children}: {children: ReactNode}) {
-  const {columns, rows, width} = useScreen();
-  const isNarrow = columns < minimumColumns;
+  const {columns, rows, width, tooNarrow} = useScreen();
   // Hidden, not removed: taking history off the tree would print all of it again.
   return (
-    <Box flexDirection="column" width={isNarrow ? columns : width} maxHeight={Math.max(1, rows - 1)}>
-      {isNarrow && <Text wrap="truncate">Terminal too narrow (need {minimumColumns} columns)</Text>}
-      <Box flexDirection="column" flexShrink={1} display={isNarrow ? 'none' : 'flex'}>
+    <Box flexDirection="column" width={tooNarrow ? columns : width} maxHeight={Math.max(1, rows - 1)}>
+      {tooNarrow && <Text wrap="truncate">Terminal too narrow (need {minimumColumns} columns)</Text>}
+      <Box flexDirection="column" flexShrink={1} display={tooNarrow ? 'none' : 'flex'}>
         {children}
       </Box>
     </Box>

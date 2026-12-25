@@ -1,6 +1,6 @@
 import {measureElement, useCursor, type DOMElement} from 'ink';
 import type {RefObject} from 'react';
-import {minimumColumns, useScreen} from '../app/screen.js';
+import {useScreen} from '../app/screen.js';
 
 /**
  * Puts the terminal's own cursor inside a box. Undefined hides it.
@@ -8,9 +8,9 @@ import {minimumColumns, useScreen} from '../app/screen.js';
  */
 export function useCaret(box: RefObject<DOMElement | null>, at: {x: number; y: number} | undefined): void {
   const {setCursorPosition} = useCursor();
-  const {columns} = useScreen();
+  const {tooNarrow} = useScreen();
   const corner = () => (box.current ? measureElement(box.current) : {x: 0, y: 0});
-  if (!at || columns < minimumColumns) {
+  if (!at || tooNarrow) {
     setCursorPosition(undefined);
     return;
   }

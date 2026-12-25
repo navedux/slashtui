@@ -27,8 +27,10 @@ const placeCursor = /(?:\x1b\[(?:\d*[ABG]|\?25[hl]))*$/;
 const columnsAhead = 8;
 /** No new size for this long: the drag is over, or it paused. */
 const quietMs = 50;
-/** A terminal that hasn't answered once by now never does. */
+/** An answer that hasn't come by now is lost. When it was the first one, this terminal never answers. */
 const patienceMs = 1000;
+/** In a narrower window, the answer looks like a key (Shift+F3). */
+const askableColumns = 20;
 /** Before someone else gets the terminal, its last answers get this long. */
 const lastAnswersMs = 200;
 
@@ -106,7 +108,7 @@ export class LiveArea {
     if (!this.visible) return;
 
     this.frozen = true;
-    if (this.asks) {
+    if (this.canAsk()) {
       this.terminal.write(whereAreWe + toColumn(this.onScreen().cell));
       this.send({sizes: []});
     }
@@ -118,8 +120,8 @@ export class LiveArea {
   answer(row: number, columns: number): void {
     const first = this.sent.shift();
     if (!first) return;
-    clearTimeout(this.patience);
     this.hasAnswered = true;
+    this.bePatient();
 
     // The window may have changed before the terminal got this. Then those sizes come first.
     let {known} = this;
@@ -206,15 +208,27 @@ export class LiveArea {
     return shown;
   }
 
-  private send(sent: Sent): void {
-    this.sent.push(sent);
-    if (!this.asks) this.giveUp();
-    else if (!this.hasAnswered && this.sent.length === 1) this.patience = setTimeout(this.neverAnswers, patienceMs);
+  private canAsk(): boolean {
+    return this.asks && this.size().columns >= askableColumns;
   }
 
-  private readonly neverAnswers = () => {
-    this.asks = false;
-    this.isSilent = true;
+  private send(sent: Sent): void {
+    this.sent.push(sent);
+    if (!this.canAsk()) this.giveUp();
+    else if (this.sent.length === 1) this.bePatient();
+  }
+
+  /** Answers can get lost on the way. Then the app goes on without them. */
+  private bePatient(): void {
+    clearTimeout(this.patience);
+    if (this.sent.length > 0) this.patience = setTimeout(this.noAnswer, patienceMs);
+  }
+
+  private readonly noAnswer = () => {
+    if (!this.hasAnswered) {
+      this.isSilent = true;
+      this.asks = false;
+    }
     this.giveUp();
     this.drawIfReady();
   };
@@ -313,7 +327,7 @@ export class LiveArea {
     say(this.terminal, startOfRedraw + hideCursor + (this.rule ? up(shown.above) + '\r' : goHome) + eraseDown);
     for (const {print} of history) say(print.stream, print.text);
     say(this.terminal, wrapOff + rows.join('\n') + wrapOn + up(rows.length - 1 - cursor.row));
-    say(this.terminal, (this.asks ? whereAreWe : '') + toColumn(cursor.column) + (frame?.cursor ? showCursor : '') + endOfRedraw);
+    say(this.terminal, (this.canAsk() ? whereAreWe : '') + toColumn(cursor.column) + (frame?.cursor ? showCursor : '') + endOfRedraw);
     for (const {stream, text} of pieces) stream.write(text);
 
     this.visible = frame !== undefined;

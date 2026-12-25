@@ -17,10 +17,17 @@ const commandNotFound = 127;
 /** Show text in the person's own pager. Resolves when they close it. */
 export function runPager(text: string, env: Record<string, string | undefined>): Promise<void> {
   return new Promise((resolve, reject) => {
-    const pager = spawn(env.PAGER || 'less -R', {shell: true, stdio: ['pipe', 'inherit', 'inherit']});
+    // exec, so that stopping it stops the pager itself and not only the shell around it.
+    const pager = spawn(`exec ${env.PAGER || 'less -R'}`, {shell: true, stdio: ['pipe', 'inherit', 'inherit']});
+    const stop = () => pager.kill();
+    const ignore = () => {}; // ctrl+c reaches us too, but in a pager it only means "stop searching"
+    process.on('SIGINT', ignore);
+    process.once('exit', stop);
     pager.stdin.on('error', () => {}); // they closed it before reading everything
     pager.on('error', reject);
     pager.on('close', code => {
+      process.off('SIGINT', ignore);
+      process.off('exit', stop);
       if (code === commandNotFound) reject(new Error(`Couldn't open ${env.PAGER || 'less'}.`));
       else resolve();
     });
