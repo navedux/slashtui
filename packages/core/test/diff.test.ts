@@ -103,3 +103,12 @@ test('counts and money', () => {
   expect([0, 999, 1000, 12_440, 99_960, 128_000, 1_240_000].map(formatCount)).toEqual(['0', '999', '1k', '12.4k', '100k', '128k', '1.2M']);
   expect([0, 0.0004, 0.042, 0.5, 1.254].map(formatCost)).toEqual(['$0', '<$0.001', '$0.042', '$0.50', '$1.25']);
 });
+
+test.each([
+  [0, '0s'],
+  [999, '0s'],
+  [4900, '4s'],
+  [64_900, '1m 04s'],
+])('%i ms that still counts is %s', (ms, text) => {
+  expect(formatDuration(ms, {whole: true})).toBe(text);
+});

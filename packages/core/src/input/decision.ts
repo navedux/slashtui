@@ -118,12 +118,14 @@ export function useDecision<V extends string>(input: DecisionInput<V>): Decision
       if (no) decide(no);
     } else if (writing && command === 'confirm') {
       if (why.text || attention.isArmed) decide(current(), why.text.trim() || undefined);
+    } else if (writing && why.text && command === 'no') {
+      // Esc never throws away what someone wrote. It's still there when they come back.
+      store.patch({writing: false});
+      attention.disarm(); // or a doubled Esc would say no
     } else if (!attention.isArmed) {
       // Held down, or meant for what was here before.
     } else if (command === 'no') {
-      // Esc never throws away what someone wrote. It's still there when they come back.
-      if (writing && why.text) store.patch({writing: false});
-      else if (no) decide(no);
+      if (no) decide(no);
     } else if (command === 'confirm') pick(current());
     else if (command === 'left') move(-1);
     else if (command === 'right') move(1);

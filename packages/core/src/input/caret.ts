@@ -1,27 +1,27 @@
 import {measureElement, useCursor, type DOMElement} from 'ink';
-import {useRef, type RefObject} from 'react';
+import {useState, type RefCallback} from 'react';
 import {useScreen} from '../app/screen.js';
 
 /**
  * Puts the terminal's own cursor inside a box: give the box the ref this returns. Undefined hides the cursor.
  * Ink reads the position while it draws, after layout, so it stays right when something above the box grows.
  */
-export function useCaret(at: {x: number; y: number} | undefined): RefObject<DOMElement | null> {
-  const box = useRef<DOMElement>(null);
+export function useCaret(at: {x: number; y: number} | undefined): RefCallback<DOMElement> {
+  // State and not a ref: Ink draws a new box before anyone can know where it is, so it has to draw once more.
+  const [box, setBox] = useState<DOMElement | null>(null);
   const {setCursorPosition} = useCursor();
   const {tooNarrow} = useScreen();
-  const corner = () => (box.current ? measureElement(box.current) : {x: 0, y: 0});
-  if (!at || tooNarrow) {
+  if (!at || !box || tooNarrow) {
     setCursorPosition(undefined);
-    return box;
+    return setBox;
   }
   setCursorPosition({
     get x() {
-      return corner().x + at.x;
+      return measureElement(box).x + at.x;
     },
     get y() {
-      return corner().y + at.y;
+      return measureElement(box).y + at.y;
     },
   });
-  return box;
+  return setBox;
 }

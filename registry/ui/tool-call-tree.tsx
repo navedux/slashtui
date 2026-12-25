@@ -1,0 +1,174 @@
+// slashtui tool-call-tree 0.1.0 https://slashui.dev/docs/tool-call-tree
+import {formatDuration, safeText, spansWidth, textWidth, truncateText, useElapsed, useLog, useTheme, useWidth, wrapText, type ActiveTheme, type Span} from '@slashtui/core';
+import {Box} from './box.js';
+import {Spinner} from './spinner.js';
+import {Line, Text} from './text.js';
+
+export interface ToolCall {
+  id: string;
+  /** "Read", "Run", "Edit". */
+  name: string;
+  /** What it works on: "src/index.ts". */
+  summary?: string;
+  status: 'pending' | 'running' | 'success' | 'error' | 'cancelled';
+  /** While it runs, the time counts from here. */
+  startedAt?: number;
+  durationMs?: number;
+  changes?: {added: number; removed: number};
+  /** A word on the right: "approved". */
+  result?: string;
+  output?: string;
+  children?: ToolCall[];
+}
+
+export interface OutputOptions {
+  showOutput?: 'none' | 'errors' | 'all';
+  maxOutputLines?: number;
+}
+
+export interface ToolCallTreeProps extends OutputOptions {
+  calls: ToolCall[];
+}
+
+/** What the agent does, one row for each call. Log: a line for each call when it ends. */
+export function ToolCallTree({calls, ...options}: ToolCallTreeProps) {
+  const {columns} = useWidth();
+  const running = firstRunning(calls);
+  return (
+    <Box flexDirection="column">
+      {calls.map(call => (
+        <Box key={call.id} flexDirection="column">
+          <CallRows call={call} width={columns} nameWidth={longestName(calls)} running={running} {...options} />
+          <CallLog call={call} />
+        </Box>
+      ))}
+    </Box>
+  );
+}
+
+function CallLog({call}: {call: ToolCall}) {
+  useLog(hasEnded(call) ? logCall(call) : undefined);
+  return null;
+}
+
+export const hasEnded = ({status}: ToolCall) => status !== 'pending' && status !== 'running';
+export const longestName = (calls: readonly ToolCall[]) => Math.max(0, ...calls.map(({name}) => textWidth(safeText(name))));
+/** The one that gets the spinner. Only one thing moves. */
+export function firstRunning(calls: readonly ToolCall[]): string | undefined {
+  return calls.find(({status}) => status === 'running')?.id;
+}
+
+export interface CallRowsProps extends OutputOptions {
+  call: ToolCall;
+  width: number;
+  /** Names in a group are padded to the longest one. */
+  nameWidth: number;
+  running?: string;
+  /** Guide lines in front of a call inside a call. */
+  guide?: string;
+  /** The full conversation: cut nothing. */
+  full?: boolean;
+}
+
+/** One call: its row, what it printed, and the calls inside it. */
+export function CallRows({call, guide = '', ...at}: CallRowsProps) {
+  const {icons} = useTheme();
+  const {width, nameWidth, running, showOutput = 'errors', maxOutputLines = 8, full = false} = at;
+  const {children = []} = call;
+  const inner = guide.replace(icons.branch, icons.guide).replace(icons.lastBranch, ' ');
+  return (
+    <>
+      <CallRow call={call} width={width} nameWidth={nameWidth} moves={call.id === running} guide={guide} />
+      {outputRows(call, {width, nameWidth, showOutput, max: full ? Infinity : maxOutputLines, full}, inner).map((text, i) => (
+        <Text key={i} tone="muted" truncate="end" maxWidth={width - 2}>{text}</Text>
+      ))}
+      {children.map((child, i) => (
+        <CallRows
+          {...at}
+          key={child.id}
+          call={child}
+          nameWidth={longestName(children)}
+          guide={`${inner || '  '}${i === children.length - 1 ? icons.lastBranch : icons.branch} `}
+        />
+      ))}
+    </>
+  );
+}
+
+const marks = {pending: 'waiting', running: 'current', success: 'success', error: 'error', cancelled: 'stopped'} as const;
+const tones = {pending: 'muted', running: 'default', success: 'success', error: 'danger', cancelled: 'muted'} as const;
+
+function CallRow({call, width, nameWidth, moves, guide}: {call: ToolCall; width: number; nameWidth: number; moves: boolean; guide: string}) {
+  const theme = useTheme();
+  const elapsed = useElapsed(moves ? call.startedAt : undefined);
+  // A quick call never shows a time that is gone before anyone can read it.
+  const time = elapsed > 0 ? formatDuration(elapsed, {whole: true}) : call.durationMs !== undefined && formatDuration(call.durationMs);
+  const right = rightSide(call, time, theme);
+  const name = safeText(call.name).padEnd(nameWidth);
+  const room = width - 2 - textWidth(guide) - 2 - textWidth(name) - 2 - (right.length > 0 ? spansWidth(right) + 2 : 0);
+  return (
+    <Box width={width} paddingRight={2} justifyContent="space-between">
+      <Text wrap="truncate">
+        <Text tone="subtle">{guide}</Text>
+        {moves ? <Spinner /> : <Text tone={tones[call.status]}>{theme.icons[marks[call.status]]}</Text>}
+        <Text tone="muted">{` ${name}  `}</Text>
+        {truncateText(oneLine(call.summary ?? ''), Math.max(1, room), {position: 'middle', ascii: !theme.unicode})}
+      </Text>
+      {right.length > 0 && <Line spans={right} />}
+    </Box>
+  );
+}
+
+const oneLine = (text: string) => safeText(text).replaceAll(/\s*\n\s*/g, ' ');
+
+function rightSide({changes, result, status}: ToolCall, time: string | false, {icons}: ActiveTheme): Span[] {
+  const words = [result, status === 'cancelled' && !result && 'stopped', time].filter(Boolean).join('  ');
+  return [
+    ...(changes ? changeCount(changes, icons) : []),
+    ...(changes && words ? [{text: '  '}] : []),
+    ...(words ? [{text: words, tone: 'muted'} as const] : []),
+  ];
+}
+
+export const changeCount = ({added, removed}: {added: number; removed: number}, icons: ActiveTheme['icons']): Span[] => [
+  {text: `${icons.added}${added}`, tone: 'success'},
+  {text: ' '},
+  {text: `${icons.removed}${removed}`, tone: 'danger'},
+];
+
+interface OutputAt {
+  width: number;
+  nameWidth: number;
+  showOutput: 'none' | 'errors' | 'all';
+  max: number;
+  full: boolean;
+}
+
+/** Running: the latest line. Ended: the first ones, and how many more there are. */
+function outputRows({status, output, children}: ToolCall, {width, nameWidth, showOutput, max, full}: OutputAt, guide: string): string[] {
+  const isShown = full || showOutput === 'all' || status === 'running' || (showOutput === 'errors' && status === 'error');
+  if (!output?.trim() || !isShown || (showOutput === 'none' && !full)) return [];
+  // Under the words, unless there's little room or calls hang below it.
+  const indent = (guide || (children?.length ? '  ' : '')) + ' '.repeat(width < 60 ? 4 : nameWidth + 4);
+  const lines = safeText(output).trim().split('\n');
+  const room = width - 2 - textWidth(indent);
+  if (full) return lines.flatMap(line => wrapText(line, room).map(({text}) => indent + text));
+  if (status === 'running') return [indent + lines.at(-1)!];
+  const more = lines.length - max;
+  return [...lines.slice(0, max).map(line => indent + line), ...(more > 0 ? [`${indent}${more} more ${more === 1 ? 'line' : 'lines'}, ctrl+o`] : [])];
+}
+
+const words = {pending: 'waiting', running: 'info', success: 'ok', error: 'error', cancelled: 'warn'} as const;
+
+/** `[ok] Read src/index.ts (12ms)`. The calls inside it come first. */
+export function logCall(call: ToolCall): string {
+  const {name, summary, status, durationMs, changes, result, output, children = []} = call;
+  const facts = [
+    changes && `+${changes.added} -${changes.removed}`,
+    result ?? (status === 'cancelled' ? 'stopped' : undefined),
+    durationMs !== undefined && formatDuration(durationMs),
+  ].filter(Boolean);
+  const reason = status === 'error' && output?.trim() ? `: ${safeText(output).trim().split('\n')[0]}` : '';
+  const line = `[${words[status]}] ${[oneLine(name), oneLine(summary ?? ''), facts.length > 0 && `(${facts.join(', ')})`].filter(Boolean).join(' ')}${reason}`;
+  return [...children.map(logCall), line].join('\n');
+}

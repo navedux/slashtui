@@ -1,0 +1,64 @@
+// slashtui permission-card 0.1.0 https://slashui.dev/docs/permission-card
+import {safeText, useCapabilities, useDecision, useLog, useTheme, useViewport, wrapText, type DecisionOption, type Risk, type Span} from '@slashtui/core';
+import {Box, useInside} from './box.js';
+import {CardFrame} from './card-frame.js';
+import {Choices, fitsInRow} from './choices.js';
+import {Text} from './text.js';
+
+export type PermissionScope = 'once' | 'session' | 'always' | 'deny';
+
+export interface PermissionCardProps {
+  /** "Run this command?" */
+  title: string;
+  /** What exactly: "pnpm test charge". Always shown whole. */
+  action: string;
+  risk?: Risk;
+  /** Where it runs, what it could change. */
+  details?: string[];
+  /** Which answers to offer. By default all that the risk and `rule` allow. */
+  scopes?: PermissionScope[];
+  /** What a lasting yes covers: "pnpm test". Without it there is no lasting choice. */
+  rule?: string;
+  /** The command line option that answers it. Logs name it. */
+  flag?: string;
+  onDecision(scope: PermissionScope, why?: string): void;
+  /** Already answered: nothing on screen, logs print it. */
+  resolved?: PermissionScope;
+}
+
+/** Something that needs a yes before it happens. High risk starts on "no". */
+export function PermissionCard({title, action, risk = 'low', details = [], scopes, rule, flag, onDecision, resolved}: PermissionCardProps) {
+  const {icons} = useTheme();
+  const {rows: windowRows} = useCapabilities();
+  const inside = useInside();
+  // Nothing hides in a command: invisible characters show as marks.
+  const lines = wrapText(safeText(action, {reveal: true}), inside);
+  const why = windowRows < 10 ? [] : details.flatMap(detail => wrapText(safeText(detail), inside));
+
+  const covers = rule && safeText(rule);
+  const all: DecisionOption<PermissionScope>[] = [
+    {value: 'once', label: 'Allow once', key: 'y'},
+    ...(covers ? [{value: 'session', label: `Allow ${covers} for this session`, lasting: true} as const, {value: 'always', label: `Always allow ${covers}`, lasting: true} as const] : []),
+    {value: 'deny', label: 'Deny', key: 'n', cancels: true, asksWhy: true},
+  ];
+  const options = all.filter(({value, lasting}) => (!scopes || scopes.includes(value)) && !(risk === 'high' && lasting));
+  const stacked = !fitsInRow(options.map(({label}) => label), inside);
+  const height = Math.max(1, windowRows - (windowRows < 10 ? 6 : 9) - why.length - (stacked ? options.length : 1));
+  const id = `${title}\n${action}`;
+  const view = useViewport({length: lines.length, height, id});
+  useLog(`${safeText(title)} ${safeText(action, {reveal: true})}${resolved ? `\n[ok] ${resolved === 'deny' ? 'Denied' : 'Allowed'}` : ''}`);
+  const decision = useDecision({id, options, risk, resolved, flag, view, stacked, seen: view.sawEnd, onDecide: onDecision});
+
+  const level: Span[] = risk === 'low' ? [] : [{text: `${icons.warning} ${risk === 'high' ? 'High' : 'Medium'} risk`, tone: risk === 'high' ? 'danger' : 'warning'}];
+  return (
+    <CardFrame decision={decision} title={safeText(title)} titleRight={level}>
+      <Box flexDirection="column" marginBottom={windowRows < 10 ? 0 : 1}>
+        {lines.slice(view.from, view.to).map(({text, end}) => <Text key={end}>{text || ' '}</Text>)}
+        {view.below > 0 && <Text tone="muted">{`${view.below} more ${view.below === 1 ? 'line' : 'lines'}. Read to the end to allow it`}</Text>}
+        {why.length > 0 && <Box height={1} />}
+        {why.map(({text}, i) => <Text key={i} tone="muted">{text || ' '}</Text>)}
+      </Box>
+      <Choices decision={decision} stacked={stacked} />
+    </CardFrame>
+  );
+}

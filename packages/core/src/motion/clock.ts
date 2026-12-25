@@ -33,13 +33,9 @@ export function useFrame(active = true): number {
   return useSyncExternalStore(moves ? subscribe : never, () => (moves ? step : 0));
 }
 
-/** Milliseconds since `startedAt`. With reduced motion it counts whole seconds. */
+/** Milliseconds since `startedAt`, in whole seconds: nobody can read a tenth that keeps changing. */
 export function useElapsed(startedAt: number | undefined): number {
-  const {still, logs} = useSession();
+  const {logs} = useSession();
   const counts = startedAt !== undefined && !logs;
-  return useSyncExternalStore(counts ? subscribe : never, () => {
-    if (!counts) return 0;
-    const elapsed = Math.max(0, now - startedAt);
-    return still ? Math.floor(elapsed / 1000) * 1000 : elapsed;
-  });
+  return useSyncExternalStore(counts ? subscribe : never, () => (counts ? Math.floor(Math.max(0, now - startedAt) / 1000) * 1000 : 0));
 }

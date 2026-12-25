@@ -7,12 +7,14 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "pnpm --filter @slashtui/core build",
-    "typecheck": "tsc -p packages/core/tsconfig.json --noEmit",
+    "build": "pnpm --filter @slashtui/core build && pnpm --filter @slashtui/registry build",
+    "typecheck": "pnpm build",
     "lint": "oxlint --deny-warnings",
     "test": "vitest run",
     "spike": "pnpm build && node packages/core/dist/spike/main.js",
-    "verify": "node scripts/verify.mjs"
+    "verify": "node scripts/verify.mjs",
+    "look": "pnpm build && node scripts/look.mjs",
+    "shots": "pnpm build && node scripts/shots.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

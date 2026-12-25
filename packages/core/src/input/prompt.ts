@@ -353,7 +353,7 @@ export function usePrompt(options: PromptOptions): Prompt {
     {keys: ['tab'], command: 'complete', when: hasItems, description: 'complete'},
     {keys: ['enter'], command: 'pick', when: hasItems, description: menu?.kind === 'mentions' ? 'add' : 'run'},
     {keys: ['esc'], command: 'closeMenu', when: hasMenu, description: 'close'},
-    {keys: ['tab'], command: 'answer', when: () => attention.count > 0, description: 'answer'},
+    {keys: ['tab'], command: 'answer', when: () => attention.count > 0}, // the waiting card says so itself
     {keys: ['esc'], command: 'stop', when: () => busy, description: hasMenu() ? undefined : 'stop'},
     {keys: ['enter'], command: 'send', description: isEmpty() || hasMenu() ? undefined : busy ? 'send next' : 'send'},
     {keys: ['alt+enter', 'shift+enter', 'ctrl+j'], command: 'newLine'},

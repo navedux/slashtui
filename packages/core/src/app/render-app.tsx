@@ -111,6 +111,7 @@ export function startApp(app: ReactNode, streams: Streams, options: AppOptions =
       logs,
       appearance: logs ? 'dark' : await findAppearance({setting: options.appearance, env, ask: keyboard?.ask}),
       capabilities,
+      env,
       still: logs || options.reducedMotion === true || env.SLASHTUI_REDUCED_MOTION === '1',
       write(line, to) {
         (to === 'stdout' ? stdout : stderr).write(line + '\n');

@@ -17,6 +17,8 @@ export interface TestTerminal {
   resize(columns: number, rows: number): Promise<void>;
   /** Waits until the app has nothing left to draw, or exactly as long as you say. */
   settle(ms?: number): Promise<void>;
+  /** The emulator itself, for colours: `emulator.buffer.active.getLine(0)?.getCell(0)?.getFgColor()`. */
+  emulator: xterm.Terminal;
 }
 
 export interface TestTerminalOptions {
@@ -131,5 +133,6 @@ export function makeTerm(columns: number, rows: number, {delay = 0}: TestTermina
       await flush();
     },
     settle,
+    emulator: term,
   };
 }

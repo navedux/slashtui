@@ -1,5 +1,7 @@
-/** `12ms`, `4.2s`, `12s`, `1m 04s`. One decimal under ten seconds, none after that. */
-export function formatDuration(ms: number): string {
+/** `12ms`, `4.2s`, `12s`, `1m 04s`. One decimal under ten seconds, none after that. `whole` is for a time that still counts: `0s`, `4s`. */
+export function formatDuration(ms: number, {whole: isWhole = false}: {whole?: boolean} = {}): string {
+  if (isWhole && ms < 60_000) return `${Math.floor(ms / 1000)}s`;
+  if (isWhole) return formatDuration(Math.floor(ms / 1000) * 1000);
   if (Math.round(ms) < 1000) return `${Math.round(ms)}ms`;
   const seconds = ms / 1000;
   if (Number(seconds.toFixed(1)) < 10) return `${seconds.toFixed(1)}s`;

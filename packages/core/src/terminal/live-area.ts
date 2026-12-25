@@ -29,6 +29,7 @@ const columnsAhead = 8;
 const quietMs = 50;
 /** An answer that hasn't come by now is lost. When it was the first one, this terminal never answers. */
 const patienceMs = 1000;
+const readingMs = 100;
 /** In a narrower window, the answer looks like a key (Shift+F3). */
 const askableColumns = 20;
 /** Before someone else gets the terminal, its last answers get this long. */
@@ -221,7 +222,11 @@ export class LiveArea {
   /** Answers can get lost on the way. Then the app goes on without them. */
   private bePatient(): void {
     clearTimeout(this.patience);
-    if (this.sent.length > 0) this.patience = setTimeout(this.noAnswer, patienceMs);
+    if (this.sent.length === 0) return;
+    this.patience = setTimeout(() => {
+      // An app that was busy all this time runs its timers before it reads. The answer may be right there.
+      this.patience = setTimeout(this.noAnswer, readingMs);
+    }, patienceMs);
   }
 
   private readonly noAnswer = () => {

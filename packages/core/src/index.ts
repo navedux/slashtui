@@ -1,6 +1,7 @@
 // Starting and leaving
 export {renderApp, useExit, type AppOptions, type RunningApp} from './app/render-app.js';
 export {useCapabilities, type Capabilities} from './app/capabilities.js';
+export {useEditor} from './app/editor.js';
 export {useLog} from './app/log.js';
 export {useWidth, WidthProvider, type Width, type WidthName} from './app/width.js';
 export type {ColorLevel, TerminalCapabilities} from './terminal/capabilities.js';
@@ -42,6 +43,7 @@ export {
 
 // Typing, choosing and deciding
 export {useCaret} from './input/caret.js';
+export {layoutDraft, type Draft, type DraftLayout, type DraftRow} from './input/draft.js';
 export {
   useDecision,
   type Decision,

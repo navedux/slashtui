@@ -8,6 +8,7 @@ export interface Session {
   logs: boolean;
   appearance: Appearance;
   capabilities: TerminalCapabilities;
+  env: Record<string, string | undefined>;
   /** Nothing moves: the person asked for that, or this is a log. */
   still: boolean;
   write(line: string, to: 'stdout' | 'stderr'): void;
