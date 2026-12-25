@@ -1,4 +1,11 @@
+// Starting and leaving
 export {renderApp, useExit, type AppOptions, type RunningApp} from './app/render-app.js';
+export {useCapabilities, type Capabilities} from './app/capabilities.js';
+export {useLog} from './app/log.js';
+export {useWidth, WidthProvider, type Width, type WidthName} from './app/width.js';
+export type {ColorLevel, TerminalCapabilities} from './terminal/capabilities.js';
+
+// History
 export {
   Scrollback,
   type Block,
@@ -7,5 +14,58 @@ export {
   type LogLine,
   type ScrollbackProps,
 } from './history/scrollback.js';
+
+// Theme
+export {defineTheme, type Room, type Theme, type ThemeInput} from './theme/define.js';
+export {slash} from './theme/slash.js';
+export {ThemeProvider, useTheme, type ThemeProviderProps} from './theme/provider.js';
+export type {ActiveTheme, FrameStyle, TextStyle} from './theme/active.js';
+export type {Ansi16Name, Band, Border, ColorRow, Density, IconName, Role, Style, Tone} from './theme/roles.js';
+
+// Time
+export {useElapsed, useFrame} from './motion/clock.js';
+
+// Keys
+export {
+  FocusScope,
+  useFocusable,
+  useHints,
+  useKeys,
+  useOwnHints,
+  type Focus,
+  type FocusScopeProps,
+  type Hint,
+  type KeyBinding,
+  type KeyPress,
+  type KeysOptions,
+} from './keys/hooks.js';
+
+// Typing, choosing and deciding
+export {useCaret} from './input/caret.js';
+export {
+  useDecision,
+  type Decision,
+  type DecisionInput,
+  type DecisionOption,
+  type Risk,
+} from './input/decision.js';
+export {
+  matchCommands,
+  usePrompt,
+  type Command,
+  type Mention,
+  type Prompt,
+  type PromptMenu,
+  type PromptMessage,
+  type PromptOptions,
+} from './input/prompt.js';
+export {useViewport, type Viewport, type ViewportOptions} from './input/viewport.js';
+
+// Text
+export {codeLines, languageOf} from './text/code.js';
+export {diffLines, type Diff, type DiffGap, type DiffLine, type DiffOptions, type DiffRow, type DiffSource} from './text/diff.js';
+export {markdownLines, type Line, type MarkdownAt} from './text/markdown.js';
+export {formatCost, formatCount, formatDuration} from './text/numbers.js';
 export {safeText, type SafeOptions} from './text/safe.js';
-export {textWidth, truncateText, wrapText, type Row, type TruncateOptions} from './text/width.js';
+export {plainText, sliceSpans, spansWidth, wrapHanging, wrapSpans, type Span, type SpanRow} from './text/spans.js';
+export {splitCharacters, textWidth, truncateText, wrapText, type Row, type TruncateOptions} from './text/width.js';

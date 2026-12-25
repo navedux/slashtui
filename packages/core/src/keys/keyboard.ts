@@ -18,6 +18,8 @@ export interface Keyboard {
   onPosition(row: number, column: number): void;
   /** Write a question to the terminal. Undefined when no answer matches in time. A later answer is dropped. */
   ask(question: string, answer: RegExp, timeoutMs: number): Promise<RegExpExecArray | undefined>;
+  /** Stop reading, because another program gets the keys now. Adding a listener starts it again. */
+  rest(): Promise<void>;
   close(): void;
 }
 
@@ -101,6 +103,12 @@ export function openKeyboard(source: NodeJS.ReadStream, stdout: Pick<NodeJS.Writ
         source.addListener('readable', readSource);
         stdout.write(text);
       }),
+    // Ink only takes its listener away. Node would go on reading, and swallow the first key meant for the other program.
+    async rest() {
+      await new Promise(process.nextTick); // the stream notices one tick later that nobody listens
+      source.pause();
+      await new Promise(process.nextTick);
+    },
     close() {
       clearTimeout(timer);
       source.setRawMode(false);

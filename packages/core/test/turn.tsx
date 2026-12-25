@@ -1,5 +1,5 @@
-import {Box, Text, type DOMElement} from 'ink';
-import {useEffect, useRef, useState} from 'react';
+import {Box, Text} from 'ink';
+import {useEffect, useState} from 'react';
 import {startApp} from '../src/app/render-app.js';
 import {useScreen} from '../src/app/screen.js';
 import {useCaret} from '../src/input/caret.js';
@@ -37,8 +37,7 @@ export function Turn({look, controls}: {look: Look; controls: Controls}) {
 
 export function Prompt({look, draft}: {look: Look; draft: string}) {
   const {width} = useScreen();
-  const box = useRef<DOMElement>(null);
-  useCaret(box, {x: 4 + draft.length, y: look === 'frame' ? 1 : 0});
+  const box = useCaret({x: 4 + draft.length, y: look === 'frame' ? 1 : 0});
   const line = '─'.repeat(width - 2);
   const rows = look === 'frame' ? [`╭${line}╮`, `│ ❯ ${draft}`.padEnd(width - 1) + '│', `╰${line}╯`] : [`┃ ❯ ${draft}`];
   return <Box ref={box} flexDirection="column" flexShrink={0}>{rows.map((row, i) => <Text key={i} wrap="truncate">{row}</Text>)}<Text>  Working   esc stop</Text></Box>;

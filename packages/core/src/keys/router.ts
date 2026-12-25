@@ -134,6 +134,22 @@ export class Router {
 
   hints = (): readonly Hint[] => this.shown;
 
+  private statusRows = 0;
+
+  get hasStatusRow(): boolean {
+    return this.statusRows > 0;
+  }
+
+  /** Someone shows the hints now. Returns the way to say they stopped. */
+  showsHints(): () => void {
+    this.statusRows++;
+    this.changed();
+    return () => {
+      this.statusRows--;
+      this.changed();
+    };
+  }
+
   readonly subscribe = (listener: () => void) => {
     this.listeners.add(listener);
     return () => {

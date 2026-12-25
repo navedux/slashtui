@@ -90,10 +90,19 @@ export function useLayer({active = true, type, isEmpty, extraHints, target, ...r
   useLayoutEffect(() => router.add('layers', layer), [router, layer]);
 }
 
+const nothing: readonly Hint[] = [];
+
 /** The keys that work right now, for a status row or a help screen. */
 export function useHints(): readonly Hint[] {
   const {router} = useScope();
+  useLayoutEffect(() => router.showsHints(), [router]);
   return useSyncExternalStore(router.subscribe, router.hints);
+}
+
+/** For a part that shows its own hints, but only when no status row does that already. */
+export function useOwnHints(): readonly Hint[] {
+  const {router} = useScope();
+  return useSyncExternalStore(router.subscribe, () => (router.hasStatusRow ? nothing : router.hints()));
 }
 
 /** Run something after every draw without keeping an old copy of it. */

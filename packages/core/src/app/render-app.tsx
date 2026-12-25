@@ -97,7 +97,10 @@ export function startApp(app: ReactNode, streams: Streams, options: AppOptions =
       screen.pause(true);
       await live.rest();
       try {
-        await suspend(program);
+        await suspend(async () => {
+          await keyboard?.rest();
+          await program();
+        });
       } finally {
         live.wake();
         screen.pause(false);
