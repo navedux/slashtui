@@ -1,0 +1,6 @@
+stdout:
+I would start with
+
+stderr:
+[info] You switched to atlas-2
+[error] The connection was lost. Try again.

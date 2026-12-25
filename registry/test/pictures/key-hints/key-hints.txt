@@ -1,0 +1,2 @@
+  ↑↓ choose   ↵ confirm   esc back
+  ctrl+a something   ctrl+b something   ctrl+c something   ? more

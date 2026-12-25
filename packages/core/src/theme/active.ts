@@ -2,7 +2,7 @@ import type {BoxProps, TextProps} from 'ink';
 import type {Appearance} from '../terminal/appearance.js';
 import type {ColorLevel} from '../terminal/capabilities.js';
 import type {Theme} from './define.js';
-import {bandRoles, type Band, type Border, type Density, type IconName, type Role, type Style, type Tone} from './roles.js';
+import {bandRoles, isStyle, type Band, type Border, type Density, type IconName, type Role, type Style, type Tone} from './roles.js';
 
 /** What the theme is drawn on. */
 export interface Surface {
@@ -33,12 +33,13 @@ export interface ActiveTheme extends Surface {
 
 const inkBorders = {rounded: 'round', single: 'single', double: 'double', bold: 'bold'} as const;
 const columnOf: Record<ColorLevel, 0 | 1 | 2 | 3> = {truecolor: 0, ansi256: 1, ansi16: 2, none: 3};
-const styles: Record<Style, TextStyle> = {
+const looks: Record<Style, TextStyle> = {
   plain: {},
   bold: {bold: true},
   dim: {dimColor: true},
   underline: {underline: true},
   inverse: {inverse: true},
+  'bold inverse': {bold: true, inverse: true},
 };
 
 export function activate(theme: Theme, surface: Surface): ActiveTheme {
@@ -50,7 +51,7 @@ export function activate(theme: Theme, surface: Surface): ActiveTheme {
     const value = colors[role][columnOf[colorLevel]];
     if (value === null) return {style: {}};
     if (typeof value === 'number') return {color: `ansi256(${value})`, style: {}};
-    if (Object.hasOwn(styles, value)) return {style: styles[value as Style]};
+    if (isStyle(value)) return {style: looks[value]};
     return {color: value, style: {}};
   };
 

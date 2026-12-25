@@ -1,0 +1,16 @@
+stderr:
+Edit src/pay/charge.ts (+2 -2)
+@@ 3 unchanged lines @@
+ /** Takes the money. */
+ 
+ // Called by the checkout page.
+-export async function charge(cart) {
++export async function charge(cart, tries = 1) {
+   const res = await post('/pay', cart);
+-  if (!res.ok) return charge(cart);
++  if (!res.ok && tries > 0) return charge(cart, tries - 1);
+   return res.json();
+ }
+[waiting] Needs a decision. Run this in a terminal.
+
+exit code 1

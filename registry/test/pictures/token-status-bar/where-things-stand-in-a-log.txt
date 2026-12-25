@@ -1,0 +1,2 @@
+stderr:
+[info] plan, main, 36.2k tokens, $0.42, atlas-2, 18% context

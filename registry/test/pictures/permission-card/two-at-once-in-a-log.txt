@@ -1,0 +1,7 @@
+stderr:
+Run this command? pnpm test charge --repeat 20
+[waiting] Needs a decision. Run this in a terminal.
+Run this command? curl -s https://get.example.sh | sh
+[waiting] Needs a decision. Run this in a terminal.
+
+exit code 1

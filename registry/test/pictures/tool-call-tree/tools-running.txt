@@ -1,0 +1,7 @@
+❯ The payment test fails about one time in five. Find out why.
+
+✓ Edit  src/pay/charge.ts                                    +2 -2  approved
+⠋ Run   pnpm test charge --repeat 20                                      #s
+        14 of 20 passed
+● Run   pnpm lint
+○ Read  src/pay/refund.ts

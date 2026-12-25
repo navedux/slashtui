@@ -1,0 +1,4 @@
+stderr:
+[info] Looking for changes
+[info] A plain one
+[info] A slow one

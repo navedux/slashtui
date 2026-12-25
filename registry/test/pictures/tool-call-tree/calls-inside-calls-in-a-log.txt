@@ -1,0 +1,6 @@
+stderr:
+[ok] Read test/charge.test.ts (12ms)
+[error] Run pnpm test charge (6.1s): line 1 of the output
+[ok] Task Try it twenty times (41s)
+[warn] Search tries (stopped)
+[ok] Task Look into the payment tests (1m 04s)

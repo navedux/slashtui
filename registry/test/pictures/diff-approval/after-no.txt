@@ -1,0 +1,16 @@
+╭ Edit src/pay/charge.ts ───────────────────────────────────────────── +2 -2 ╮
+│   4   /** Takes the money. */                                              │
+│   5                                                                        │
+│   6   // Called by the checkout page.                                      │
+│   7 - export async function charge(cart) {                                 │
+│   7 + export async function charge(cart, tries = 1) {                      │
+│   8     const res = await post('/pay', cart);                              │
+│   9 -   if (!res.ok) return charge(cart);                                  │
+│   9 +   if (!res.ok && tries > 0) return charge(cart, tries - 1);          │
+│  10     return res.json();                                                 │
+│  11   }                                                                    │
+│                                                                            │
+│ What should it do instead?                                                 │
+│ ❯ use a loop                                                               │
+╰────────────────────────────────────────────────────────────────────────────╯
+  ↵ reject and send   esc back                         atlas-2 · 18% context

@@ -1,0 +1,12 @@
+❯ Rename 日本語テスト 🚀 ⚠️ 👩‍💻 é 🇮🇳 please
+
+  Name                        Note
+  ──────────────────────────  ──────
+  日本語テスト 🚀 ⚠️ 👩‍💻 é 🇮🇳  wide
+  plain                       narrow
+
+  Done: 日本語テスト 🚀 ⚠️ 👩‍💻 é 🇮🇳.
+
+✓ Edit  src/日本語テスト 🚀 ⚠️ 👩‍💻 é 🇮🇳.ts                    +1 -1  approved
+✗ Run   pnpm test                                                      900ms
+        日本語テスト 🚀 ⚠️ 👩‍💻 é 🇮🇳 日本語テスト 🚀 ⚠️ 👩‍💻 é 🇮🇳 日本語テスト …

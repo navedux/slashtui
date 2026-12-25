@@ -1,0 +1,7 @@
+stdout:
+I'll read the test first, then the code it calls.
+
+stderr:
+[ok] Read test/charge.test.ts (12ms)
+[ok] Read src/pay/charge.ts (9ms)
+[error] Run pnpm test charge --repeat 20 (6.1s): 4 of 20 failed. Timed out after 5000 ms.

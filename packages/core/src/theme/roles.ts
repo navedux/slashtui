@@ -25,15 +25,21 @@ export const roles = [
 ] as const;
 export type Role = (typeof roles)[number];
 
-/** Used where there is no colour. */
-export type Style = 'plain' | 'bold' | 'dim' | 'underline' | 'inverse';
+const styles = ['plain', 'bold', 'dim', 'underline', 'inverse', 'bold inverse'] as const;
+/** Used where there is no colour, or where a theme doesn't want one. */
+export type Style = (typeof styles)[number];
+export const isStyle = (value: unknown): value is Style => styles.includes(value as Style);
 
 type Base = 'black' | 'red' | 'green' | 'yellow' | 'blue' | 'magenta' | 'cyan' | 'white';
 /** The 16 colours every terminal has. The person's own settings decide how they look. */
 export type Ansi16Name = Base | `${Base}Bright`;
 
-/** One line in a theme file. null means the terminal's own colour. */
-export type ColorRow = readonly [full: string | null, ansi256: number | null, ansi16: Ansi16Name | Style | null, none: Style];
+type FullColor = `#${string}` | number | Style | null;
+/**
+ * One line in a theme file. null means the terminal's own colour.
+ * A number is one of the 256 colours. The first 16 are the person's own, also where there are more colours.
+ */
+export type ColorRow = readonly [full: FullColor, ansi256: number | Style | null, ansi16: Ansi16Name | Style | null, none: Style];
 
 /** What a piece of text can ask for. */
 export type Tone = 'default' | Exclude<Role, 'text' | `${string}Band` | `${string}Word`>;

@@ -19,14 +19,14 @@ function Status({working = false}: {working?: boolean}) {
 const shared = {commands, mentions, onSubmit: noop, placeholder: 'Ask for a change, or type / for commands'};
 
 export const states: States = {
-  empty: {app: <><PromptBox {...shared} /><Status /></>},
-  typing: {app: <><PromptBox {...shared} /><Status /></>, press: ['The payment test fails about one time in five. Find out why, and when you know, stop after one retry.']},
-  'menu open': {app: <><PromptBox {...shared} /><Status /></>, press: ['/re']},
-  files: {app: <><PromptBox {...shared} /><Status /></>, press: ['look at @pay']},
-  'no match': {app: <><PromptBox {...shared} /><Status /></>, press: ['/deploy']},
-  working: {app: <><PromptBox {...shared} busy /><Status working /></>, press: ['also check the refund path']},
-  queued: {app: <><PromptBox {...shared} busy /><Status working /></>, press: ['also check the refund path', keys.enter, 'and then']},
-  disabled: {app: <><PromptBox {...shared} disabled placeholder="Connecting" /><Status /></>},
-  'with a mode': {app: <><PromptBox {...shared} modes={[{id: 'plan', label: 'plan'}, {id: 'auto', label: 'auto'}]} /><Status /></>},
-  leaving: {app: <><PromptBox {...shared} /><Status /></>, press: [keys.ctrl('c')]},
+  empty: {part: 'prompt-box', app: <><PromptBox {...shared} /><Status /></>},
+  typing: {part: 'prompt-box', app: <><PromptBox {...shared} /><Status /></>, press: ['The payment test fails about one time in five. Find out why, and when you know, stop after one retry.']},
+  'menu open': {part: 'prompt-box', app: <><PromptBox {...shared} /><Status /></>, press: ['/re']},
+  files: {part: 'prompt-box', app: <><PromptBox {...shared} /><Status /></>, press: ['look at @pay']},
+  'no match': {part: 'prompt-box', app: <><PromptBox {...shared} /><Status /></>, press: ['/deploy']},
+  working: {part: 'prompt-box', app: <><PromptBox {...shared} busy /><Status working /></>, press: ['also check the refund path']},
+  queued: {part: 'prompt-box', app: <><PromptBox {...shared} busy /><Status working /></>, press: ['also check the refund path', keys.enter, 'and then']},
+  disabled: {part: 'prompt-box', app: <><PromptBox {...shared} disabled placeholder="Connecting" /><Status /></>},
+  'with a mode': {part: 'prompt-box', app: <><PromptBox {...shared} modes={[{id: 'plan', label: 'plan'}, {id: 'auto', label: 'auto'}]} /><Status /></>},
+  leaving: {part: 'prompt-box', app: <><PromptBox {...shared} /><Status /></>, press: [keys.ctrl('c')]},
 };

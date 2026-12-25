@@ -1,0 +1,5 @@
+stderr:
+Run 日本語テスト 🚀 ⚠️ 👩‍💻 é 🇮🇳? echo "日本語テスト 🚀 ⚠️ 👩‍💻 é 🇮🇳" | grep 日本語テスト 🚀 ⚠️ 👩‍💻 é 🇮🇳
+[waiting] Needs a decision. Run this in a terminal.
+
+exit code 1

@@ -1,0 +1,12 @@
+default
+muted
+accent
+success
+warning
+danger
+info
+code
+link
+Cut at the end, once there is no room left for all of these words in one row.…
+src/a/folder/inside/a/folder/inside/a/f…r/with/a/very/long/path/to/the/file.ts
+日本語テス…

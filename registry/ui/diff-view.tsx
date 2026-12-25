@@ -1,10 +1,14 @@
 // slashtui diff-view 0.1.0 https://slashui.dev/docs/diff-view
-import {diffLines, languageOf, plainText, safeText, spansWidth, useLog, useTheme, useWidth, wrapHanging, type ActiveTheme, type Diff, type DiffLine, type DiffOptions, type DiffSource, type Span} from '@slashtui/core';
+import {diffLines, languageOf, plainText, safeText, spansWidth, useLog, useTheme, useWidth, wrapHanging, type ActiveTheme, type Diff, type DiffGap, type DiffLine, type DiffOptions, type DiffSource, type Span} from '@slashtui/core';
 import {Box} from './box.js';
 import {Line, Text} from './text.js';
 import {changeCount} from './tool-call-tree.js';
 
 export interface DiffViewProps extends Pick<DiffOptions, 'contextLines' | 'highlightWords'> {
+  /** Side by side needs more than 100 columns. With less, it's one under the other. */
+  mode?: 'unified' | 'split';
+  /** False shows the whole file. */
+  collapseUnchanged?: boolean;
   /** A patch, or the text before and after. */
   patch?: string;
   before?: string;
@@ -14,11 +18,17 @@ export interface DiffViewProps extends Pick<DiffOptions, 'contextLines' | 'highl
 }
 
 /** What changed in a file. Log: a normal unified diff. */
-export function DiffView({patch, before, after, filename = '', maxLines = Infinity, ...options}: DiffViewProps) {
-  const {columns} = useWidth();
+export function DiffView({patch, before, after, filename = '', maxLines = Infinity, mode = 'unified', collapseUnchanged = true, contextLines, highlightWords}: DiffViewProps) {
+  const {columns: text, full, name} = useWidth();
   const theme = useTheme();
-  const diff = diffLines(sourceOf({patch, before, after}), {language: languageOf(filename), ...options});
-  const rows = diffRows(diff, columns - 4, theme);
+  const isSplit = mode === 'split' && name === 'wide';
+  const columns = isSplit ? full : text;
+  const diff = diffLines(sourceOf({patch, before, after}), {
+    language: languageOf(filename),
+    contextLines: collapseUnchanged ? contextLines : Number.MAX_SAFE_INTEGER,
+    highlightWords,
+  });
+  const rows = (isSplit ? splitRows : diffRows)(diff, columns - 4, theme);
   useLog(logDiff(diff, filename), 'stdout');
   return (
     <Box flexDirection="column" width={columns} paddingX={2}>
@@ -39,26 +49,63 @@ export const sourceOf = ({patch, before = '', after = ''}: Pick<DiffViewProps, '
 
 const kinds = {add: {mark: 'added', tone: 'success', band: 'add'}, remove: {mark: 'removed', tone: 'danger', band: 'remove'}} as const;
 
-/** The change in rows of exactly this width, with line numbers, marks and colours. */
-export function diffRows({rows}: Pick<Diff, 'rows'>, width: number, {icons}: ActiveTheme): Span[][] {
-  const lines = rows.filter((row): row is DiffLine => row.kind !== 'gap');
-  const digits = Math.max(3, ...lines.map(({line}) => String(line).length));
-  return rows.flatMap((row): Span[][] => {
-    if (row.kind === 'gap') {
-      return [[{text: `${' '.repeat(digits - 1)}${icons.more} ${row.hidden} unchanged ${row.hidden === 1 ? 'line' : 'lines'}`, tone: 'muted'}]];
-    }
-    const kind = row.kind === 'same' ? undefined : kinds[row.kind];
-    const paint = (span: Span): Span => (kind && !span.band ? {...span, band: kind.band} : span);
-    return wrapHanging(row.spans, width - digits - 3).map((spans, i) => {
-      const number = i === 0 ? String(row.line).padStart(digits) : ' '.repeat(digits);
-      const start: Span[] = [
-        {text: `${number} `, tone: kind ? 'muted' : 'subtle'},
-        {text: `${kind && i === 0 ? icons[kind.mark] : ' '} `, tone: kind?.tone},
-      ];
-      const used = digits + 3 + spansWidth(spans);
-      return [...start, ...spans, {text: ' '.repeat(Math.max(0, width - used))}].map(paint);
-    });
+const digitsOf = (rows: Diff['rows']) => Math.max(3, ...rows.map(row => (row.kind === 'gap' ? 0 : String(row.line).length)));
+const gapRow = ({hidden}: DiffGap, digits: number, {icons}: ActiveTheme): Span[] => [
+  {text: `${' '.repeat(digits - 1)}${icons.more} ${hidden} unchanged ${hidden === 1 ? 'line' : 'lines'}`, tone: 'muted'},
+];
+
+/** One line in rows of exactly this width: its number, its mark, and the code. */
+function lineRows(row: DiffLine, digits: number, width: number, {icons}: ActiveTheme): Span[][] {
+  const kind = row.kind === 'same' ? undefined : kinds[row.kind];
+  const paint = (span: Span): Span => (kind && !span.band ? {...span, band: kind.band} : span);
+  return wrapHanging(row.spans, width - digits - 3).map((spans, i) => {
+    const number = i === 0 ? String(row.line).padStart(digits) : ' '.repeat(digits);
+    const start: Span[] = [
+      {text: `${number} `, tone: kind ? 'muted' : 'subtle'},
+      {text: `${kind && i === 0 ? icons[kind.mark] : ' '} `, tone: kind?.tone},
+    ];
+    return [...start, ...spans, space(width - digits - 3 - spansWidth(spans))].map(paint);
   });
+}
+const space = (cells: number): Span => ({text: ' '.repeat(Math.max(0, cells))});
+
+/** The change in rows of exactly this width, one under the other. */
+export function diffRows({rows}: Pick<Diff, 'rows'>, width: number, theme: ActiveTheme): Span[][] {
+  const digits = digitsOf(rows);
+  return rows.flatMap(row => (row.kind === 'gap' ? [gapRow(row, digits, theme)] : lineRows(row, digits, width, theme)));
+}
+
+/** The old file on the left, the new one on the right. */
+function splitRows({rows}: Diff, width: number, theme: ActiveTheme): Span[][] {
+  const digits = digitsOf(rows);
+  const half = Math.floor((width - 3) / 2);
+  const side = (line?: DiffLine) => (line ? lineRows(line, digits, half, theme) : []);
+  const drawn: Span[][] = [];
+  let [old, fresh]: [DiffLine[], DiffLine[]] = [[], []];
+  /** Lines that went and lines that came in their place stand next to each other. */
+  const flush = () => {
+    for (let i = 0; i < Math.max(old.length, fresh.length); i++) {
+      const [left, right] = [side(old[i]), side(fresh[i])];
+      for (let row = 0; row < Math.max(left.length, right.length); row++) {
+        drawn.push([...(left[row] ?? [space(half)]), {text: ` ${theme.icons.guide} `, tone: 'subtle'}, ...(right[row] ?? [])]);
+      }
+    }
+    [old, fresh] = [[], []];
+  };
+  let shift = 0; // how much further a line is in the new file
+  for (const row of rows) {
+    if (row.kind === 'remove' || row.kind === 'add') {
+      (row.kind === 'add' ? fresh : old).push(row);
+      shift += row.kind === 'add' ? 1 : -1;
+      continue;
+    }
+    flush();
+    if (row.kind === 'gap') drawn.push(gapRow(row, digits, theme));
+    else [old, fresh] = [[{...row, line: row.line - shift}], [row]];
+    flush();
+  }
+  flush();
+  return drawn;
 }
 
 /** Starts with what happened to which file, then the lines, the way `git diff` shows them. */

@@ -1,0 +1,6 @@
+stderr:
+[info] Uploading 0%
+[info] Uploading 25%
+[ok] Uploading 100%
+[info] A longer name for something that takes a while, and doesn't fit 25%
+[info] Progress 50%

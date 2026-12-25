@@ -1,0 +1,3 @@
+❯ The payment test fails about one time in five. Find out why.
+
+⠋ Thinking… #s · esc to stop

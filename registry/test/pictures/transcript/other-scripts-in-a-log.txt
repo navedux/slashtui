@@ -1,0 +1,11 @@
+stdout:
+| Name | Note |
+|---|---|
+| 日本語テスト 🚀 ⚠️ 👩‍💻 é 🇮🇳 | wide |
+| plain | narrow |
+
+Done: `日本語テスト 🚀 ⚠️ 👩‍💻 é 🇮🇳`.
+
+stderr:
+[ok] Edit src/日本語テスト 🚀 ⚠️ 👩‍💻 é 🇮🇳.ts (+1 -1, approved)
+[error] Run pnpm test (900ms): 日本語テスト 🚀 ⚠️ 👩‍💻 é 🇮🇳 日本語テスト 🚀 ⚠️ 👩‍💻 é 🇮🇳 日本語テスト 🚀 ⚠️ 👩‍💻 é 🇮🇳

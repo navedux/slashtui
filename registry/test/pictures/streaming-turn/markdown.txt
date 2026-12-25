@@ -1,0 +1,21 @@
+❯ The payment test fails about one time in five. Find out why.
+
+  atlas-2
+  What went wrong
+
+  When the network is slow, charge() calls itself again and never counts the
+  tries. See the test (https://example.com/test).
+
+  • one slow reply can loop
+  • the test gives up after 5 seconds
+    • which is too late
+
+    export async function charge(cart, tries = 1) {
+      // Stop after one retry.
+      if (!res.ok && tries > 0) return charge(cart, tries - 1);
+    }
+
+  Try  Time  Result
+  ───  ────  ─────────
+    1  5.0s  timed out
+    2  0.2s  ok

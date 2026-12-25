@@ -1,4 +1,4 @@
-import {roles, type Border, type ColorRow, type Density, type IconName, type Role} from './roles.js';
+import {isStyle, roles, type Border, type ColorRow, type Density, type IconName, type Role} from './roles.js';
 import {slash} from './slash.js';
 
 export interface Room {
@@ -53,10 +53,9 @@ export function defineTheme(input: ThemeInput): Theme {
 function check(colors: Partial<Record<Role, ColorRow>> = {}): void {
   for (const [role, row] of Object.entries(colors)) {
     if (!roles.includes(role as Role)) throw new Error(`"${role}" is not a role. Roles are: ${roles.join(', ')}.`);
-    const [full, ansi256] = row;
-    if (full !== null && !/^#[\da-f]{6}$/i.test(full)) throw new Error(`${role}: "${full}" is not a colour like "#FF5C00".`);
-    if (ansi256 !== null && !(Number.isInteger(ansi256) && ansi256 >= 0 && ansi256 <= 255)) {
-      throw new Error(`${role}: ${ansi256} is not one of the 256 colours. Use 0 to 255.`);
+    for (const value of row.slice(0, 2)) {
+      if (typeof value === 'number' ? Number.isInteger(value) && value >= 0 && value <= 255 : value === null || isStyle(value) || /^#[\da-f]{6}$/i.test(value)) continue;
+      throw new Error(typeof value === 'number' ? `${role}: ${value} is not one of the 256 colours. Use 0 to 255.` : `${role}: "${value}" is not a colour like "#FF5C00".`);
     }
   }
 }

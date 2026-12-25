@@ -64,6 +64,11 @@ describe('the status row', () => {
     expect(await status(80, {contextUsed: 6, status: 'idle', hints: many})).toMatch(/^ {2}↑↓ scroll {3}←→ choose {3}↵ confirm {3}esc stop +atlas-2 · 3% context$/);
   });
 
+  test('gives the facts the whole row when an app shows no keys there', async () => {
+    const facts = {inputTokens: 31_000, outputTokens: 5200, contextUsed: 36, costUsd: 0.42, branch: 'main', mode: 'plan'};
+    expect(await status(80, {...facts, status: 'idle', hints: undefined})).toMatch(/ plan · main · 36\.2k tokens · \$0\.42 · atlas-2 · 18% context$/);
+  });
+
   test('has a meter only when there is room for all of it', async () => {
     expect(await status(80, {contextUsed: 60})).toMatch(/ atlas-2 · 30% context$/);
     expect(await status(94, {contextUsed: 60})).toMatch(/ atlas-2 · ━━─{6} 30% context$/);

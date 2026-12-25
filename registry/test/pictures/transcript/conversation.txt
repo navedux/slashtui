@@ -1,0 +1,12 @@
+❯ The payment test fails about one time in five. Find out why.
+
+  I'll read the test first, then the code it calls.
+
+✓ Read  test/charge.test.ts                                             12ms
+✓ Read  src/pay/charge.ts                                                9ms
+✗ Run   pnpm test charge --repeat 20                                    6.1s
+        4 of 20 failed. Timed out after 5000 ms.
+
+  Found it. When the network is slow, charge() calls itself again and never
+  counts the tries, so one slow reply can loop until the test times out. I'd
+  stop after one retry:

@@ -31,7 +31,7 @@ const painted = {addBand: 'the added lines', removeBand: 'the removed lines', ad
 const steps = [0, 95, 135, 175, 215, 255];
 /** The 256 colours: a cube of 6 by 6 by 6, then 24 greys. The first 16 are up to the person. */
 function hexOf(value) {
-  if (typeof value === 'string') return value;
+  if (typeof value === 'string') return value.startsWith('#') ? value : undefined; // a style, like bold
   if (value === null || value < 16) return undefined;
   const cube = value - 16;
   const rgb =

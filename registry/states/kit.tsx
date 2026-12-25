@@ -2,13 +2,22 @@ import type {ReactNode} from 'react';
 
 /** One picture of a part. Tests, docs and the demo all use these. */
 export interface State {
+  /** Which part it's a picture of. */
+  part: string;
   app: ReactNode;
   /** Keys pressed before the picture. A number waits that many milliseconds. */
   press?: (string | number)[];
+  /** Has to be there at every width. */
+  keeps?: string[];
+  /** Its own text has characters that plain terminals can't show. */
+  foreign?: boolean;
 }
 export type States = Record<string, State>;
 
 export const noop = () => {};
+
+/** Characters that terminals and careless code get wrong. */
+export const hard = '日本語テスト 🚀 ⚠️ 👩‍💻 e\u0301 🇮🇳';
 
 export const before = `import {post} from './network';
 import type {Cart} from './types';

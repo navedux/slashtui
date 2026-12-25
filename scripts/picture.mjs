@@ -31,7 +31,8 @@ export function terminalHtml(emulator, {appearance = 'dark', history = true, cur
       run = {style: undefined, text: ''};
     };
     let end = emulator.cols;
-    while (end > 0 && !line.getCell(end - 1)?.getChars().trim() && line.getCell(end - 1)?.isBgDefault()) end--;
+    const isBlank = cell => !cell?.getChars().trim() && cell?.isBgDefault() && !cell.isInverse();
+    while (end > 0 && isBlank(line.getCell(end - 1))) end--;
     const hasCursor = cursor && y === buffer.baseY + buffer.cursorY;
     for (let x = 0; x < Math.max(end, hasCursor ? buffer.cursorX + 1 : 0); x++) {
       const cell = line.getCell(x);

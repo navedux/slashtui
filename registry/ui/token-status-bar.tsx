@@ -30,7 +30,8 @@ const keysRoom = 46;
 
 /** One row, always: keys on the left, where things stand on the right. What matters least goes first when it's narrow. */
 export function TokenStatusBar(props: TokenStatusBarProps) {
-  const {model, inputTokens, outputTokens, contextUsed, contextLimit, costUsd, branch, mode, hints = [], status = 'idle', startedAt, printInLogs} = props;
+  const {model, inputTokens, outputTokens, contextUsed, contextLimit, costUsd, branch, mode, status = 'idle', startedAt, printInLogs} = props;
+  const hints = props.hints ?? [];
   const {icons, unicode} = useTheme();
   const {columns, name} = useWidth();
   const elapsed = useElapsed(status === 'working' ? startedAt : undefined);
@@ -70,7 +71,7 @@ export function TokenStatusBar(props: TokenStatusBarProps) {
   const width = columns - 4 - taken(work);
   // First the keys that work here, then the facts, then the keys that work everywhere.
   const ownKeys = spansWidth(hintSpans(hints.filter(({everywhere}) => !everywhere), {width, unicode, max: 4}));
-  const factsRoom = isFull ? Infinity : columns - 4 - keysRoom;
+  const factsRoom = isFull || !props.hints ? Infinity : columns - 4 - keysRoom;
   const state = [0, 1, 2, 3, 4, 5].map(right).find(spans => taken(spans) <= factsRoom && ownKeys + taken(spans) <= width) ?? [];
   const keys = hintSpans(hints, {width: width - taken(state), unicode});
   const left = [...work, ...(work.length > 0 && keys.length > 0 ? [{text: '   '}] : []), ...keys];

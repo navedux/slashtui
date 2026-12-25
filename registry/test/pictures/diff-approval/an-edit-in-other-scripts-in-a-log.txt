@@ -1,0 +1,8 @@
+stderr:
+Edit 日本語テスト 🚀 ⚠️ 👩‍💻 é 🇮🇳.ts (+1 -1)
+-const a = '日本語テスト 🚀 ⚠️ 👩‍💻 é 🇮🇳';
++const a = '日本語テスト 🚀 ⚠️ 👩‍💻 é 🇮🇳 日本語テスト 🚀 ⚠️ 👩‍💻 é 🇮🇳';
+ const b = 1;
+[waiting] Needs a decision. Run this in a terminal.
+
+exit code 1

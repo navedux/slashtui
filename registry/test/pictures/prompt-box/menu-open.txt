@@ -1,0 +1,8 @@
+╭────────────────────────────────────────────────────────────────────────────╮
+│ ❯ /re                                                                      │
+╰────────────────────────────────────────────────────────────────────────────╯
+  ❯ /review    Check the changes before you commit
+    /resume    Go back to an earlier session
+    /reset     Clear this conversation
+
+  ↑↓ choose   tab complete   ↵ run   esc close          atlas-2 · 3% context

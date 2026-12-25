@@ -1,0 +1,2 @@
+stderr:
+[ok] Edit src/pay/charge.ts (+2 -2, approved)

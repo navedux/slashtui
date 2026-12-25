@@ -1,0 +1,6 @@
+stdout:
+I'll read the test first, then the code it calls.
+
+stderr:
+[ok] Read the test and the code
+[ok] Find out why it fails
