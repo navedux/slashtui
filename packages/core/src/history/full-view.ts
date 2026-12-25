@@ -1,15 +1,17 @@
 import {spawn} from 'node:child_process';
 import {useEffect, useRef, type ReactNode} from 'react';
 import {useSession} from '../app/session.js';
+import {useKeys} from '../keys/hooks.js';
 
 /** Tells core what Ctrl+O shows. One history per app: Ink prints only the first and says nothing about a second. */
 export function useFullView(full: () => ReactNode): void {
-  const {claimFull} = useSession();
+  const {claimFull, showFull} = useSession();
   const latest = useRef(full);
   useEffect(() => {
     latest.current = full;
   });
   useEffect(() => claimFull(() => latest.current()), [claimFull]);
+  useKeys([{keys: ['ctrl+o'], command: 'full', description: 'full history'}], showFull);
 }
 
 const commandNotFound = 127;

@@ -1,0 +1,241 @@
+import {splitCharacters} from '../text/width.js';
+import {Attention} from './attention.js';
+import {typed, type KeyPress} from './press.js';
+
+export interface KeyBinding<Command extends string = string> {
+  /** Any of these. The first one is shown in hints. */
+  keys: readonly string[];
+  command: Command;
+  /** Asked when the key arrives. */
+  when?(): boolean;
+  /** Shown in hints and help. */
+  description?: string;
+  /** Single letters are text where there's a text field. This one stays a key. */
+  allowInTextEntry?: boolean;
+}
+
+export interface Hint {
+  keys: string | readonly string[];
+  label: string;
+}
+
+/** A part of the app with its own keys. The app itself is one. */
+export class Scope {
+  modal = false;
+  active = true;
+  onEscape: (() => void) | undefined;
+  /** What had the focus last. */
+  chosen: Target | undefined;
+  readonly attention: Attention;
+
+  constructor(
+    readonly order: number,
+    readonly router: Router,
+    readonly parent?: Scope,
+  ) {
+    this.attention = new Attention(this);
+  }
+
+  /** Keys never cross the edge of a region: the nearest modal scope, or the whole app. */
+  get region(): Scope {
+    return this.modal || !this.parent ? this : this.parent.region;
+  }
+
+  get works(): boolean {
+    return this.active && (this.parent?.works ?? true);
+  }
+}
+
+/** Something that can have the focus. */
+export interface Target {
+  order: number;
+  scope: Scope;
+  disabled: boolean;
+}
+
+/** The keys of one component. */
+export interface Layer {
+  order: number;
+  scope: Scope;
+  target?: Target;
+  active: boolean;
+  bindings: readonly KeyBinding[];
+  run(command: string, press: KeyPress): void;
+  /** Takes typed and pasted text. */
+  type?(press: KeyPress): void;
+  /** Nothing has been typed yet, so ? can still mean help. */
+  isEmpty?(): boolean;
+  /** Hints for what isn't a key, like typing a slash. */
+  extraHints?: readonly Hint[];
+}
+
+const byOrder = (a: {order: number}, b: {order: number}) => a.order - b.order;
+
+/** Decides who gets a key. Everything it knows is current the moment a key arrives, whatever React has drawn. */
+export class Router {
+  private orders = 0;
+  readonly root = new Scope(this.nextOrder(), this);
+  private readonly scopes = new Set<Scope>();
+  private readonly targets = new Set<Target>();
+  private readonly layers = new Set<Layer>();
+  private readonly listeners = new Set<() => void>();
+  private shown: readonly Hint[] = [];
+  /** Keys nobody else wanted. */
+  globals: Record<string, () => void> = {};
+  lastPress = 0;
+
+  /** Handed out while drawing, so it follows the order on screen. */
+  nextOrder(): number {
+    return ++this.orders;
+  }
+
+  add(kind: 'scopes' | 'targets' | 'layers', item: Scope | Target | Layer): () => void {
+    const set = this[kind] as Set<unknown>;
+    set.add(item);
+    this.changed();
+    return () => {
+      set.delete(item);
+      this.changed();
+    };
+  }
+
+  disable(target: Target, disabled: boolean): void {
+    if (target.disabled === disabled) return;
+    target.disabled = disabled;
+    this.changed();
+  }
+
+  update(scope: Scope, change: Pick<Scope, 'modal' | 'active' | 'onEscape'>): void {
+    Object.assign(scope, change);
+    this.changed();
+  }
+
+  focus(target: Target): void {
+    target.scope.region.chosen = target;
+    this.changed();
+  }
+
+  /** Gives the focus to the first place inside this scope. */
+  focusFirst(scope: Scope): void {
+    const isInside = (inner?: Scope): boolean => inner !== undefined && (inner === scope || isInside(inner.parent));
+    const first = this.targetsIn(scope.region).find(target => isInside(target.scope));
+    if (first) this.focus(first);
+  }
+
+  /** The region that has the keys right now: the modal scope on top, or the app. */
+  region(): Scope {
+    return [...this.scopes].filter(scope => scope.modal && scope.works).toSorted(byOrder).at(-1) ?? this.root;
+  }
+
+  focused(region = this.region()): Target | undefined {
+    const targets = this.targetsIn(region);
+    return targets.find(target => target === region.chosen) ?? targets[0];
+  }
+
+  hints = (): readonly Hint[] => this.shown;
+
+  readonly subscribe = (listener: () => void) => {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  };
+
+  changed(): void {
+    const hints = this.findHints();
+    if (JSON.stringify(hints) !== JSON.stringify(this.shown)) this.shown = hints;
+    for (const listener of this.listeners) listener();
+  }
+
+  press(press: KeyPress): void {
+    const region = this.region();
+    region.attention.beforePress();
+    this.lastPress = Date.now();
+    this.dispatch(press, region);
+    this.changed();
+    region.attention.check();
+  }
+
+  private dispatch(press: KeyPress, region: Scope): void {
+    const layers = this.reachable(region);
+    const field = layers.find(layer => layer.type);
+    if (press.text && !press.name && !press.pasted && !field) {
+      for (const character of splitCharacters(press.text)) this.dispatch(typed(character), this.region());
+      return;
+    }
+    const isKey = this.isKey(press, region, field);
+    for (const layer of layers) {
+      const binding = layer.bindings.find(
+        ({keys, when, allowInTextEntry}) => keys.includes(press.name) && (isKey || allowInTextEntry === true) && (when?.() ?? true),
+      );
+      if (binding) {
+        layer.run(binding.command, press);
+        return;
+      }
+    }
+    if (press.text) field?.type!(press);
+    else if (press.name === 'tab') this.move(region, 1);
+    else if (press.name === 'shift+tab') this.move(region, -1);
+    else if (press.name === 'esc' && this.escape(region)) return;
+    else this.globals[press.name]?.();
+  }
+
+  /** Letters and numbers are keys only where nobody can type. */
+  private isKey(press: KeyPress, region: Scope, field: Layer | undefined): boolean {
+    if (!press.text) return true;
+    if (press.name === '?' && field?.isEmpty?.()) return true;
+    if (field) return false;
+    return press.name === 'space' || !this.layersIn(region).some(layer => layer.type);
+  }
+
+  private move(region: Scope, by: 1 | -1): void {
+    const targets = this.targetsIn(region);
+    const at = targets.indexOf(this.focused(region)!);
+    if (targets.length > 1) this.focus(targets[(at + by + targets.length) % targets.length]!);
+  }
+
+  private escape(region: Scope): boolean {
+    let scope: Scope | undefined = this.focused(region)?.scope ?? region;
+    while (scope && !scope.onEscape && scope !== region) scope = scope.parent;
+    scope?.onEscape?.();
+    return scope?.onEscape !== undefined;
+  }
+
+  private targetsIn(region: Scope): Target[] {
+    return [...this.targets].filter(({scope, disabled}) => !disabled && scope.works && scope.region === region).toSorted(byOrder);
+  }
+
+  private layersIn(region: Scope): Layer[] {
+    return [...this.layers].filter(({scope, active}) => active && scope.works && scope.region === region).toSorted(byOrder);
+  }
+
+  /** Who may take a key: first whatever has the focus, then the rest of the region, innermost first. */
+  private reachable(region: Scope): Layer[] {
+    const layers = this.layersIn(region);
+    const target = this.focused(region);
+    return [
+      ...layers.filter(layer => layer.target && layer.target === target),
+      ...layers.filter(layer => !layer.target).toSorted((a, b) => b.scope.order - a.scope.order || a.order - b.order),
+    ];
+  }
+
+  private findHints(): Hint[] {
+    const region = this.region();
+    const found = new Map<string, Set<string>>();
+    const add = (label: string, keys: readonly string[]) => {
+      const known = found.get(label) ?? new Set();
+      for (const key of keys) known.add(key);
+      found.set(label, known);
+    };
+    const layers = this.reachable(region);
+    const typing = layers.some(layer => layer.type);
+    for (const {bindings, extraHints = []} of layers) {
+      for (const {keys, description, when, allowInTextEntry} of bindings) {
+        const letter = splitCharacters(keys[0]!).length === 1;
+        if (description && (when?.() ?? true) && !(typing && letter && !allowInTextEntry)) add(description, keys.slice(0, 1));
+      }
+      for (const {label, keys} of extraHints) add(label, [keys].flat());
+    }
+    return Array.from(found, ([label, keys]) => ({keys: [...keys], label}));
+  }
+}

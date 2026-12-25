@@ -1,9 +1,12 @@
 import {PassThrough, Writable} from 'node:stream';
-import {Box, render, renderToString, Text, useApp, useInput, type AppProps} from 'ink';
-import type {ReactNode} from 'react';
+import {Box, render, renderToString, Text, useApp, useInput, usePaste, type AppProps} from 'ink';
+import {useLayoutEffect, type ReactNode} from 'react';
 import {runPager} from '../history/full-view.js';
 import {openInput} from '../keys/input.js';
 import {openKeyboard} from '../keys/keyboard.js';
+import {RouterProvider} from '../keys/hooks.js';
+import {pasted, readPresses} from '../keys/press.js';
+import {Router} from '../keys/router.js';
 import {findAppearance} from '../terminal/appearance.js';
 import {detectCapabilities, type ColorLevel} from '../terminal/capabilities.js';
 import {LiveArea} from '../terminal/live-area.js';
@@ -39,6 +42,8 @@ export interface AppOptions {
   color?: ColorLevel;
   /** Plain characters only. */
   ascii?: boolean;
+  /** Nothing moves. People can also ask for it with SLASHTUI_REDUCED_MOTION=1. */
+  reducedMotion?: boolean;
   /** Take the whole window, and give back what was there on leaving. */
   fullScreen?: boolean;
 }
@@ -75,7 +80,11 @@ export function startApp(app: ReactNode, streams: Streams, options: AppOptions =
   const keyboard = logs ? undefined : openKeyboard(source, stdout);
   if (keyboard) keyboard.onPosition = (row, column) => live.answer(row, column);
 
+  const router = new Router();
   let full: (() => ReactNode) | undefined;
+  let suspend: SuspendTerminal | undefined;
+  /** Another program that has the terminal right now. */
+  let lent: Promise<void> | undefined;
   // Someone can ask to leave before the app has started. Then it leaves as soon as it can.
   let early: {code: number | undefined} | undefined;
   let leave = (code?: number) => {
@@ -83,9 +92,23 @@ export function startApp(app: ReactNode, streams: Streams, options: AppOptions =
   };
 
   const run = async () => {
+    const lend = async (program: () => Promise<void>) => {
+      if (!suspend || screen.get().paused) return;
+      screen.pause(true);
+      await live.rest();
+      try {
+        await suspend(program);
+      } finally {
+        live.wake();
+        screen.pause(false);
+        held?.release();
+      }
+    };
     const session: Session = {
       logs,
       appearance: logs ? 'dark' : await findAppearance({setting: options.appearance, env, ask: keyboard?.ask}),
+      capabilities,
+      still: logs || options.reducedMotion === true || env.SLASHTUI_REDUCED_MOTION === '1',
       write(line, to) {
         (to === 'stdout' ? stdout : stderr).write(line + '\n');
       },
@@ -97,6 +120,18 @@ export function startApp(app: ReactNode, streams: Streams, options: AppOptions =
           full = undefined;
         };
       },
+      showFull() {
+        if (!full) return;
+        const text = renderToString(provide(full(), new Router()), {columns: screen.get().columns});
+        void session.lend(() => pager(text + '\n')).catch((error: unknown) => {
+          console.error(error instanceof Error ? error.message : String(error));
+        });
+      },
+      lend(program) {
+        const lending = lend(program);
+        lent = lending.catch(() => {});
+        return lending;
+      },
     };
     const surface: Surface = {
       appearance: session.appearance,
@@ -104,42 +139,26 @@ export function startApp(app: ReactNode, streams: Streams, options: AppOptions =
       unicode: options.ascii === undefined ? capabilities.unicode : !options.ascii,
       density: options.density ?? 'comfortable',
     };
-    const provide = (inside: ReactNode) => (
+    const provide = (inside: ReactNode, keys = router) => (
       <SessionContext value={session}>
         <ScreenContext value={screen}>
           <ThemeRoot theme={options.theme ?? slash} surface={surface}>
-            {inside}
+            <RouterProvider router={keys}>{inside}</RouterProvider>
           </ThemeRoot>
         </ScreenContext>
       </SessionContext>
     );
 
-    const showFull = async (suspend: SuspendTerminal) => {
-      if (!full || screen.get().paused) return;
-      const text = renderToString(provide(full()), {columns: screen.get().columns});
-      let problem: unknown;
-      screen.pause(true);
-      await live.rest();
-      try {
-        await suspend(() => pager(text + '\n'));
-      } catch (error) {
-        problem = error;
-      }
-      live.wake();
-      screen.pause(false);
-      held?.release();
-      if (problem) console.error(problem instanceof Error ? problem.message : String(problem));
-    };
-    let fullView: Promise<void> | undefined;
-
+    router.globals = {'ctrl+c': () => leave(interrupted)};
     const drawn = (
-      <Root
-        onFull={suspend => {
-          fullView = showFull(suspend);
+      <Keys
+        router={router}
+        onReady={suspendTerminal => {
+          suspend = suspendTerminal;
         }}
       >
         <Window>{app}</Window>
-      </Root>
+      </Keys>
     );
     const ink = render(provide(logs ? app : drawn), {
       stdout: live.stdout,
@@ -155,7 +174,7 @@ export function startApp(app: ReactNode, streams: Streams, options: AppOptions =
 
     const finish = async (code?: number) => {
       if (code !== undefined) process.exitCode = code;
-      await fullView; // someone may still be reading
+      await lent; // someone may still be reading
       screen.finish();
       await live.rest(); // or the terminal's last answer is typed into the shell
       await ink.waitUntilRenderFlush(); // or the last thing the app said is lost
@@ -179,14 +198,14 @@ export function useExit(): (code?: number) => void {
   return useSession().leave;
 }
 
-/** Keys that work everywhere. */
-function Root({children, onFull}: {children: ReactNode; onFull(suspend: SuspendTerminal): void}) {
-  const {leave} = useSession();
+/** Everything someone types comes in here, once, and goes to the router. */
+function Keys({router, onReady, children}: {router: Router; onReady(suspend: SuspendTerminal): void; children: ReactNode}) {
   const {suspendTerminal} = useApp();
+  useLayoutEffect(() => onReady(suspendTerminal));
   useInput((input, key) => {
-    if (key.ctrl && input === 'c') leave(interrupted);
-    if (key.ctrl && input === 'o') onFull(suspendTerminal);
+    for (const press of readPresses(input, key)) router.press(press);
   });
+  usePaste(text => router.press(pasted(text)));
   return children;
 }
 
