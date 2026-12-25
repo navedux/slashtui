@@ -33,7 +33,7 @@ const idle: AgentState = {entries: [], plan: [], thinking: false, asks: [], cont
 let ids = 0;
 const nextId = () => String(++ids);
 
-export function useAgent({pace = 1}: {pace?: number} = {}): Agent {
+export function useAgent({pace = 1, request}: {pace?: number; request?: string} = {}): Agent {
   const [state, setState] = useState(idle);
   const work = useRef<AbortController>(undefined);
   useEffect(() => () => work.current?.abort(), []);
@@ -52,6 +52,11 @@ export function useAgent({pace = 1}: {pace?: number} = {}): Agent {
       .then(() => update(() => ({startedAt: undefined})))
       .catch(() => {}); // stopped
   };
+
+  const start = useRef(() => {
+    if (request) send({text: request, mentions: []});
+  });
+  useEffect(() => start.current(), []);
 
   const stop = () => {
     work.current?.abort();

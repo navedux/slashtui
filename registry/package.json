@@ -2,6 +2,12 @@
   "name": "@slashtui/registry",
   "private": true,
   "type": "module",
+  "exports": {
+    "./*.js": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json"
   },

@@ -1,5 +1,6 @@
 // slashtui agent-turn 0.1.0 https://slashui.dev/docs/agent-turn
-import {useHints, useTheme, type Command} from '@slashtui/core';
+import {useCapabilities, useExit, useHints, useTheme, type Command} from '@slashtui/core';
+import {useEffect} from 'react';
 import {Box} from '../ui/box.js';
 import {DiffApproval} from '../ui/diff-approval.js';
 import {HelpOverlay} from '../ui/help-overlay.js';
@@ -22,24 +23,34 @@ const findFiles = (query: string) => files.filter(file => file.includes(query)).
 export interface AgentTurnProps {
   /** Already written in the prompt. */
   firstMessage?: string;
+  /** Sent at once. In a log it's the only way to ask something. */
+  request?: string;
+  /** Go on without asking. High risk is never part of that. */
+  yes?: boolean;
   /** Below 1 it goes faster. */
   pace?: number;
 }
 
 /** One whole screen for a coding agent. Start here, then change what you like. */
-export function AgentTurn({firstMessage = 'The payment test fails about one time in five. Find out why.', pace}: AgentTurnProps) {
-  const agent = useAgent({pace});
+export function AgentTurn({firstMessage = 'The payment test fails about one time in five. Find out why.', request, yes = false, pace}: AgentTurnProps) {
+  const {interactive} = useCapabilities();
+  const agent = useAgent({pace: pace ?? (interactive ? 1 : 0), request});
   const {gap} = useTheme();
+  const exit = useExit();
   const isWorking = agent.startedAt !== undefined;
+  const isDone = !isWorking && agent.entries.length > 0;
+  useEffect(() => {
+    if (isDone && !interactive) exit(0); // nobody is there to ask for more
+  }, [exit, interactive, isDone]);
   return (
     <>
       <Transcript entries={agent.entries}>
         {agent.thinking && <Box marginBottom={gap}><ThinkingIndicator /></Box>}
         {agent.plan.length > 0 && <Box marginBottom={gap}><PlanList title="Plan" items={agent.plan} /></Box>}
       </Transcript>
-      {agent.asks.map(ask => <Question key={ask.id} ask={ask} />)}
+      {agent.asks.map(ask => <Question key={ask.id} ask={ask} yes={yes} />)}
       <PromptBox
-        defaultValue={firstMessage}
+        defaultValue={request ? undefined : firstMessage}
         placeholder="Ask for a change, or type / for commands"
         commands={commands}
         mentions={findFiles}
@@ -60,7 +71,14 @@ export function AgentTurn({firstMessage = 'The payment test fails about one time
   );
 }
 
-function Question({ask}: {ask: Ask}) {
+function Question({ask, yes}: {ask: Ask; yes: boolean}) {
+  const {interactive} = useCapabilities();
+  const isRisky = ask.kind === 'command' && ask.risk === 'high';
+  // What `yes` says by itself. High risk is still asked, and where nobody can answer it doesn't happen.
+  const answer = yes && !(isRisky && interactive) ? !isRisky : undefined;
+  useEffect(() => {
+    if (answer !== undefined) ask.answer(answer);
+  }, [answer, ask]);
   if (ask.kind === 'edit') {
     const {filename, before, after} = ask;
     return (
@@ -70,6 +88,8 @@ function Question({ask}: {ask: Ask}) {
         after={after}
         rule="edits in src/pay"
         onEdit={ask.change}
+        flag="--yes"
+        resolved={answer ? 'approve' : undefined}
         onDecision={(decision, why) => ask.answer(decision !== 'reject', why)}
       />
     );
@@ -80,6 +100,8 @@ function Question({ask}: {ask: Ask}) {
       action={ask.command}
       risk={ask.risk}
       details={ask.details}
+      flag={isRisky ? undefined : '--yes'}
+      resolved={answer === undefined ? undefined : answer ? 'once' : 'deny'}
       onDecision={(scope, why) => ask.answer(scope !== 'deny', why)}
     />
   );

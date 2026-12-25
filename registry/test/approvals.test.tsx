@@ -11,7 +11,7 @@ import {TokenStatusBar} from '../ui/token-status-bar.js';
 process.setMaxListeners(0);
 
 /** Cards ignore Enter, Esc and the arrows until nobody has pressed a key for a moment. */
-const calm = 400;
+const calm = 750;
 
 type Card = Partial<PermissionCardProps> & {kind?: 'edit' | 'command'; id?: string};
 
@@ -86,8 +86,8 @@ describe.concurrent('rules for approvals, on the real cards', () => {
 
   test.concurrent('4. An Enter that is held, or pressed twice, never answers the next card', async () => {
     const app = await ask([{}, {}]);
-    await app.press(calm, keys.enter);
-    for (let i = 0; i < 12; i++) await app.press(keys.enter, 30);
+    // A keyboard waits a moment, and then repeats it fast.
+    await app.press(calm, keys.enter, 400, keys.enter.repeat(12));
     expect(app.answers).toEqual(['once']);
     await app.press(calm, keys.enter);
     expect(app.answers).toEqual(['once', 'once']);

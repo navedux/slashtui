@@ -3,8 +3,10 @@ import type {Scope, Target} from './router.js';
 
 /** Nobody has touched a key for this long, so nobody is about to type. */
 const quietMs = 500;
-/** A held key, or one meant for what was there before, never answers. */
+/** A key meant for what was there before never answers. */
 const guardMs = 300;
+/** And neither does one that is held down. Keyboards wait up to this long before they start to repeat it. */
+const holdMs = 700;
 /** An answered card that is still there after this is asking again. */
 const againMs = 400;
 
@@ -30,6 +32,9 @@ export class Attention {
   /** The last key, or the moment a card took the keys. */
   private since = 0;
   private armed = false;
+  private last = {name: '', at: 0};
+  /** The last key before a card took the keys. It could still be down. */
+  private held: typeof this.last | undefined;
   private timer: NodeJS.Timeout | undefined;
 
   constructor(private readonly scope: Scope) {}
@@ -111,16 +116,20 @@ export class Attention {
     this.scope.router.changed();
   }
 
-  beforePress(): void {
+  beforePress({name}: KeyPress): void {
     const now = Date.now();
-    if (now - this.since >= guardMs) this.armed = true;
+    const isHeld = this.held?.name === name && now - this.held.at < holdMs;
+    if (now - this.since >= guardMs && !isHeld) this.armed = true;
     this.since = now;
+    this.last = {name, at: now};
+    this.held = undefined; // someone who presses it again means it
   }
 
   /** From now on, a key has to wait for a quiet moment again. */
   disarm(): void {
     this.armed = false;
     this.since = Date.now();
+    this.held = this.last;
   }
 
   /** Tab in the prompt. */

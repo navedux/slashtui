@@ -174,7 +174,7 @@ export class Router {
 
   press(press: KeyPress): void {
     const region = this.region();
-    region.attention.beforePress();
+    region.attention.beforePress(press);
     this.lastPress = Date.now();
     this.dispatch(press, region);
     this.changed();

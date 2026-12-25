@@ -35,6 +35,8 @@ interface Part {
 const {ctrl, enter, esc, tab, up, down, left, right, pageUp, pageDown} = keys;
 /** A question answers no key in its first 300 ms. */
 const ready = 350;
+/** The same key again could be one that's held down, up to 700 ms. */
+const again = 750;
 
 const prompt = (say: Say, more = {}) => (
   <PromptBox
@@ -56,7 +58,7 @@ const longEdit = (say: Say) => edit(say, `${long}\n`);
 /** Both cards take the same keys. `top` is the first line of the long one. */
 const card = (yes: string, no: string, short: Part['app'], tall: Part['app'], top: string): Record<string, Check> => ({
   left: {press: [ready, right, left, enter], says: [yes]},
-  right: {press: [ready, right, enter, ready, enter], says: [no]},
+  right: {press: [ready, right, enter, again, enter], says: [no]},
   enter: {press: [ready, enter], says: [yes]},
   esc: {press: [ready, esc, 60], says: [no]},
   y: {press: [ready, 'y'], says: [yes]},

@@ -1,5 +1,6 @@
 stdout:
 I'll read the test first, then the code it calls.
+
 Found it. When the network is slow, `charge()` calls itself again and never counts the tries, so one slow reply can loop until the test times out. I'd stop after one retry:
 
 stderr:

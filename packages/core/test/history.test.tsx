@@ -2,7 +2,7 @@ import {describe, expect, test} from 'vitest';
 import {Text} from 'ink';
 import {Scrollback} from '../src/history/scrollback.js';
 import {startApp} from '../src/app/render-app.js';
-import {makeTerm} from '../src/testing/index.js';
+import {makeTerm, runAsLog} from '../src/testing/index.js';
 import {start, words} from './turn.js';
 
 const rowsWith = (text: string, word: string) => text.split('\n').filter(row => row.includes(word)).length;
@@ -62,4 +62,12 @@ describe('history', () => {
     const app = startApp(<Scrollback entries={[{id: 'a'}, {id: 'a'}]} draw={() => ({blocks: [], settled: 0, done: true})} log={() => null} />, {stdout: term.stdout, stderr: term.stdout, stdin: term.stdin, env: {SLASHTUI_THEME: 'dark'}});
     await expect(app.waitUntilExit()).rejects.toThrow('Two entries have the same id');
   });
+});
+
+test('in a log, one answer after another has an empty line between them, like paragraphs', async () => {
+  const log = ({id}: {id: string}) => ({to: id === 'work' ? 'stderr' as const : 'stdout' as const, text: id});
+  const app = <Scrollback entries={[{id: 'one'}, {id: 'work'}, {id: 'two'}]} draw={() => ({blocks: [], settled: 0, done: true})} log={log} />;
+  const {out, err} = await runAsLog(app, {ms: 50});
+  expect(out).toBe('one\n\ntwo\n');
+  expect(err).toBe('work\n');
 });

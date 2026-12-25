@@ -42,11 +42,11 @@ test.concurrent('a whole turn reads from top to bottom, and questions still take
   const app = await openApp(<AgentTurn pace={0.15} />, {env, size: [80, 40]});
   await app.press(keys.enter);
   await until(app, 'Approve');
-  await app.press(400, keys.enter);
+  await app.press(750, keys.enter);
   await until(app, 'High risk');
-  await app.press(400, keys.enter);
+  await app.press(750, keys.enter);
   await until(app, 'What should it do instead?');
-  await app.press(400, keys.enter);
+  await app.press(750, keys.enter);
   await until(app, 'The change is only on');
   await app.press(300);
   const text = app.text();

@@ -1,0 +1,14 @@
+{
+  "name": "@slashtui/examples",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@slashtui/core": "workspace:*",
+    "@slashtui/registry": "workspace:*",
+    "ink": "^8.0.0",
+    "react": "^19.3.0"
+  }
+}

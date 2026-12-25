@@ -97,13 +97,18 @@ function ReadHistory<Entry extends {id: string}>(props: ScrollbackProps<Entry>) 
 function TextHistory<Entry extends {id: string}>({entries, draw, log, children}: ScrollbackProps<Entry>) {
   const {write} = useSession();
   const written = useRef(new Set<string>());
+  const hasAnswered = useRef(false);
   useEffect(() => {
     const next = entries.findLastIndex(({id}) => written.current.has(id)) + 1;
     for (const entry of entries.slice(next)) {
       if (!draw(entry, {width: Infinity, from: 0}).done) return;
       written.current.add(entry.id);
       const line = log(entry);
-      if (line) write(line);
+      if (!line) continue;
+      // One answer after another is one text: an empty line stands between them.
+      const isNext = line.to === 'stdout' && hasAnswered.current;
+      write(isNext ? {...line, text: `\n${line.text}`, spoken: line.spoken ?? line.text} : line);
+      hasAnswered.current ||= line.to === 'stdout';
     }
   });
   return children;

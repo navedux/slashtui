@@ -371,3 +371,23 @@ describe('in a log', () => {
     expect([code, said]).toEqual([1, []]);
   });
 });
+
+describe.concurrent('a key that is held down', () => {
+  test('starts to repeat after half a second, and still never answers the next question', async () => {
+    const {said, say} = listen();
+    const app = await open(<Agent say={say} cards={['one', 'two']} />);
+    await app.press(800, keys.enter, 400, keys.enter.repeat(10), 40);
+    expect(said).toEqual(['one:yes']);
+    await app.stop();
+  });
+
+  test('is not the same as pressing it again: the second try counts', async () => {
+    const {said, say} = listen();
+    const app = await open(<Agent say={say} cards={['one', 'two']} />);
+    await app.press(800, keys.enter, 400, keys.enter, 40);
+    expect(said).toEqual(['one:yes']);
+    await app.press(360, keys.enter, 40);
+    expect(said).toEqual(['one:yes', 'two:yes']);
+    await app.stop();
+  });
+});

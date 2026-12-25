@@ -70,7 +70,7 @@ describe.concurrent('a card taller than the window', () => {
     expect(seen).toMatch(/more lines\. Read to the end/);
     for (const choice of ['Allow once', 'Allow echo for this session', 'Always allow echo', 'Deny']) expect(seen).toContain(choice);
     // "Yes" stays off until the last line was on screen.
-    await app.press(400, keys.enter);
+    await app.press(750, keys.enter);
     expect(app.screen().join('\n')).toContain('Allow once');
     for (let i = 0; i < 60 && !app.screen().join('\n').includes('echo line-40'); i++) await app.press(keys.pageDown);
     const end = inside(app.screen()).join('\n');

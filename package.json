@@ -7,12 +7,13 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "pnpm --filter @slashtui/core build && pnpm --filter @slashtui/registry build",
+    "build": "pnpm --filter @slashtui/core build && pnpm --filter @slashtui/registry build && pnpm --filter @slashtui/examples build",
     "typecheck": "pnpm build",
     "lint": "oxlint --deny-warnings",
     "test": "vitest run",
     "test:install": "pnpm build && node scripts/install-test.mjs",
     "registry": "node scripts/registry.mjs",
+    "example": "node scripts/example.mjs",
     "spike": "pnpm build && node packages/core/dist/spike/main.js",
     "verify": "node scripts/verify.mjs",
     "look": "pnpm build && node scripts/look.mjs",

@@ -188,6 +188,21 @@ importers:
         specifier: ^5.1.0
         version: 5.1.2(@types/node@22.20.8)(vite@8.4.6(@types/node@22.20.8))
 
+  examples:
+    dependencies:
+      '@slashtui/core':
+        specifier: workspace:*
+        version: link:../packages/core
+      '@slashtui/registry':
+        specifier: workspace:*
+        version: link:../registry
+      ink:
+        specifier: ^8.0.0
+        version: 8.0.0(@types/react@19.3.4)(react@19.3.1)
+      react:
+        specifier: ^19.3.0
+        version: 19.3.1
+
   packages/core:
     dependencies:
       '@xterm/addon-unicode11':

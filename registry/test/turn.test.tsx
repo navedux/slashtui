@@ -13,8 +13,8 @@ async function until(app: OpenApp, text: string) {
 }
 const count = (text: string, part: string) => text.split(part).length - 1;
 const frames = (rows: string[]) => rows.filter(row => /[╭┏]/.test(row)).length;
-/** Cards ignore Enter until nobody has pressed a key for a moment. */
-const calm = 400;
+/** Longer than a held Enter waits before it repeats. Until then a card ignores it. */
+const calm = 750;
 
 describe.concurrent('one whole turn', () => {
   test.concurrent.each([[48, 24], [80, 24], [120, 40]] as [number, number][])('%d by %d', async (...size) => {
@@ -80,4 +80,33 @@ test('in a log nothing waits for someone who is not there', async () => {
   const {out, err, code} = await runAsLog(<AgentTurn />);
   expect(out + err).toBe('');
   expect(code).toBeUndefined();
+});
+
+describe('with a request from the command line', () => {
+  test('in a log only the answer goes to stdout, and risky things stay undone', async () => {
+    const {out, err, code} = await runAsLog(<AgentTurn request="Why does the test fail?" yes />, {ms: 5000});
+    expect(out.split('\n').filter(Boolean).map(line => line.slice(0, 12))).toEqual(["I'll read th", 'Found it. Wh', 'Fixed. `char']);
+    expect(err).toContain('[ok] Edit src/pay/charge.ts (+2 -2, approved)');
+    expect(err).toMatch(/Run this command\? git push --force origin main\n\[ok\] Denied/);
+    expect(err).not.toContain('[waiting]');
+    expect(code).toBe(0);
+  });
+
+  test('without --yes it stops at the first question and says which option answers it', async () => {
+    const {out, err, code} = await runAsLog(<AgentTurn request="Why does the test fail?" />, {ms: 5000});
+    expect(out).toContain('Found it.');
+    expect(out).not.toContain('Fixed.');
+    expect(err).toContain('[waiting] Needs a decision. Run this in a terminal, or pass --yes.');
+    expect(code).toBe(1);
+  });
+
+  test('in a terminal it is sent at once, and the app stays open', async () => {
+    const app = await openApp(<AgentTurn request="Why does the test fail?" yes pace={0.05} />);
+    await until(app, 'High risk'); // the edit wasn't asked about, this one always is
+    expect(app.text()).toContain('❯ Why does the test fail?');
+    await app.press(calm, keys.esc);
+    await until(app, 'The change is only on');
+    expect(app.ended()).toBe(false);
+    await app.stop();
+  });
 });
