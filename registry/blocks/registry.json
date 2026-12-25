@@ -1,0 +1,12 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "items": [
+    {
+      "name": "agent-turn",
+      "title": "AgentTurn",
+      "categories": ["blocks"],
+      "description": "A whole screen for a coding agent, made of the parts: prompt, plan, answers, tool calls, an edit to approve, a command to allow and a status row. Runs on a script, so replace useAgent() with your own agent.",
+      "meta": {"log": "The answer on stdout and the work on stderr. At the first question nobody answered it leaves with exit code 1."}
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+╭────────────────────────────────────────────────────────────────────────────╮
+│ ❯ Ask for a change                                                         │
+╰────────────────────────────────────────────────────────────────────────────╯
+  ctrl+j   new line                    ctrl+w   delete a word               
+  alt+←→   move by word                ctrl+u   delete the line             
+  ctrl+a   start of the line           ctrl+c   leave, press twice          
+  ctrl+e   end of the line             ctrl+d   leave                       
+
+  esc close

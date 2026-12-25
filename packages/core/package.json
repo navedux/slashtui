@@ -1,6 +1,6 @@
 {
   "name": "@slashtui/core",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Behaviour for terminal interfaces built with Ink: history, keys, approvals, typing, widths and colour support.",
   "license": "MIT",
   "type": "module",

@@ -149,20 +149,21 @@ export function useDecision<V extends string>(input: DecisionInput<V>): Decision
   const isWriting = () => store.get().writing;
   const isChoosing = () => !isWriting();
   const answer = (options.find(({value}) => value === state.at) ?? no)?.label.toLowerCase();
-  const vertical = stacked ? 'choose' : view && (view.above > 0 || view.below > 0) ? 'scroll' : undefined;
+  const scrolls = view !== undefined && view.above + view.below > 0;
+  const vertical = stacked ? 'choose' : scrolls ? 'scroll' : undefined;
   const bindings: KeyBinding[] = [
     {keys: ['left', 'h'], command: 'left', when: isChoosing, description: stacked ? undefined : 'choose'},
     {keys: ['right', 'l'], command: 'right', when: isChoosing, description: stacked ? undefined : 'choose'},
     {keys: ['up', 'k'], command: 'up', when: isChoosing, description: vertical},
     {keys: ['down', 'j'], command: 'down', when: isChoosing, description: vertical},
-    {keys: ['pageup'], command: 'pageUp', when: isChoosing},
-    {keys: ['pagedown'], command: 'pageDown', when: isChoosing},
-    ...options.flatMap(({key}) => (key ? [{keys: [key], command: `key:${key}`, when: isChoosing}] : [])),
+    {keys: ['pageup'], command: 'pageUp', when: isChoosing, help: scrolls ? 'scroll by page' : undefined},
+    {keys: ['pagedown'], command: 'pageDown', when: isChoosing, help: scrolls ? 'scroll by page' : undefined},
+    ...options.flatMap(({key, label}) => (key ? [{keys: [key], command: `key:${key}`, when: isChoosing, help: label.toLowerCase()}] : [])),
     ...editKeys.map(binding => ({...binding, when: isWriting})),
     {keys: ['enter'], command: 'confirm', description: !state.writing ? 'confirm' : state.why.text ? `${answer} and send` : answer},
     // On an empty line Enter says it already.
     {keys: ['esc'], command: 'no', description: !state.writing ? no?.label.toLowerCase() : state.why.text ? 'back' : undefined},
-    {keys: ['ctrl+c'], command: 'stop', when: () => attention.hasPrompt},
+    {keys: ['ctrl+c'], command: 'stop', when: () => attention.hasPrompt, help: 'stop'},
   ];
   useLayer({
     active: active && isAsking,
@@ -178,6 +179,7 @@ export function useDecision<V extends string>(input: DecisionInput<V>): Decision
       if (isWriting()) store.patch({why: insert(store.get().why, press.text.replaceAll(/\s*[\r\n]\s*/g, ' '))});
       else attention.typed(press);
     } : undefined,
+    isEmpty: () => isChoosing() && attention.isDraftEmpty,
   });
 
   const at = current().value;

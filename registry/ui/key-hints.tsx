@@ -21,16 +21,21 @@ export function KeyHints({hints, separator, max}: KeyHintsProps) {
 
 const signs: Record<string, string> = {up: '↑', down: '↓', left: '←', right: '→', enter: '↵'};
 
+/** `↑↓`, `alt+←→`, `ctrl+a`. In plain characters `alt+left/right`. */
+export function keyName(keys: Hint['keys'], unicode: boolean): string {
+  const all = [keys].flat();
+  const modifier = (key: string) => key.slice(0, key.lastIndexOf('+') + 1);
+  const names = all.map((key, i) => (i > 0 && modifier(key) === modifier(all[0]!) ? key.slice(modifier(key).length) : key));
+  if (!unicode) return names.join('/');
+  return names.map(name => name.replace(/[a-z]+$/, word => signs[word] ?? word)).join(' ').replaceAll(/(?<=[←→↑↓]) (?=[←→↑↓])/g, '');
+}
+
 /** As many hints as fit, in order. The rest is behind `?`, when that key does something. */
 export function hintSpans(
   hints: readonly Hint[],
   {width, unicode, separator = '   ', max = Infinity}: {width: number; unicode: boolean; separator?: string; max?: number},
 ): Span[] {
-  const draw = ({keys, label}: Hint): Span[] => {
-    const names = [keys].flat();
-    const key = unicode ? names.map(name => signs[name] ?? name).join('') : names.join('/');
-    return [{text: key}, {text: ` ${label}`, tone: 'muted'}];
-  };
+  const draw = ({keys, label}: Hint): Span[] => [{text: keyName(keys, unicode)}, {text: ` ${label}`, tone: 'muted'}];
   const join = (list: readonly Hint[]) => list.flatMap((hint, i) => [...(i > 0 ? [{text: separator}] : []), ...draw(hint)]);
   const more = hints.filter(({keys}) => [keys].flat()[0] === '?').map(({keys}) => ({keys, label: 'more'}));
   for (let count = Math.min(hints.length, max); count > 0; count--) {

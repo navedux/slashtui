@@ -2,6 +2,7 @@
 import {useHints, useTheme, type Command} from '@slashtui/core';
 import {Box} from '../ui/box.js';
 import {DiffApproval} from '../ui/diff-approval.js';
+import {HelpOverlay} from '../ui/help-overlay.js';
 import {PermissionCard} from '../ui/permission-card.js';
 import {PlanList} from '../ui/plan-list.js';
 import {PromptBox} from '../ui/prompt-box.js';
@@ -46,6 +47,7 @@ export function AgentTurn({firstMessage = 'The payment test fails about one time
         onSubmit={agent.send}
         onInterrupt={agent.stop}
       />
+      <HelpOverlay />
       <TokenStatusBar
         hints={useHints()}
         status={isWorking && agent.asks.length === 0 ? 'working' : 'idle'}

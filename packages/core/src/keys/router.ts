@@ -10,6 +10,8 @@ export interface KeyBinding<Command extends string = string> {
   when?(): boolean;
   /** Shown in hints and help. */
   description?: string;
+  /** Shown in help only: for a key that needs no hint, or to say more there. */
+  help?: string;
   /** Single letters are text where there's a text field. This one stays a key. */
   allowInTextEntry?: boolean;
 }
@@ -82,6 +84,7 @@ export class Router {
   private readonly layers = new Set<Layer>();
   private readonly listeners = new Set<() => void>();
   private shown: readonly Hint[] = [];
+  private lastRegion = this.root;
   /** Keys nobody else wanted. */
   globals: Record<string, () => void> = {};
   lastPress = 0;
@@ -160,7 +163,11 @@ export class Router {
   };
 
   changed(): void {
-    const hints = this.findHints();
+    const region = this.region();
+    // A card may be under what just closed. A key meant for that can't answer it.
+    if (region !== this.lastRegion) region.attention.disarm();
+    this.lastRegion = region;
+    const hints = this.list(region, ({description}) => description);
     if (JSON.stringify(hints) !== JSON.stringify(this.shown)) this.shown = hints;
     for (const listener of this.listeners) listener();
   }
@@ -237,8 +244,18 @@ export class Router {
     ];
   }
 
-  private findHints(): Hint[] {
-    const region = this.region();
+  /** Every key that works here right now, and what it does. */
+  keysIn(region: Scope): Hint[] {
+    const layers = this.reachable(region);
+    const isFree = (key: string) => !layers.some(({bindings}) => bindings.some(({keys, when}) => keys.includes(key) && (when?.() ?? true)));
+    return [
+      ...this.list(region, ({help, description}) => help ?? description),
+      ...(this.targetsIn(region).length > 1 && isFree('tab') ? [{keys: ['tab', 'shift+tab'], label: 'move between parts', everywhere: true}] : []),
+      ...(isFree('ctrl+c') ? [{keys: ['ctrl+c'], label: 'leave', everywhere: true}] : []),
+    ];
+  }
+
+  private list(region: Scope, labelOf: (binding: KeyBinding) => string | undefined): Hint[] {
     const found = new Map<string, {keys: Set<string>; everywhere: boolean}>();
     const add = (label: string, keys: readonly string[], everywhere: boolean) => {
       const known = found.get(label) ?? {keys: new Set(), everywhere};
@@ -246,13 +263,15 @@ export class Router {
       found.set(label, known);
     };
     const layers = this.reachable(region);
-    const typing = layers.some(layer => layer.type);
+    const field = layers.find(layer => layer.type);
+    const isText = (key: string) => field !== undefined && splitCharacters(key).length === 1 && !(key === '?' && field.isEmpty?.());
     for (const {bindings, extraHints = [], target} of layers) {
-      for (const {keys, description, when, allowInTextEntry} of bindings) {
-        const letter = splitCharacters(keys[0]!).length === 1;
-        if (description && (when?.() ?? true) && !(typing && letter && !allowInTextEntry)) add(description, keys.slice(0, 1), !target);
-      }
       for (const {label, keys} of extraHints) add(label, [keys].flat(), !target);
+      for (const binding of bindings) {
+        const {keys, when, allowInTextEntry} = binding;
+        const label = labelOf(binding);
+        if (label && (when?.() ?? true) && (allowInTextEntry || !isText(keys[0]!))) add(label, keys.slice(0, 1), !target);
+      }
     }
     return Array.from(found, ([label, {keys, everywhere}]) => ({keys: [...keys], label, ...(everywhere && {everywhere})}));
   }

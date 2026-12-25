@@ -25,14 +25,14 @@ export type EditCommand =
 export const editKeys: readonly KeyBinding<EditCommand>[] = [
   {keys: ['left'], command: 'left'},
   {keys: ['right'], command: 'right'},
-  {keys: ['alt+left', 'ctrl+left', 'alt+b'], command: 'wordLeft'},
-  {keys: ['alt+right', 'ctrl+right', 'alt+f'], command: 'wordRight'},
-  {keys: ['home', 'ctrl+a'], command: 'lineStart'},
-  {keys: ['end', 'ctrl+e'], command: 'lineEnd'},
+  {keys: ['alt+left', 'ctrl+left', 'alt+b'], command: 'wordLeft', help: 'move by word'},
+  {keys: ['alt+right', 'ctrl+right', 'alt+f'], command: 'wordRight', help: 'move by word'},
+  {keys: ['ctrl+a', 'home'], command: 'lineStart', help: 'start of the line'},
+  {keys: ['ctrl+e', 'end'], command: 'lineEnd', help: 'end of the line'},
   {keys: ['backspace'], command: 'deleteBack'},
   {keys: ['delete'], command: 'deleteForward'},
-  {keys: ['ctrl+w', 'alt+backspace'], command: 'deleteWord'},
-  {keys: ['ctrl+u'], command: 'clearLine'},
+  {keys: ['ctrl+w', 'alt+backspace'], command: 'deleteWord', help: 'delete a word'},
+  {keys: ['ctrl+u'], command: 'clearLine', help: 'delete the line'},
 ];
 
 const wordBefore = /(?:[\p{L}\p{N}\p{M}_]+|[^\s\p{L}\p{N}\p{M}_]+)?\s*$/u;

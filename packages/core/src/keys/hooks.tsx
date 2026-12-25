@@ -76,10 +76,11 @@ export function useKeys<Command extends string>(
   useLayer({bindings, run: run as Layer['run'], active, target: focus?.target});
 }
 
-type LayerInput = Pick<Layer, 'bindings' | 'run' | 'type' | 'isEmpty' | 'extraHints'> & {active?: boolean; target?: Target};
+type LayerInput = Pick<Layer, 'bindings' | 'run' | 'type' | 'isEmpty' | 'extraHints'> & {active?: boolean; target?: Target; scope?: Scope};
 
-export function useLayer({active = true, type, isEmpty, extraHints, target, ...rest}: LayerInput): void {
-  const scope = useScope();
+export function useLayer({active = true, type, isEmpty, extraHints, target, scope: own, ...rest}: LayerInput): void {
+  const around = useScope();
+  const scope = own ?? around;
   const {router} = scope;
   const [layer] = useState((): Layer => ({order: router.nextOrder(), scope, active, ...rest}));
   // Changed after every draw. Its place in the order stays.
@@ -99,10 +100,13 @@ export function useHints(): readonly Hint[] {
   return useSyncExternalStore(router.subscribe, router.hints);
 }
 
-/** For a part that shows its own hints, but only when no status row does that already. */
+/** For a part that shows its own hints: only while the keys are there, and no status row shows them already. */
 export function useOwnHints(): readonly Hint[] {
-  const {router} = useScope();
-  return useSyncExternalStore(router.subscribe, () => (router.hasStatusRow ? nothing : router.hints()));
+  return useHintsIn(useScope());
+}
+
+export function useHintsIn({router, region}: Scope): readonly Hint[] {
+  return useSyncExternalStore(router.subscribe, () => (router.hasStatusRow || router.region() !== region ? nothing : router.hints()));
 }
 
 /** Run something after every draw without keeping an old copy of it. */

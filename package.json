@@ -11,6 +11,8 @@
     "typecheck": "pnpm build",
     "lint": "oxlint --deny-warnings",
     "test": "vitest run",
+    "test:install": "pnpm build && node scripts/install-test.mjs",
+    "registry": "node scripts/registry.mjs",
     "spike": "pnpm build && node packages/core/dist/spike/main.js",
     "verify": "node scripts/verify.mjs",
     "look": "pnpm build && node scripts/look.mjs",

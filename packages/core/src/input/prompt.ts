@@ -350,6 +350,7 @@ export function usePrompt(options: PromptOptions): Prompt {
   const isEmpty = () => store.get().draft.text === '';
   const hasMenu = () => menuNow() !== undefined;
   const hasItems = () => (menuNow()?.items.length ?? 0) > 0;
+  const hasEarlier = state.kept.length + (options.history?.length ?? 0) > 0;
   const bindings: KeyBinding<Action | EditCommand>[] = [
     {keys: ['up', 'ctrl+p'], command: 'menuUp', when: hasItems, description: 'choose'},
     {keys: ['down', 'ctrl+n'], command: 'menuDown', when: hasItems, description: 'choose'},
@@ -359,13 +360,14 @@ export function usePrompt(options: PromptOptions): Prompt {
     {keys: ['tab'], command: 'answer', when: () => attention.count > 0}, // the waiting card says so itself
     {keys: ['esc'], command: 'stop', when: () => busy, description: hasMenu() ? undefined : 'stop'},
     {keys: ['enter'], command: 'send', description: isEmpty() || hasMenu() ? undefined : busy ? 'send next' : 'send'},
-    {keys: ['alt+enter', 'shift+enter', 'ctrl+j'], command: 'newLine'},
-    {keys: ['shift+tab'], command: 'nextMode', when: () => modes.length > 1, description: isEmpty() ? 'mode' : undefined},
-    {keys: ['up'], command: 'up'},
-    {keys: ['down'], command: 'down'},
-    {keys: ['ctrl+c'], command: 'interrupt'},
-    {keys: ['ctrl+d'], command: 'end', when: isEmpty},
+    // Ctrl+J first: it works in every terminal.
+    {keys: ['ctrl+j', 'alt+enter', 'shift+enter'], command: 'newLine', help: 'new line'},
+    {keys: ['shift+tab'], command: 'nextMode', when: () => modes.length > 1, description: isEmpty() ? 'mode' : undefined, help: 'next mode'},
+    {keys: ['up'], command: 'up', help: hasEarlier ? 'earlier messages' : undefined},
+    {keys: ['down'], command: 'down', help: hasEarlier ? 'earlier messages' : undefined},
     ...editKeys,
+    {keys: ['ctrl+c'], command: 'interrupt', help: busy ? 'stop' : 'leave, press twice'},
+    {keys: ['ctrl+d'], command: 'end', when: isEmpty, help: 'leave'},
   ];
   const starts: Hint[] = [
     ...(commands.length > 0 ? [{keys: '/', label: 'commands'}] : []),

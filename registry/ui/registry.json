@@ -1,0 +1,204 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "items": [
+    {
+      "name": "prompt-box",
+      "title": "PromptBox",
+      "categories": ["agent"],
+      "description": "Where someone types to an agent: several lines, a / menu for commands, an @ menu for files, earlier messages, modes, and a queue for messages sent while the agent works.",
+      "meta": {
+        "keys": [
+          {"keys": ["enter"], "does": "Sends the message. While the agent works it waits in the queue"},
+          {"keys": ["ctrl+j", "alt+enter", "shift+enter"], "does": "Starts a new line. \\ and then Enter does too"},
+          {"keys": ["/"], "does": "Opens the commands, at the start of an empty message"},
+          {"keys": ["@"], "does": "Opens the files"},
+          {"keys": ["up", "down"], "does": "Chooses in an open menu. Without one it moves between lines, and then through earlier messages"},
+          {"keys": ["tab"], "does": "Completes what's chosen in a menu. When a question is waiting, it goes there"},
+          {"keys": ["esc"], "does": "Closes the menu and keeps the text. Without a menu it stops the agent"},
+          {"keys": ["shift+tab"], "does": "Goes to the next mode"},
+          {"keys": ["alt+left", "alt+right"], "does": "Moves by word"},
+          {"keys": ["ctrl+a", "home"], "does": "Goes to the start of the line"},
+          {"keys": ["ctrl+e", "end"], "does": "Goes to the end of the line"},
+          {"keys": ["ctrl+w", "alt+backspace"], "does": "Deletes the word before the cursor"},
+          {"keys": ["ctrl+u"], "does": "Deletes the line"},
+          {"keys": ["ctrl+c"], "does": "Stops the agent. When nothing runs it clears the message, and on an empty prompt a second press leaves"},
+          {"keys": ["ctrl+d"], "does": "Leaves, when the prompt is empty"}
+        ],
+        "log": "Draws nothing. The app takes its request from an argument or from piped input."
+      }
+    },
+    {
+      "name": "transcript",
+      "title": "Transcript",
+      "categories": ["agent"],
+      "description": "A whole conversation from one list of entries: messages, tool calls and notes. Finished rows go into the terminal's own history, so scrolling, selecting and searching keep working.",
+      "meta": {
+        "keys": [{"keys": ["ctrl+o"], "does": "Opens the full conversation in the person's pager, with nothing cut"}],
+        "log": "Each entry once, when it's finished. The assistant's words go to stdout and everything else to stderr."
+      }
+    },
+    {
+      "name": "streaming-turn",
+      "title": "StreamingTurn",
+      "categories": ["agent"],
+      "description": "One message while it arrives and after: headings, lists, tables, links and code with colours. For a whole conversation use Transcript, which draws these for you.",
+      "meta": {"log": "The assistant's words on stdout, once, when the message is done. An error goes to stderr."}
+    },
+    {
+      "name": "tool-call-tree",
+      "title": "ToolCallTree",
+      "categories": ["agent"],
+      "description": "What an agent does, one row per call, with calls inside calls. Shows the time or the result on the right, and the first lines of an error.",
+      "meta": {"log": "One line per call when it ends, on stderr: [ok] Read src/index.ts (12ms)"}
+    },
+    {
+      "name": "diff-approval",
+      "title": "DiffApproval",
+      "categories": ["agent"],
+      "description": "An edit that needs a yes. Shows what changes, takes the prompt's place, and starts on Approve. Can open the edit in the person's own editor first.",
+      "meta": {
+        "keys": [
+          {"keys": ["left", "right"], "does": "Moves between the answers"},
+          {"keys": ["enter"], "does": "Takes the answer the pointer is on"},
+          {"keys": ["esc"], "does": "Says no"},
+          {"keys": ["y", "n"], "does": "Answers yes or no, only where there's no prompt to type in"},
+          {"keys": ["up", "down"], "does": "Scrolls a long change"},
+          {"keys": ["pageup", "pagedown"], "does": "Scrolls it by page"},
+          {"keys": ["ctrl+c"], "does": "Says no and stops the agent"}
+        ],
+        "log": "The change as a normal diff on stderr, then the answer. When nobody can answer, it says which option to pass and leaves with exit code 1."
+      }
+    },
+    {
+      "name": "permission-card",
+      "title": "PermissionCard",
+      "categories": ["agent"],
+      "description": "Asks before a command runs. The command is always shown whole, high risk starts on No and has no lasting yes, and a key that was meant for the prompt never answers it.",
+      "meta": {
+        "keys": [
+          {"keys": ["left", "right"], "does": "Moves between the answers"},
+          {"keys": ["enter"], "does": "Takes the answer the pointer is on"},
+          {"keys": ["esc"], "does": "Says no"},
+          {"keys": ["y", "n"], "does": "Answers yes or no, only where there's no prompt to type in"},
+          {"keys": ["up", "down"], "does": "Scrolls a long command, or moves between answers that are under each other"},
+          {"keys": ["pageup", "pagedown"], "does": "Scrolls it by page"},
+          {"keys": ["ctrl+c"], "does": "Says no and stops the agent"}
+        ],
+        "log": "The question and the command on stderr, then the answer. When nobody can answer, it says which option to pass and leaves with exit code 1."
+      }
+    },
+    {
+      "name": "plan-list",
+      "title": "PlanList",
+      "categories": ["agent"],
+      "description": "The agent's list of steps, with the current one marked. A long list folds: finished steps become a count.",
+      "meta": {"log": "One line as each step finishes, on stderr."}
+    },
+    {
+      "name": "thinking-indicator",
+      "title": "ThinkingIndicator",
+      "categories": ["agent"],
+      "description": "Shows that the agent is busy before its first word arrives, with the seconds and a hint for how to stop it.",
+      "meta": {"log": "The label once, on stderr: [info] Thinking"}
+    },
+    {
+      "name": "token-status-bar",
+      "title": "TokenStatusBar",
+      "categories": ["agent"],
+      "description": "One row at the bottom: the keys that work right now on the left; model, branch, tokens, cost and context on the right. What matters least goes first in a narrow window.",
+      "meta": {"log": "Nothing, unless you set printInLogs."}
+    },
+    {
+      "name": "box",
+      "title": "Box",
+      "categories": ["basics"],
+      "description": "Ink's Box with a frame from the theme and a title in the frame's top line. Text inside knows how much room it has.",
+      "meta": {"log": "Draws nothing. Parts inside it still write their own lines."}
+    },
+    {
+      "name": "stack",
+      "title": "Stack",
+      "categories": ["basics"],
+      "description": "Things under each other or next to each other, with even space between them. A row becomes a column in a narrow window.",
+      "meta": {"log": "Draws nothing. Parts inside it still write their own lines."}
+    },
+    {
+      "name": "text",
+      "title": "Text",
+      "categories": ["basics"],
+      "description": "Ink's Text with a meaning instead of a colour: muted, success, danger. The theme decides what that looks like. Can be cut at the end or in the middle.",
+      "meta": {"log": "Draws nothing. To write a line in a log, use useLog() from @slashtui/core."}
+    },
+    {
+      "name": "divider",
+      "title": "Divider",
+      "categories": ["basics"],
+      "description": "A line as wide as what it stands in, with an optional label.",
+      "meta": {"log": "Draws nothing."}
+    },
+    {
+      "name": "badge",
+      "title": "Badge",
+      "categories": ["basics"],
+      "description": "A short label beside something, like beta or live. Without colour it has brackets, so it never reads as part of the sentence.",
+      "meta": {"log": "Draws nothing."}
+    },
+    {
+      "name": "spinner",
+      "title": "Spinner",
+      "categories": ["basics"],
+      "description": "Something is running. Use one at a time, so only one thing moves.",
+      "meta": {"log": "The label once, on stderr."}
+    },
+    {
+      "name": "progress",
+      "title": "Progress",
+      "categories": ["basics"],
+      "description": "How far something is, as a bar with a percentage. Also works when nobody knows how long it takes.",
+      "meta": {"log": "A line at 0, 25, 50, 75 and 100 percent, on stderr."}
+    },
+    {
+      "name": "key-hints",
+      "title": "KeyHints",
+      "categories": ["basics"],
+      "description": "A row of keys and what they do. Give it useHints() from @slashtui/core and it always shows the keys that work right now.",
+      "meta": {"log": "Draws nothing."}
+    },
+    {
+      "name": "diff-view",
+      "title": "DiffView",
+      "categories": ["data"],
+      "description": "What changed in a file, with line numbers and code colours. Side by side from 100 columns, one under the other below that.",
+      "meta": {"log": "A normal unified diff on stdout."}
+    },
+    {
+      "name": "help-overlay",
+      "title": "HelpOverlay",
+      "categories": ["support"],
+      "description": "Every key that works right now, in one list. The list comes from the parts on screen, so there's nothing to write or keep up to date.",
+      "meta": {
+        "keys": [
+          {"keys": ["?"], "does": "Opens it. In a prompt only while nothing is written"},
+          {"keys": ["esc", "q", "ctrl+c"], "does": "Closes it"},
+          {"keys": ["up", "down"], "does": "Scrolls, when it doesn't fit"},
+          {"keys": ["pageup", "pagedown", "space"], "does": "Scrolls by page"}
+        ],
+        "log": "Draws nothing."
+      }
+    },
+    {
+      "name": "card-frame",
+      "title": "CardFrame",
+      "categories": ["support"],
+      "description": "The frame around everything that asks for a yes. Use it with useDecision() from @slashtui/core to build your own question.",
+      "meta": {"log": "Draws nothing. useDecision() writes the question."}
+    },
+    {
+      "name": "choices",
+      "title": "Choices",
+      "categories": ["support"],
+      "description": "The answers in a card, next to each other or under each other, and the line to say what should happen instead.",
+      "meta": {"log": "Draws nothing. useDecision() writes the answer."}
+    }
+  ]
+}

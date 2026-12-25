@@ -1,0 +1,11 @@
+╭───────────────────────────────────────────────────────────────── ask first ╮
+│ ❯ Ask for a change, or type / for commands                                 │
+╰────────────────────────────────────────────────────────────────────────────╯
+  /           commands                 ctrl+a      start of the line        
+  @           files                    ctrl+e      end of the line          
+  ctrl+j      new line                 ctrl+w      delete a word            
+  shift+tab   next mode                ctrl+u      delete the line          
+  ↑↓          earlier messages         ctrl+c      leave, press twice       
+  alt+←→      move by word             ctrl+d      leave                    
+
+  esc close                                            atlas-2 · 24% context

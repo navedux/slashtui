@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "items": [
+    {
+      "name": "theme-slash",
+      "title": "slash",
+      "categories": ["themes"],
+      "description": "The default theme as a file you can change: one bright accent, two greys, light and dark. Lands in components/slashtui/theme.ts. Pass it to renderApp(app, {theme})."
+    },
+    {
+      "name": "theme-tokyo-night",
+      "title": "tokyo-night",
+      "categories": ["themes"],
+      "description": "The Tokyo Night colours, light and dark. Lands in components/slashtui/theme.ts. Pass it to renderApp(app, {theme})."
+    },
+    {
+      "name": "theme-high-contrast",
+      "title": "high-contrast",
+      "categories": ["themes"],
+      "description": "Only the 16 colours this person chose for their terminal, with bold, inverse and heavy frames for what waits for them. Lands in components/slashtui/theme.ts. Pass it to renderApp(app, {theme})."
+    }
+  ]
+}

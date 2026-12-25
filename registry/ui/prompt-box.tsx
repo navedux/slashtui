@@ -9,7 +9,7 @@ export interface PromptBoxProps extends Omit<PromptOptions, 'width'> {
   placeholder?: string;
 }
 
-/** Where someone types to the agent. The frame is bright when it's their turn, and grey while the agent works. */
+/** Where someone types to the agent. The frame is bright when it's their turn here, and grey while the agent works. */
 export function PromptBox({placeholder = 'Ask for a change', ...options}: PromptBoxProps) {
   const prompt = usePrompt({...options, width: useInside() - 2});
   const hints = useOwnHints();
@@ -20,7 +20,7 @@ export function PromptBox({placeholder = 'Ask for a change', ...options}: Prompt
       {prompt.queue.map(({text}, i) => <Queued key={i} text={text} />)}
       <Box
         border
-        focused={!options.busy && !options.disabled}
+        focused={!options.busy && prompt.caret !== undefined}
         title={prompt.above > 0 ? `${prompt.above} more above` : undefined}
         titleRight={prompt.mode && [{text: prompt.mode.label, tone: 'muted'}]}
       >

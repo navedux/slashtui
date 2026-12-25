@@ -1,4 +1,4 @@
 ╭────────────────────────────────────────────────────────────────────── plan ╮
 │ ❯ Ask for a change, or type / for commands                                 │
 ╰────────────────────────────────────────────────────────────────────────────╯
-  shift+tab mode   / commands   @ files                 atlas-2 · 3% context
+  / commands   @ files   shift+tab mode                 atlas-2 · 3% context

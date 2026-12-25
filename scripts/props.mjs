@@ -1,0 +1,68 @@
+// Reads props out of the source, so docs and descriptions can't say something the code doesn't do.
+// It knows our own way of writing an interface: one member per line, with its comment above it.
+
+/** Every interface in a file: its name, what it extends, and its members. */
+export function interfacesIn(source) {
+  const found = new Map();
+  const heads = /^export interface (\w+)(?:<[^{]*?>)?(?: extends ([^{]+?))? \{\n([\s\S]*?)^\}/gm;
+  for (const [, name, parents = '', body] of source.matchAll(heads)) {
+    const members = [];
+    let doc = '';
+    let open = '';
+    for (const line of body.split('\n')) {
+      if (!line.trim()) continue;
+      const comment = /^ {2}\/\*\* ?(.*?) ?\*\/$/.exec(line);
+      if (comment) {
+        doc = comment[1];
+        continue;
+      }
+      open += `${line.replace(/\s*\/\/.*$/, '')}\n`;
+      // A member ends at a semicolon two cells in. A type over several lines closes there too.
+      if (!line.endsWith(';') || /^ {3,}/.test(line)) continue;
+      const member = /^ {2}(\w+)(\?)?(\(|:)([\s\S]*);\n$/.exec(open);
+      if (!member) throw new Error(`Can't read this in ${name}: ${open.trim()}`);
+      const [, key, optional, kind, rest] = member;
+      const type = kind === ':' ? rest.trim() : `(${rest}`.replace(/\): (\w[^()]*)$/, ') => $1');
+      members.push({name: key, required: !optional, type: type.replaceAll(/\s+/g, ' '), doc});
+      doc = '';
+      open = '';
+    }
+    found.set(name, {parents: splitTop(parents), members});
+  }
+  return found;
+}
+
+/** `A, Omit<B, 'c' | 'd'>` in two. */
+function splitTop(text) {
+  const parts = [];
+  let depth = 0;
+  let part = '';
+  for (const character of text) {
+    if (character === '<') depth++;
+    if (character === '>') depth--;
+    if (character === ',' && depth === 0) {
+      parts.push(part.trim());
+      part = '';
+    } else part += character;
+  }
+  return [...parts, part.trim()].filter(Boolean);
+}
+
+/** All props of one interface, with what it takes over from others. `ink` says which of Ink's own it also takes. */
+export function propsOf(name, interfaces) {
+  const {parents, members} = interfaces.get(name);
+  const props = [...members];
+  let ink;
+  for (const parent of parents) {
+    const [, how, inner, keys = ''] = /^(?:(Omit|Pick)<(\w+), ([^>]+)>|\w+)$/.exec(parent) ?? [];
+    const base = inner ?? parent;
+    if (!interfaces.has(base)) {
+      ink = base.replace(/^Ink|Props$/g, '');
+      continue;
+    }
+    const named = [...keys.matchAll(/'(\w+)'/g)].map(([, key]) => key);
+    const own = new Set(props.map(prop => prop.name));
+    props.push(...propsOf(base, interfaces).props.filter(prop => !own.has(prop.name) && (!how || named.includes(prop.name) === (how === 'Pick'))));
+  }
+  return {props: [...props.filter(({required}) => required), ...props.filter(({required}) => !required)], ink};
+}

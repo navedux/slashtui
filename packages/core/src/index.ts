@@ -42,6 +42,8 @@ export {
   type KeysOptions,
 } from './keys/hooks.js';
 
+export {useHelp, type Help, type HelpOptions} from './keys/help.js';
+
 // Typing, choosing and deciding
 export {useCaret} from './input/caret.js';
 export {layoutDraft, type Draft, type DraftLayout, type DraftRow} from './input/draft.js';

@@ -1,5 +1,7 @@
 import {openApp} from '@slashtui/core/testing';
-import {describe, test, vi} from 'vitest';
+import {readdirSync} from 'node:fs';
+import {join} from 'node:path';
+import {describe, expect, test, vi} from 'vitest';
 import {all, asLog, still} from './grid.js';
 
 const file = (part: string, name: string) => `./pictures/${part}/${name.replaceAll(/[^\w]+/g, '-')}.txt`;
@@ -26,4 +28,10 @@ describe('in a log', () => {
     const text = [out && `stdout:\n${out}`, err && `stderr:\n${err}`, code !== undefined && `exit code ${code}\n`].filter(Boolean).join('\n');
     await expect(text || 'nothing\n').toMatchFileSnapshot(file(part, `${name} in a log`));
   });
+});
+
+test('no picture is left over from a state that is gone', () => {
+  const drawn = readdirSync(join(import.meta.dirname, 'pictures'), {recursive: true}).filter(path => String(path).endsWith('.txt'));
+  const known = all.flatMap(({part, name}) => [name, `${name} in a log`].map(picture => file(part, picture).replace('./pictures/', '')));
+  expect(drawn.toSorted()).toEqual(known.toSorted());
 });

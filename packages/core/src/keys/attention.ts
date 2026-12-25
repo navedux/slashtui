@@ -57,6 +57,11 @@ export class Attention {
     return this.prompt !== undefined && !this.prompt.target.disabled;
   }
 
+  /** Nothing is written in the prompt, or there is none. */
+  get isDraftEmpty(): boolean {
+    return this.prompt?.isEmpty() ?? true;
+  }
+
   setPrompt(prompt: PromptSide): () => void {
     this.prompt = prompt;
     this.check();
