@@ -2,16 +2,27 @@ import {createContext, useContext, type ReactNode} from 'react';
 import type {Appearance} from '../terminal/appearance.js';
 import type {TerminalCapabilities} from '../terminal/capabilities.js';
 
+/** What takes the place of drawing in a log, and for someone with a screen reader. */
+export interface LogLine {
+  /** Only the answer goes to stdout. A `reader` line isn't for logs: it's news only to someone who listens, like their own message. */
+  to: 'stdout' | 'stderr' | 'reader';
+  text: string;
+  /** For someone who listens, when that has to be different. */
+  spoken?: string;
+}
+
 /** What every part of core can reach while the app runs. */
 export interface Session {
   /** Log mode: nothing is drawn, parts write lines. */
   logs: boolean;
+  /** Someone listens with a screen reader: only what has the keys is drawn, the rest is lines above it. */
+  reader: boolean;
   appearance: Appearance;
   capabilities: TerminalCapabilities;
   env: Record<string, string | undefined>;
   /** Nothing moves: the person asked for that, or this is a log. */
   still: boolean;
-  write(line: string, to: 'stdout' | 'stderr'): void;
+  write(line: LogLine): void;
   leave(code?: number): void;
   /** Says what Ctrl+O shows. Returns the way to take it back. */
   claimFull(full: () => ReactNode): () => void;

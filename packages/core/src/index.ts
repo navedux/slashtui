@@ -3,6 +3,7 @@ export {renderApp, useExit, type AppOptions, type RunningApp} from './app/render
 export {useCapabilities, type Capabilities} from './app/capabilities.js';
 export {useEditor} from './app/editor.js';
 export {useLog} from './app/log.js';
+export type {LogLine} from './app/session.js';
 export {useWidth, WidthProvider, type Width, type WidthName} from './app/width.js';
 export type {ColorLevel, TerminalCapabilities} from './terminal/capabilities.js';
 
@@ -12,7 +13,6 @@ export {
   type Block,
   type DrawAt,
   type Drawing,
-  type LogLine,
   type ScrollbackProps,
 } from './history/scrollback.js';
 
@@ -25,6 +25,7 @@ export type {Ansi16Name, Band, Border, ColorRow, Density, IconName, Role, Style,
 
 // Time
 export {useElapsed, useFrame} from './motion/clock.js';
+export {useSteady} from './motion/steady.js';
 
 // Keys
 export {
@@ -66,7 +67,7 @@ export {useViewport, type Viewport, type ViewportOptions} from './input/viewport
 // Text
 export {codeLines, languageOf} from './text/code.js';
 export {diffLines, type Diff, type DiffGap, type DiffLine, type DiffOptions, type DiffRow, type DiffSource} from './text/diff.js';
-export {markdownLines, type Line, type MarkdownAt} from './text/markdown.js';
+export {markdownLines, plainMarkdown, type Line, type MarkdownAt} from './text/markdown.js';
 export {formatCost, formatCount, formatDuration} from './text/numbers.js';
 export {safeText, type SafeOptions} from './text/safe.js';
 export {plainText, sliceSpans, spansWidth, wrapHanging, wrapSpans, type Span, type SpanRow} from './text/spans.js';

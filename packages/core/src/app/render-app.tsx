@@ -1,5 +1,5 @@
 import {PassThrough, Writable} from 'node:stream';
-import {Box, render, renderToString, Text, useApp, useInput, usePaste, type AppProps} from 'ink';
+import {Box, render, renderToString, Text, useApp, useInput, usePaste, useStdout, type AppProps} from 'ink';
 import {useLayoutEffect, type ReactNode} from 'react';
 import {runPager} from '../history/full-view.js';
 import {openInput} from '../keys/input.js';
@@ -11,13 +11,14 @@ import {findAppearance} from '../terminal/appearance.js';
 import {detectCapabilities, type ColorLevel} from '../terminal/capabilities.js';
 import {LiveArea} from '../terminal/live-area.js';
 import {cursorRule} from '../terminal/rewrap.js';
+import {wrapText} from '../text/width.js';
 import type {Surface} from '../theme/active.js';
 import type {Theme} from '../theme/define.js';
 import {drawableLevel} from '../theme/ink-level.js';
 import {ThemeRoot} from '../theme/provider.js';
 import type {Density} from '../theme/roles.js';
 import {slash} from '../theme/slash.js';
-import {holdConsole} from './logs.js';
+import {Lines} from './logs.js';
 import {minimumColumns, Screen, ScreenContext, useScreen} from './screen.js';
 import {SessionContext, useSession, type Session} from './session.js';
 
@@ -71,6 +72,7 @@ export function startApp(app: ReactNode, streams: Streams, options: AppOptions =
     hasKeyboard: source !== undefined,
   });
   const logs = !capabilities.interactive || !source;
+  const reader = !logs && (env.SLASHTUI_SCREEN_READER === '1' || env.INK_SCREEN_READER === 'true');
 
   const target = logs ? nowhere() : stdout;
   const rule = options.fullScreen ? undefined : cursorRule(capabilities.terminal);
@@ -83,6 +85,9 @@ export function startApp(app: ReactNode, streams: Streams, options: AppOptions =
   const router = new Router();
   let full: (() => ReactNode) | undefined;
   let suspend: SuspendTerminal | undefined;
+  const lines = new Lines(() => screen.get().paused);
+  /** Writes above the live area. */
+  let writeAbove: (text: string) => void = () => {};
   /** Another program that has the terminal right now. */
   let lent: Promise<void> | undefined;
   // Someone can ask to leave before the app has started. Then it leaves as soon as it can.
@@ -104,7 +109,7 @@ export function startApp(app: ReactNode, streams: Streams, options: AppOptions =
       } finally {
         live.wake();
         screen.pause(false);
-        held?.release();
+        lines.release();
       }
     };
     const session: Session = {
@@ -112,9 +117,11 @@ export function startApp(app: ReactNode, streams: Streams, options: AppOptions =
       appearance: logs ? 'dark' : await findAppearance({setting: options.appearance, env, ask: keyboard?.ask}),
       capabilities,
       env,
-      still: logs || options.reducedMotion === true || env.SLASHTUI_REDUCED_MOTION === '1',
-      write(line, to) {
-        (to === 'stdout' ? stdout : stderr).write(line + '\n');
+      reader,
+      still: logs || reader || options.reducedMotion === true || env.SLASHTUI_REDUCED_MOTION === '1',
+      write({to, text, spoken = text}) {
+        if (reader) lines.print(() => writeAbove(wrapText(spoken, screen.get().width).map(row => row.text + '\n').join('')));
+        else if (to !== 'reader') (to === 'stdout' ? stdout : stderr).write(text + '\n');
       },
       leave: code => leave(code),
       claimFull(next) {
@@ -140,8 +147,9 @@ export function startApp(app: ReactNode, streams: Streams, options: AppOptions =
     const surface: Surface = {
       appearance: session.appearance,
       colorLevel: drawableLevel(options.color ?? capabilities.colorLevel),
-      unicode: options.ascii === undefined ? capabilities.unicode : !options.ascii,
+      unicode: !reader && (options.ascii === undefined ? capabilities.unicode : !options.ascii),
       density: options.density ?? 'comfortable',
+      reader,
     };
     const provide = (inside: ReactNode, keys = router) => (
       <SessionContext value={session}>
@@ -157,8 +165,9 @@ export function startApp(app: ReactNode, streams: Streams, options: AppOptions =
     const drawn = (
       <Keys
         router={router}
-        onReady={suspendTerminal => {
+        onReady={(suspendTerminal, write) => {
           suspend = suspendTerminal;
+          writeAbove = write;
         }}
       >
         <Window>{app}</Window>
@@ -172,9 +181,9 @@ export function startApp(app: ReactNode, streams: Streams, options: AppOptions =
       interactive: !logs,
       patchConsole: !logs,
       alternateScreen: options.fullScreen,
+      isScreenReaderEnabled: false, // Ink's own way repeats everything on every change. Ours is in useLog.
     });
-    // After render(), so it sits on top of Ink's own patch.
-    const held = logs ? undefined : holdConsole(() => screen.get().paused);
+    if (!logs) lines.takeConsole(); // after render(), so it sits on top of Ink's own patch
 
     const finish = async (code?: number) => {
       if (code !== undefined) process.exitCode = code;
@@ -203,9 +212,10 @@ export function useExit(): (code?: number) => void {
 }
 
 /** Everything someone types comes in here, once, and goes to the router. */
-function Keys({router, onReady, children}: {router: Router; onReady(suspend: SuspendTerminal): void; children: ReactNode}) {
+function Keys({router, onReady, children}: {router: Router; onReady(suspend: SuspendTerminal, write: (text: string) => void): void; children: ReactNode}) {
   const {suspendTerminal} = useApp();
-  useLayoutEffect(() => onReady(suspendTerminal));
+  const {write} = useStdout();
+  useLayoutEffect(() => onReady(suspendTerminal, write));
   useInput((input, key) => {
     for (const press of readPresses(input, key)) router.press(press);
   });

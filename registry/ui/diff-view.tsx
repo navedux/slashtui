@@ -28,8 +28,8 @@ export function DiffView({patch, before, after, filename = '', maxLines = Infini
     contextLines: collapseUnchanged ? contextLines : Number.MAX_SAFE_INTEGER,
     highlightWords,
   });
+  if (useLog({to: 'stdout', text: logDiff(diff, filename)})) return null;
   const rows = (isSplit ? splitRows : diffRows)(diff, columns - 4, theme);
-  useLog(logDiff(diff, filename), 'stdout');
   return (
     <Box flexDirection="column" width={columns} paddingX={2}>
       {filename && (

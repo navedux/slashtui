@@ -77,7 +77,7 @@ function Job() {
     setTimeout(() => setDone(true), 30);
   }, []);
   useLog(done ? '[ok] built' : '[info] building');
-  useLog(done ? 'the answer' : undefined, 'stdout');
+  useLog(done ? {to: 'stdout', text: 'the answer'} : undefined);
   return <Text>{done ? 'done' : 'working'}</Text>;
 }
 

@@ -1,5 +1,5 @@
 // slashtui diff-approval 0.1.0 https://slashui.dev/docs/diff-approval
-import {diffLines, languageOf, safeText, useCapabilities, useDecision, useEditor, useLog, useTheme, useViewport, type DecisionOption} from '@slashtui/core';
+import {diffLines, languageOf, safeText, useCapabilities, useDecision, useEditor, useTheme, useViewport, type DecisionOption} from '@slashtui/core';
 import {useState} from 'react';
 import {Box, useInside} from './box.js';
 import {CardFrame} from './card-frame.js';
@@ -48,7 +48,6 @@ export function DiffApproval({filename, patch, before, after, rule, onEdit, flag
   const height = Math.max(3, windowRows - 9 - (stacked ? options.length : 1));
   const id = `${filename}\n${patch ?? after}`;
   const view = useViewport({length: lines.length, height, id});
-  useLog(logDiff(diff, filename) + (resolved ? `\n[ok] ${resolved === 'reject' ? 'Rejected' : 'Approved'}` : ''));
   const [problem, setProblem] = useState<string>();
   const edit = async () => {
     try {
@@ -60,7 +59,8 @@ export function DiffApproval({filename, patch, before, after, rule, onEdit, flag
     }
   };
   const onDecide = (value: DiffDecision | 'edit', why?: string) => (value === 'edit' ? void edit() : onDecision(value, why));
-  const decision = useDecision({id, options, resolved, flag, view, stacked, onDecide});
+  const log = logDiff(diff, filename) + (resolved ? `\n[ok] ${resolved === 'reject' ? 'Rejected' : 'Approved'}` : '');
+  const decision = useDecision({id, options, resolved, flag, log, view, stacked, onDecide});
 
   const title = `Edit ${safeText(filename)}`;
   return (

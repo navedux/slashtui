@@ -1,5 +1,5 @@
 // slashtui permission-card 0.1.0 https://slashui.dev/docs/permission-card
-import {safeText, useCapabilities, useDecision, useLog, useTheme, useViewport, wrapText, type DecisionOption, type Risk, type Span} from '@slashtui/core';
+import {safeText, useCapabilities, useDecision, useTheme, useViewport, wrapText, type DecisionOption, type Risk, type Span} from '@slashtui/core';
 import {Box, useInside} from './box.js';
 import {CardFrame} from './card-frame.js';
 import {Choices, fitsInRow} from './choices.js';
@@ -46,8 +46,8 @@ export function PermissionCard({title, action, risk = 'low', details = [], scope
   const height = Math.max(1, windowRows - (windowRows < 10 ? 6 : 9) - why.length - (stacked ? options.length : 1));
   const id = `${title}\n${action}`;
   const view = useViewport({length: lines.length, height, id});
-  useLog(`${safeText(title)} ${safeText(action, {reveal: true})}${resolved ? `\n[ok] ${resolved === 'deny' ? 'Denied' : 'Allowed'}` : ''}`);
-  const decision = useDecision({id, options, risk, resolved, flag, view, stacked, seen: view.sawEnd, onDecide: onDecision});
+  const log = `${safeText(title)} ${safeText(action, {reveal: true})}${resolved ? `\n[ok] ${resolved === 'deny' ? 'Denied' : 'Allowed'}` : ''}`;
+  const decision = useDecision({id, options, risk, resolved, flag, log, view, stacked, seen: view.sawEnd, onDecide: onDecision});
 
   const level: Span[] = risk === 'low' ? [] : [{text: `${icons.warning} ${risk === 'high' ? 'High' : 'Medium'} risk`, tone: risk === 'high' ? 'danger' : 'warning'}];
   return (

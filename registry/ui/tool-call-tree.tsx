@@ -33,15 +33,11 @@ export interface ToolCallTreeProps extends OutputOptions {
 /** What the agent does, one row for each call. Log: a line for each call when it ends. */
 export function ToolCallTree({calls, ...options}: ToolCallTreeProps) {
   const {columns} = useWidth();
+  if (useLog(undefined)) return calls.map(call => <CallLog key={call.id} call={call} />);
   const running = firstRunning(calls);
   return (
     <Box flexDirection="column">
-      {calls.map(call => (
-        <Box key={call.id} flexDirection="column">
-          <CallRows call={call} width={columns} column={wordColumn(calls)} running={running} {...options} />
-          <CallLog call={call} />
-        </Box>
-      ))}
+      {calls.map(call => <CallRows key={call.id} call={call} width={columns} column={wordColumn(calls)} running={running} {...options} />)}
     </Box>
   );
 }

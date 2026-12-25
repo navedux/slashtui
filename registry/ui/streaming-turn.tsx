@@ -1,5 +1,5 @@
 // slashtui streaming-turn 0.1.0 https://slashui.dev/docs/streaming-turn
-import {markdownLines, safeText, useLog, useTheme, useWidth, wrapSpans, type ActiveTheme, type Block, type DrawAt, type Drawing, type LogLine, type Span} from '@slashtui/core';
+import {markdownLines, plainMarkdown, safeText, useLog, useSteady, useTheme, useWidth, wrapSpans, type ActiveTheme, type Block, type DrawAt, type Drawing, type LogLine, type Span} from '@slashtui/core';
 import {Fragment, useEffect, useRef} from 'react';
 import {Line} from './text.js';
 
@@ -27,8 +27,7 @@ export interface StreamingTurnProps extends Turn {
 export function StreamingTurn({onDone, ...turn}: StreamingTurnProps) {
   const {columns} = useWidth();
   const theme = useTheme();
-  const log = turn.status === 'streaming' ? null : logTurn(turn);
-  useLog(log?.text, log?.to);
+  const content = useSteady(turn.content);
   const done = useRef(onDone);
   useEffect(() => {
     done.current = onDone;
@@ -36,7 +35,8 @@ export function StreamingTurn({onDone, ...turn}: StreamingTurnProps) {
   useEffect(() => {
     if (turn.status === 'done') done.current?.();
   }, [turn.status]);
-  return drawTurn(turn, {width: columns, from: 0}, theme).blocks.map(({key, node}) => <Fragment key={key}>{node}</Fragment>);
+  if (useLog(turn.status === 'streaming' ? null : logTurn(turn))) return null;
+  return drawTurn({...turn, content}, {width: columns, from: 0}, theme).blocks.map(({key, node}) => <Fragment key={key}>{node}</Fragment>);
 }
 
 /** The rows of a message, and how many of them can't change any more. */
@@ -87,5 +87,8 @@ const endMark = (mark: string, tone: 'danger' | 'muted', words: string, end: num
 /** Only the assistant's words, so `agent "fix it" > answer.txt` holds the answer and nothing else. */
 export function logTurn({role, content, status, error}: Turn): LogLine | null {
   if (status === 'error') return {to: 'stderr', text: `[error] ${safeText(error ?? 'Stopped by an error')}`};
-  return role === 'assistant' && content ? {to: 'stdout', text: safeText(content).trimEnd()} : null;
+  const text = safeText(content).trimEnd();
+  if (role === 'user') return {to: 'reader', text: `You: ${text}`};
+  const end = status === 'cancelled' ? '\nStopped' : '';
+  return role === 'assistant' && text ? {to: 'stdout', text, spoken: plainMarkdown(text) + end} : null;
 }

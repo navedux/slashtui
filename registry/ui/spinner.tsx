@@ -16,7 +16,7 @@ export function Spinner({label, tone, variant = 'dots'}: SpinnerProps) {
   const {still} = useCapabilities();
   const {icons, spinner, unicode} = useTheme();
   const frame = useFrame();
-  useLog(label && `[info] ${label}`);
+  if (useLog(label && `[info] ${label}`)) return null;
   const frames = {dots: spinner, line, pulse: unicode ? pulse.unicode : pulse.ascii}[variant];
   return (
     <Text>

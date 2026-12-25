@@ -78,7 +78,7 @@ function drawPiece(piece: Piece, at: DrawAt, theme: ActiveTheme, maxOutputLines:
 function logPiece(piece: Piece): LogLine | null {
   switch (piece.kind) {
     case 'user':
-      return null;
+      return logTurn({role: 'user', content: piece.text, status: 'done'});
     case 'assistant':
       return logTurn({...piece, role: 'assistant', content: piece.text});
     case 'call':

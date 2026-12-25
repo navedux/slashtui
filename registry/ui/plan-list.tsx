@@ -23,6 +23,8 @@ const tones = {todo: 'muted', active: 'default', done: 'success', skipped: 'mute
 export function PlanList({title, items, maxVisible = 6}: PlanListProps) {
   const {icons} = useTheme();
   const {columns} = useWidth();
+  const steps = items.map(item => <StepLog key={item.id} step={item} />);
+  if (useLog(undefined)) return steps;
   const {before, shown, after} = fold(items, maxVisible);
   const row = ({label, status, note}: PlanStep): Span[] => [
     {text: `${icons[marks[status]]} `, tone: tones[status]},
@@ -35,7 +37,6 @@ export function PlanList({title, items, maxVisible = 6}: PlanListProps) {
       {before > 0 && <Line spans={[{text: `${icons.success} `, tone: 'success'}, {text: `${before} done`, tone: 'muted'}]} />}
       {shown.map(item => <Line key={item.id} spans={row(item)} />)}
       {after > 0 && <Text tone="muted">{`  ${after} more`}</Text>}
-      {items.map(item => <StepLog key={item.id} step={item} />)}
     </Box>
   );
 }

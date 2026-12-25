@@ -35,7 +35,7 @@ export function useFrame(active = true): number {
 
 /** Milliseconds since `startedAt`, in whole seconds: nobody can read a tenth that keeps changing. */
 export function useElapsed(startedAt: number | undefined): number {
-  const {logs} = useSession();
-  const counts = startedAt !== undefined && !logs;
+  const {logs, reader} = useSession();
+  const counts = startedAt !== undefined && !logs && !reader;
   return useSyncExternalStore(counts ? subscribe : never, () => (counts ? Math.floor(Math.max(0, now - startedAt) / 1000) * 1000 : 0));
 }

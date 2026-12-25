@@ -1,4 +1,5 @@
 import {useEffect, useLayoutEffect, useState, useSyncExternalStore} from 'react';
+import {useLog} from '../app/log.js';
 import {useSession} from '../app/session.js';
 import type {Card} from '../keys/attention.js';
 import {useFocusable, useLayer, useScope} from '../keys/hooks.js';
@@ -38,6 +39,8 @@ export interface DecisionInput<V extends string> {
   resolved?: V;
   /** The command line option that answers it, like `--yes`. Logs name it. */
   flag?: string;
+  /** The question and what it's about, for a log. Once it's answered, with the answer. */
+  log?: string;
   /** False until all of a command has been on screen. Until then only "no" works. */
   seen?: boolean;
   /** What Up and Down scroll. */
@@ -75,6 +78,7 @@ export function useDecision<V extends string>(input: DecisionInput<V>): Decision
   const state = useSyncExternalStore(store.subscribe, store.get);
   const current = () => options.find(({value}) => value === store.get().at) ?? options.find(({value}) => value === start)!;
 
+  const {logs} = useSession();
   const {attention, router} = useScope().region;
   const {target} = useFocusable({disabled: true});
   const [card] = useState((): Card => ({target}));
@@ -87,6 +91,8 @@ export function useDecision<V extends string>(input: DecisionInput<V>): Decision
   useLayoutEffect(() => {
     if (isAsking) attention.renew(card);
   }, [attention, card, id, isAsking]);
+  // A screen reader reads the card itself, while there is one.
+  useLog(logs || resolved !== undefined ? input.log : undefined);
   useAnswerInLogs(input);
 
   const isBlocked = (option: DecisionOption<V>) => !option.cancels && !seen;
@@ -194,7 +200,7 @@ function useAnswerInLogs<V extends string>({id, options, risk, unattended, resol
       onDecide(option.value);
       return;
     }
-    write(`[waiting] Needs a decision. Run this in a terminal${flag ? `, or pass ${flag}` : ''}.`, 'stderr');
+    write({to: 'stderr', text: `[waiting] Needs a decision. Run this in a terminal${flag ? `, or pass ${flag}` : ''}.`});
     leave(1);
     // Only a new question asks again.
     // oxlint-disable-next-line react/exhaustive-deps

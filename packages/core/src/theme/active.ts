@@ -10,6 +10,8 @@ export interface Surface {
   colorLevel: ColorLevel;
   unicode: boolean;
   density: Density;
+  /** A screen reader reads every character of a frame out loud, so there are none. */
+  reader?: boolean;
 }
 
 export type TextStyle = Pick<TextProps, 'color' | 'backgroundColor' | 'bold' | 'dimColor' | 'underline' | 'inverse'>;
@@ -43,7 +45,7 @@ const looks: Record<Style, TextStyle> = {
 };
 
 export function activate(theme: Theme, surface: Surface): ActiveTheme {
-  const {appearance, colorLevel, unicode, density} = surface;
+  const {appearance, colorLevel, unicode, density, reader} = surface;
   const colors = theme[appearance];
 
   /** A colour, or a style where there is none. */
@@ -67,7 +69,7 @@ export function activate(theme: Theme, surface: Surface): ActiveTheme {
   };
 
   const frame = (tone: Tone, border: Border = theme.border): FrameStyle => {
-    if (border === 'none') return {};
+    if (reader || border === 'none') return {};
     const {color, dimColor, bold} = style(tone);
     const paint = {...(color && {borderColor: color}), ...(dimColor && {borderDimColor: true})};
     if (border === 'bar') {
@@ -88,7 +90,7 @@ export function activate(theme: Theme, surface: Surface): ActiveTheme {
     ...surface,
     ...theme.density[density],
     name: theme.name,
-    border: theme.border,
+    border: reader ? 'none' : theme.border,
     maxWidth: theme.maxWidth,
     icons,
     spinner: unicode ? theme.spinner.frames : theme.spinner.ascii,

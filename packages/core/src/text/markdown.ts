@@ -413,6 +413,13 @@ function drawTable([header, rule, ...body]: SourceLine[], width: number, icons: 
   return [...draw(head, header!.end), {spans: joined(line), end: rule!.end}, ...cells.flatMap((row, i) => draw(row, body[i]!.end))];
 }
 
+/** The words without their marks, for someone who listens. */
+export function plainMarkdown(text: string): string {
+  const icons: Marks = {bullet: '-', guide: '', line: '', success: 'done:', unchecked: 'open:'};
+  const {lines} = markdownLines(text, {width: Infinity, done: true, icons});
+  return lines.map(({spans}) => plainText(spans).trimEnd()).join('\n');
+}
+
 /** Neighbours that look the same become one. */
 function joined(spans: readonly Span[]): Span[] {
   const result: Span[] = [];

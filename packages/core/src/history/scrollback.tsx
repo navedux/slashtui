@@ -1,7 +1,8 @@
 import {Box, Static} from 'ink';
 import {useEffect, useRef, useState, type ReactNode} from 'react';
 import {useScreen} from '../app/screen.js';
-import {useSession} from '../app/session.js';
+import {useSession, type LogLine} from '../app/session.js';
+import {useSteady} from '../motion/steady.js';
 import {useFullView} from './full-view.js';
 import {Printer} from './printer.js';
 
@@ -28,28 +29,25 @@ export interface DrawAt {
   full?: boolean;
 }
 
-export interface LogLine {
-  to: 'stdout' | 'stderr';
-  text: string;
-}
-
 export interface ScrollbackProps<Entry extends {id: string}> {
   /** An id is never used twice, and never a place in the list. */
   entries: readonly Entry[];
   draw(entry: Entry, at: DrawAt): Drawing;
-  /** Log mode: what a finished entry writes, or null for nothing. */
+  /** What a finished entry writes in a log and for a screen reader, or null for nothing. */
   log(entry: Entry): LogLine | null;
 }
 
 /** The conversation so far. Rows that can't change any more go into the terminal's own history, once. */
 export function Scrollback<Entry extends {id: string}>(props: ScrollbackProps<Entry>): ReactNode {
-  return useSession().logs ? <LogHistory {...props} /> : <DrawnHistory {...props} />;
+  const {logs, reader} = useSession();
+  if (logs) return <TextHistory {...props} />;
+  return reader ? <ReadHistory {...props} /> : <DrawnHistory {...props} />;
 }
 
 function DrawnHistory<Entry extends {id: string}>(props: ScrollbackProps<Entry>) {
   const {width, held} = useScreen();
   const [printer] = useState(() => new Printer<Entry>());
-  const {printed, live} = printer.advance(props.entries, props.draw, {width, held});
+  const {printed, live} = printer.advance(useSteady(props.entries), props.draw, {width, held});
   useFullView(() => <FullHistory {...props} />);
   return (
     <>
@@ -84,7 +82,12 @@ function FullHistory<Entry extends {id: string}>({entries, draw}: ScrollbackProp
   ));
 }
 
-function LogHistory<Entry extends {id: string}>({entries, draw, log}: ScrollbackProps<Entry>) {
+function ReadHistory<Entry extends {id: string}>(props: ScrollbackProps<Entry>) {
+  useFullView(() => <FullHistory {...props} />);
+  return <TextHistory {...props} />;
+}
+
+function TextHistory<Entry extends {id: string}>({entries, draw, log}: ScrollbackProps<Entry>) {
   const {write} = useSession();
   const written = useRef(new Set<string>());
   useEffect(() => {
@@ -93,7 +96,7 @@ function LogHistory<Entry extends {id: string}>({entries, draw, log}: Scrollback
       if (!draw(entry, {width: Infinity, from: 0}).done) return;
       written.current.add(entry.id);
       const line = log(entry);
-      if (line) write(line.text, line.to);
+      if (line) write(line);
     }
   });
   return null;

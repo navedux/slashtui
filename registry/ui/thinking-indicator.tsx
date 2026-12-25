@@ -17,7 +17,7 @@ export interface ThinkingIndicatorProps {
 export function ThinkingIndicator({label = 'Thinking', startedAt, tokens, hint, variant = 'spinner'}: ThinkingIndicatorProps) {
   const {icons} = useTheme();
   const elapsed = useElapsed(startedAt);
-  useLog(`[info] ${label}`);
+  if (useLog(`[info] ${label}`)) return null;
   const facts = [
     startedAt !== undefined && formatDuration(elapsed, {whole: true}),
     tokens !== undefined && `${formatCount(tokens)} tokens`,

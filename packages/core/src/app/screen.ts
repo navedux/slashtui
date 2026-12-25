@@ -18,6 +18,8 @@ export interface ScreenState {
   paused: boolean;
   /** Too narrow to draw the app. One line stands in for it. */
   tooNarrow: boolean;
+  /** This is the last thing the app draws. */
+  leaving: boolean;
 }
 
 /** Follows the window's size, and lays out narrower while someone drags it narrower. */
@@ -79,6 +81,7 @@ export class Screen {
       held: this.narrowing || this.paused || tooNarrow,
       paused: this.paused,
       tooNarrow,
+      leaving: this.leaving,
     };
   }
 

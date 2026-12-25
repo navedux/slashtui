@@ -23,7 +23,7 @@ export function Progress({value = 0, max = 100, label, showPercent = true, width
   const share = max > 0 ? Math.max(0, Math.min(1, value / max)) : 0;
   const quarter = Math.floor(share * 4) * 25;
   const name = label ?? 'Progress';
-  useLog(indeterminate ? `[info] ${name}` : `[${quarter === 100 ? 'ok' : 'info'}] ${name} ${quarter}%`);
+  if (useLog(indeterminate ? `[info] ${name}` : `[${quarter === 100 ? 'ok' : 'info'}] ${name} ${quarter}%`)) return null;
 
   const room = Math.min(width ?? Infinity, columns - 4);
   const words = label ? truncateText(label, Math.max(8, Math.floor(room / 2)), {ascii: !unicode}) : '';
