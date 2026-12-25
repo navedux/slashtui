@@ -1,0 +1,29 @@
+import {spawn} from 'node:child_process';
+import {useEffect, useRef, type ReactNode} from 'react';
+import {useSession} from '../app/session.js';
+
+/** Tells core what Ctrl+O shows. One history per app: Ink prints only the first and says nothing about a second. */
+export function useFullView(full: () => ReactNode): void {
+  const {claimFull} = useSession();
+  const latest = useRef(full);
+  useEffect(() => {
+    latest.current = full;
+  });
+  useEffect(() => claimFull(() => latest.current()), [claimFull]);
+}
+
+const commandNotFound = 127;
+
+/** Show text in the person's own pager. Resolves when they close it. */
+export function runPager(text: string, env: Record<string, string | undefined>): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const pager = spawn(env.PAGER || 'less -R', {shell: true, stdio: ['pipe', 'inherit', 'inherit']});
+    pager.stdin.on('error', () => {}); // they closed it before reading everything
+    pager.on('error', reject);
+    pager.on('close', code => {
+      if (code === commandNotFound) reject(new Error(`Couldn't open ${env.PAGER || 'less'}.`));
+      else resolve();
+    });
+    pager.stdin.end(text);
+  });
+}
