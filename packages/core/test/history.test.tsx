@@ -2,7 +2,8 @@ import {describe, expect, test} from 'vitest';
 import {Text} from 'ink';
 import {Scrollback} from '../src/history/scrollback.js';
 import {startApp} from '../src/app/render-app.js';
-import {makeTerm, runAsLog} from '../src/testing/index.js';
+import {useHints} from '../src/keys/hooks.js';
+import {makeTerm, openApp, runAsLog} from '../src/testing/index.js';
 import {start, words} from './turn.js';
 
 const rowsWith = (text: string, word: string) => text.split('\n').filter(row => row.includes(word)).length;
@@ -70,4 +71,19 @@ test('in a log, one answer after another has an empty line between them, like pa
   const {out, err} = await runAsLog(app, {ms: 50});
   expect(out).toBe('one\n\ntwo\n');
   expect(err).toBe('work\n');
+});
+
+test('ctrl+o is offered once there is something to read', async () => {
+  function Hints() {
+    return <Text>hints: {useHints().map(({label}) => label).join(', ')}</Text>;
+  }
+  const draw = ({id}: {id: string}) => ({blocks: [{key: id, node: <Text>{id}</Text>, end: 1}], settled: 0, done: true});
+  const show = async (entries: {id: string}[]) => {
+    const app = await openApp(<><Scrollback entries={entries} draw={draw} log={() => null} /><Hints /></>);
+    const rows = app.rows();
+    await app.stop();
+    return rows.at(-1);
+  };
+  expect(await show([])).toBe('hints:');
+  expect(await show([{id: 'one'}])).toBe('hints: full history');
 });

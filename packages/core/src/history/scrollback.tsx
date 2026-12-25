@@ -51,7 +51,7 @@ function DrawnHistory<Entry extends {id: string}>(props: ScrollbackProps<Entry>)
   const {width, held} = useScreen();
   const [printer] = useState(() => new Printer<Entry>());
   const {printed, live} = printer.advance(useSteady(props.entries), props.draw, {width, held});
-  useFullView(() => <FullHistory {...props} />);
+  useFullView(() => <FullHistory {...props} />, props.entries.length > 0);
   return (
     <>
       {/* A box that aligns to its end would move it up, and Ink cuts off what is above the top. */}
@@ -90,7 +90,7 @@ function FullHistory<Entry extends {id: string}>({entries, draw}: ScrollbackProp
 }
 
 function ReadHistory<Entry extends {id: string}>(props: ScrollbackProps<Entry>) {
-  useFullView(() => <FullHistory {...props} />);
+  useFullView(() => <FullHistory {...props} />, props.entries.length > 0);
   return <TextHistory {...props} />;
 }
 
