@@ -196,9 +196,15 @@ importers:
       '@xterm/headless':
         specifier: ^6.0.0
         version: 6.0.0
+      diff:
+        specifier: ^10.0.1
+        version: 10.0.1
       string-width:
         specifier: ^8.3.0
         version: 8.3.0
+      sugar-high:
+        specifier: ^2.8.1
+        version: 2.8.1
     devDependencies:
       ink:
         specifier: ^8.0.0
@@ -672,6 +678,9 @@ packages:
     resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
     engines: {node: '>=8'}
 
+  diff@10.0.1:
+    resolution: {integrity: sha512-fWUzbsVHDNoW/++dd0s3nrRiidk2uU12VJYV+km5D1KrDmYeBytG2aNcdHQqB/M2dHGBtrKAV2/sFVCvk1392w==}
+
   environment@1.1.0:
     resolution: {integrity: sha512-xUtoPkMggbz0MPyPiIWr1Kp4aeWJjDZ6SMvURhimjdZgsRuDplF5/s9hcgGhyXMhs+6vpnuoiZ2kFiu3FMnS8Q==}
     engines: {node: '>=18'}
@@ -916,6 +925,9 @@ packages:
   strip-ansi@7.2.0:
     resolution: {integrity: sha512-yDPMNjp4WyfYBkHnjIRLfca1i6KMyGCtsVgoKe/z1+6vukgaENdgGBZt+ZmKPc4gavvEZ5OgHfHdrazhgNyG7w==}
     engines: {node: '>=12'}
+
+  sugar-high@2.8.1:
+    resolution: {integrity: sha512-ZIO0nGQHOUbyKaoAXpy8ephPTpurlA3gUxwvHPLjw0I9XXiorT6vOxi5sN0x9pLzTQouoS1+Y960WlRLzB8V+A==}
 
   tagged-tag@1.0.0:
     resolution: {integrity: sha512-yEFYrVhod+hdNyx7g5Bnkkb0G6si8HJurOoOEgC8B/O0uXLHlaey/65KRv6cuWBNhBgHKAROVpc7QyYqE5gFng==}
@@ -1311,6 +1323,8 @@ snapshots:
 
   detect-libc@2.1.2: {}
 
+  diff@10.0.1: {}
+
   environment@1.1.0: {}
 
   es-module-lexer@2.3.2: {}
@@ -1532,6 +1546,8 @@ snapshots:
   strip-ansi@7.2.0:
     dependencies:
       ansi-regex: 6.6.0
+
+  sugar-high@2.8.1: {}
 
   tagged-tag@1.0.0: {}
 
