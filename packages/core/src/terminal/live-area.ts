@@ -27,6 +27,8 @@ const placeCursor = /(?:\x1b\[(?:\d*[ABG]|\?25[hl]))*$/;
 const columnsAhead = 8;
 /** No new size for this long: the drag is over, or it paused. */
 const quietMs = 50;
+/** The same, when the next column would wrap a row. A redraw that's on its way then erases one row too few. */
+const unsureMs = 150;
 /** An answer that hasn't come by now is lost. When it was the first one, this terminal never answers. */
 const patienceMs = 1000;
 const readingMs = 100;
@@ -78,6 +80,8 @@ export class LiveArea {
   private visible = false;
   /** The window changed, so nothing is drawn until we know what the terminal made of it. */
   private frozen = false;
+  /** How long the window has kept its size: 0, `quietMs` or `unsureMs`. */
+  private stillFor = 0;
   private quiet: NodeJS.Timeout | undefined;
 
   constructor(
@@ -114,6 +118,7 @@ export class LiveArea {
       this.send({sizes: []});
     }
     clearTimeout(this.quiet);
+    this.stillFor = 0;
     this.quiet = setTimeout(this.pauseInDrag, quietMs);
   }
 
@@ -246,7 +251,8 @@ export class LiveArea {
   }
 
   private readonly pauseInDrag = () => {
-    this.quiet = undefined;
+    if (this.stillFor === 0) this.quiet = setTimeout(this.pauseInDrag, unsureMs - quietMs);
+    this.stillFor = this.stillFor === 0 ? quietMs : unsureMs;
     this.drawIfReady();
   };
 
@@ -255,8 +261,9 @@ export class LiveArea {
     if (!this.frozen || this.sent.some(({drawing}) => drawing)) return;
     const {columns} = this.onScreen();
     const fits = this.frame.rows.every(row => textWidth(row) <= columns);
-    const hasPaused = this.quiet === undefined;
-    if (hasPaused || (fits && this.isSteady())) this.draw(this.frame);
+    // An answer can change what we know is on screen, so this is decided here and not when the window changed.
+    const isSteady = this.isSteady();
+    if (this.stillFor >= (isSteady ? quietMs : unsureMs) || (isSteady && fits)) this.draw(this.frame);
   }
 
   private write(stream: NodeJS.WriteStream, data: string | Uint8Array, rest: unknown[]): boolean {
