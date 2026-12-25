@@ -11,6 +11,7 @@ import {findAppearance} from '../terminal/appearance.js';
 import {detectCapabilities, type ColorLevel} from '../terminal/capabilities.js';
 import {LiveArea} from '../terminal/live-area.js';
 import {cursorRule} from '../terminal/rewrap.js';
+import {safeText} from '../text/safe.js';
 import {wrapText} from '../text/width.js';
 import type {Surface} from '../theme/active.js';
 import type {Theme} from '../theme/define.js';
@@ -119,9 +120,10 @@ export function startApp(app: ReactNode, streams: Streams, options: AppOptions =
       env,
       reader,
       still: logs || reader || options.reducedMotion === true || env.SLASHTUI_REDUCED_MOTION === '1',
+      // Every line goes through here, so none of them can carry a code into someone's terminal.
       write({to, text, spoken = text}) {
-        if (reader) lines.print(() => writeAbove(wrapText(spoken, screen.get().width).map(row => row.text + '\n').join('')));
-        else if (to !== 'reader') (to === 'stdout' ? stdout : stderr).write(text + '\n');
+        if (reader) lines.print(() => writeAbove(wrapText(safeText(spoken), screen.get().width).map(row => row.text + '\n').join('')));
+        else if (to !== 'reader') (to === 'stdout' ? stdout : stderr).write(safeText(text, {tabs: true}) + '\n');
       },
       leave: code => leave(code),
       claimFull(next) {

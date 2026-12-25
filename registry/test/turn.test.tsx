@@ -76,6 +76,20 @@ describe.concurrent('one whole turn', () => {
   });
 });
 
+test('"always allow edits" is remembered: the same turn again asks only about the command', async () => {
+  const app = await openApp(<AgentTurn pace={0.02} />);
+  await app.press(keys.enter);
+  await until(app, 'Always allow edits in src/pay');
+  await app.press(calm, keys.right, keys.right, keys.right, keys.enter);
+  await until(app, 'High risk');
+  await app.press(calm, keys.esc);
+  await until(app, 'The change is only on');
+  await app.press(200, keys.up, keys.enter);
+  await until(app, 'High risk');
+  expect(count(app.text(), 'Edit  src/pay/charge.ts')).toBe(2);
+  await app.stop();
+});
+
 test('in a log nothing waits for someone who is not there', async () => {
   const {out, err, code} = await runAsLog(<AgentTurn />);
   expect(out + err).toBe('');

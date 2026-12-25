@@ -28,7 +28,7 @@ export type DecisionOption<V extends string> =
   | {value: V; label: string; lasting: true; key?: never; cancels?: never; asksWhy?: never; stays?: never};
 
 export interface DecisionInput<V extends string> {
-  /** What is being asked. Something new here is a new question. */
+  /** What is being asked. Something new here is a new question. So is another risk, or another choice. */
   id: string;
   options: readonly DecisionOption<V>[];
   /** High starts on "no" and offers nothing lasting. */
@@ -41,10 +41,10 @@ export interface DecisionInput<V extends string> {
   flag?: string;
   /** The question and what it's about, for a log. Once it's answered, with the answer. */
   log?: string;
-  /** False until all of a command has been on screen. Until then only "no" works. */
-  seen?: boolean;
   /** What Up and Down scroll. */
   view?: Viewport;
+  /** For a command: until the last line of `view` was on screen, only "no" works. */
+  readAll?: boolean;
   /** The choices are under each other, so Up and Down move between them too. */
   stacked?: boolean;
   onDecide(value: V, why?: string): void;
@@ -66,12 +66,14 @@ type Command = 'left' | 'right' | 'up' | 'down' | 'pageUp' | 'pageDown' | 'confi
 
 /** One question with a few choices. The rules about who may say yes, and when, are in here and not in the copied files. */
 export function useDecision<V extends string>(input: DecisionInput<V>): Decision<V> {
-  const {id, risk = 'low', resolved, seen = true, view, stacked = false, onDecide} = input;
+  const {risk = 'low', resolved, readAll = false, view, stacked = false, onDecide} = input;
   const options = risk === 'high' ? input.options.filter(({lasting}) => !lasting) : input.options;
+  if (options.length === 0) throw new Error('A question needs an answer that isn\'t lasting.');
   const no = options.find(({cancels}) => cancels);
+  const id = JSON.stringify([input.id, risk, options.map(({value, label}) => [value, label])]);
   const start = (risk === 'high' && no ? no : options[0]!).value;
 
-  const newQuestion = () => ({id, store: new Store({at: start, writing: false, why: emptyDraft})});
+  const newQuestion = () => ({id, store: new Store({at: start, writing: false, why: emptyDraft, sawEnd: false})});
   const [question, ask] = useState(newQuestion);
   if (question.id !== id) ask(newQuestion);
   const {store} = question;
@@ -95,10 +97,16 @@ export function useDecision<V extends string>(input: DecisionInput<V>): Decision
   useLog(logs || resolved !== undefined ? input.log : undefined);
   useAnswerInLogs(input);
 
-  const isBlocked = (option: DecisionOption<V>) => !option.cancels && !seen;
+  // Only what is on the open card counts. While it waits in one row, nobody has read anything.
+  const isAtEnd = !view || view.below === 0;
+  const isRead = !readAll || state.sawEnd || (active && isAtEnd);
+  useLayoutEffect(() => {
+    if (active && isAtEnd && !store.get().sawEnd) store.patch({sawEnd: true});
+  });
+  const isBlocked = (option: DecisionOption<V>) => !option.cancels && !isRead;
   const decide = (option: DecisionOption<V>, why?: string) => {
     if (!option.stays) {
-      store.set({at: start, writing: false, why: emptyDraft});
+      store.patch({at: start, writing: false, why: emptyDraft});
       attention.answered(card);
     }
     onDecide(option.value, why);

@@ -2,6 +2,7 @@ import {Text} from 'ink';
 import {useEffect, useState} from 'react';
 import {afterEach, expect, test, vi} from 'vitest';
 import {useLog} from '../src/app/log.js';
+import type {LogLine} from '../src/app/session.js';
 import {useWidth, WidthProvider} from '../src/app/width.js';
 import {useElapsed, useFrame} from '../src/motion/clock.js';
 import {open, runAsLog, wait} from './app.js';
@@ -89,4 +90,14 @@ test('log lines: each new text once, on the right stream, and nothing on screen'
   await wait(60);
   expect(app.rows()).toEqual(['done']);
   await app.stop();
+});
+
+test('nothing in a log line can reach a terminal as a code, and tabs stay tabs', async () => {
+  function Says({line}: {line: LogLine}) {
+    useLog(line);
+    return null;
+  }
+  const nasty = 'a\x1b[2J\x1b]0;title\x07\u202eb\n\tindented';
+  const {out, err} = await runAsLog(<><Says line={{to: 'stderr', text: nasty}} /><Says line={{to: 'stdout', text: nasty}} /></>);
+  expect([out, err]).toEqual(['ab\n\tindented\n', 'ab\n\tindented\n']);
 });

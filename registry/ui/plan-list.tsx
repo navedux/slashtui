@@ -37,7 +37,7 @@ export function PlanList({title, items, maxVisible = 6}: PlanListProps) {
     const at = currentOf(items);
     return <Line spans={[...row(items[at]!), {text: `  ${at + 1} of ${items.length}`, tone: 'muted'}]} />;
   }
-  const {before, shown, after} = fold(items, Math.min(maxVisible, Math.floor(rows / 4)));
+  const {before, shown, after} = fold(items, Math.max(3, Math.min(maxVisible, Math.floor(rows / 4))));
   return (
     <Box flexDirection="column" flexShrink={0} width={columns} paddingRight={2}>
       {title && <Text truncate="end" maxWidth={columns - 4}>{`  ${safeText(title)}`}</Text>}

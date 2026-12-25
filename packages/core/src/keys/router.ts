@@ -87,7 +87,8 @@ export class Router {
   private lastRegion = this.root;
   /** Keys nobody else wanted. */
   globals: Record<string, () => void> = {};
-  lastPress = 0;
+  /** The last key in the whole app. It could still be down when something else takes the keys. */
+  last = {name: '', at: 0};
 
   /** Handed out while drawing, so it follows the order on screen. */
   nextOrder(): number {
@@ -175,7 +176,7 @@ export class Router {
   press(press: KeyPress): void {
     const region = this.region();
     region.attention.beforePress(press);
-    this.lastPress = Date.now();
+    this.last = {name: press.name, at: Date.now()};
     this.dispatch(press, region);
     this.changed();
     region.attention.check();

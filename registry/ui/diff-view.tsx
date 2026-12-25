@@ -1,5 +1,5 @@
 // slashtui diff-view 0.1.0 https://slashui.dev/docs/diff-view
-import {diffLines, languageOf, plainText, safeText, spansWidth, useLog, useTheme, useWidth, wrapHanging, type ActiveTheme, type Diff, type DiffGap, type DiffLine, type DiffOptions, type DiffSource, type Span} from '@slashtui/core';
+import {diffLines, languageOf, plainText, safeText, spansWidth, useLog, useTheme, useWidth, wrapHanging, wrapSpans, type ActiveTheme, type Diff, type DiffGap, type DiffLine, type DiffNote, type DiffOptions, type DiffSource, type Span} from '@slashtui/core';
 import {Box} from './box.js';
 import {Line, Text} from './text.js';
 import {changeCount} from './tool-call-tree.js';
@@ -25,6 +25,7 @@ export function DiffView({patch, before, after, filename = '', maxLines = Infini
   const columns = isSplit ? full : text;
   const diff = diffLines(sourceOf({patch, before, after}), {
     language: languageOf(filename),
+    filename,
     contextLines: collapseUnchanged ? contextLines : Number.MAX_SAFE_INTEGER,
     highlightWords,
   });
@@ -34,25 +35,31 @@ export function DiffView({patch, before, after, filename = '', maxLines = Infini
     <Box flexDirection="column" width={columns} paddingX={2}>
       {filename && (
         <Box justifyContent="space-between">
-          <Text truncate="middle" maxWidth={columns - 16}>{filename}</Text>
+          <Text truncate="middle" maxWidth={columns - 16}>{diff.files > 1 ? `${diff.files} files` : filename}</Text>
           <Line spans={changeCount(diff, theme.icons)} />
         </Box>
       )}
+      {diff.problem && <Line spans={[{text: `${theme.icons.error} `, tone: 'danger'}, {text: diff.problem}]} />}
       {rows.slice(0, maxLines).map((spans, i) => <Line key={i} spans={spans} />)}
       {rows.length > maxLines && <Text tone="muted">{`${rows.length - maxLines} more lines`}</Text>}
     </Box>
   );
 }
 
+export const editTitle = (files: number, filename: string) => `Edit ${files > 1 ? `${files} files` : safeText(filename)}`;
+
 export const sourceOf = ({patch, before = '', after = ''}: Pick<DiffViewProps, 'patch' | 'before' | 'after'>): DiffSource =>
   patch === undefined ? {before, after} : {patch};
 
 const kinds = {add: {mark: 'added', tone: 'success', band: 'add'}, remove: {mark: 'removed', tone: 'danger', band: 'remove'}} as const;
 
-const digitsOf = (rows: Diff['rows']) => Math.max(3, ...rows.map(row => (row.kind === 'gap' ? 0 : String(row.line).length)));
+const digitsOf = (rows: Diff['rows']) => Math.max(3, ...rows.map(row => ('line' in row ? String(row.line).length : 0)));
 const gapRow = ({hidden}: DiffGap, digits: number, {icons}: ActiveTheme): Span[] => [
   {text: `${' '.repeat(digits - 1)}${icons.more} ${hidden} unchanged ${hidden === 1 ? 'line' : 'lines'}`, tone: 'muted'},
 ];
+
+/** The name of a file, or something else the patch does. */
+const noteRows = ({text}: DiffNote, width: number): Span[][] => wrapSpans([{text}], width).map(({spans}) => spans);
 
 /** One line in rows of exactly this width: its number, its mark, and the code. */
 function lineRows(row: DiffLine, digits: number, width: number, {icons}: ActiveTheme): Span[][] {
@@ -72,7 +79,10 @@ const space = (cells: number): Span => ({text: ' '.repeat(Math.max(0, cells))});
 /** The change in rows of exactly this width, one under the other. */
 export function diffRows({rows}: Pick<Diff, 'rows'>, width: number, theme: ActiveTheme): Span[][] {
   const digits = digitsOf(rows);
-  return rows.flatMap(row => (row.kind === 'gap' ? [gapRow(row, digits, theme)] : lineRows(row, digits, width, theme)));
+  return rows.flatMap(row => {
+    if (row.kind === 'note') return noteRows(row, width);
+    return row.kind === 'gap' ? [gapRow(row, digits, theme)] : lineRows(row, digits, width, theme);
+  });
 }
 
 /** The old file on the left, the new one on the right. */
@@ -101,7 +111,10 @@ function splitRows({rows}: Diff, width: number, theme: ActiveTheme): Span[][] {
     }
     flush();
     if (row.kind === 'gap') drawn.push(gapRow(row, digits, theme));
-    else [old, fresh] = [[{...row, line: row.line - shift}], [row]];
+    else if (row.kind === 'note') {
+      drawn.push(...noteRows(row, width));
+      shift = 0; // another file
+    } else [old, fresh] = [[{...row, line: row.line - shift}], [row]];
     flush();
   }
   flush();
@@ -109,8 +122,11 @@ function splitRows({rows}: Diff, width: number, theme: ActiveTheme): Span[][] {
 }
 
 /** Starts with what happened to which file, then the lines, the way `git diff` shows them. */
-export function logDiff({rows, added, removed}: Diff, filename: string): string {
+export function logDiff({rows, added, removed, files, problem}: Diff, filename: string): string {
   const signs = {add: '+', remove: '-', same: ' '};
-  const body = rows.map(row => (row.kind === 'gap' ? `@@ ${row.hidden} unchanged lines @@` : signs[row.kind] + plainText(row.spans)));
-  return [`Edit ${safeText(filename)} (+${added} -${removed})`.replace('  ', ' '), ...body].join('\n');
+  const body = rows.map(row => {
+    if (row.kind === 'note') return row.text;
+    return row.kind === 'gap' ? `@@ ${row.hidden} unchanged lines @@` : signs[row.kind] + plainText(row.spans);
+  });
+  return [`${editTitle(files, filename)} (+${added} -${removed})`.replace('  ', ' '), ...(problem ? [problem] : []), ...body].join('\n');
 }

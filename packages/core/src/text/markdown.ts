@@ -71,7 +71,7 @@ export function markdownLines(text: string, {width, from = 0, done = false, icon
       const body = source.slice(i + 1, next);
       const strip = new RegExp(`^\\s{0,${indent.length}}`);
       const code = codeLines(body.map(row => row.text.replace(strip, '')).join('\n'), info.trim().split(/\s/)[0]);
-      const prefix = ' '.repeat(Math.min(indent.length, width >> 1) + 2);
+      const prefix = ' '.repeat(Math.min(indent.length, Math.floor(width / 2)) + 2);
       for (const [at, row] of body.entries()) {
         if (row.end <= from) continue;
         const rows = wrapHanging(code[at] ?? [], width - prefix.length);
@@ -130,7 +130,7 @@ function readStart(text: string, width: number, icons: Marks): LineStart {
   if (heading) return {first: [], rest: [], at: heading[0].length, style: {tone: 'heading', bold: true}};
 
   const [whole, spaces = '', marker = '', task = ''] = /^(\s*)(?:([-*+]|\d{1,9}[.)])\s+(?:(\[[ xX]\])\s+)?)?/.exec(text)!;
-  const indent = ' '.repeat(Math.min(spaces.length, width >> 1));
+  const indent = ' '.repeat(Math.min(spaces.length, Math.floor(width / 2)));
   if (!marker) return {first: indent ? [{text: indent}] : [], rest: indent ? [{text: indent}] : [], at: spaces.length, style: {}};
   const isDone = /x/i.test(task);
   const mark = task ? (isDone ? icons.success : icons.unchecked) : /\d/.test(marker) ? marker : icons.bullet;
@@ -145,7 +145,7 @@ function readStart(text: string, width: number, icons: Marks): LineStart {
 
 function drawLine(line: SourceLine, width: number, from: number, icons: Marks): {rows: Line[]; certain: number} {
   if (/^ {0,3}([-*_])(?:\s*\1){2,}\s*$/.test(line.text)) {
-    return {rows: [{spans: [{text: icons.line.repeat(width), tone: 'subtle'}], end: line.end}], certain: line.complete ? 1 : 0};
+    return {rows: [{spans: [{text: icons.line && icons.line.repeat(width), tone: 'subtle'}], end: line.end}], certain: line.complete ? 1 : 0};
   }
   const {first, rest, at, style} = readStart(line.text, width, icons);
   const {pieces, openAt} = readWords(line.text.slice(at), line.start + at, style, !line.complete);
@@ -213,6 +213,10 @@ function readWords(text: string, start: number, style: Omit<Span, 'text'>, isGro
   const pieces: Piece[] = [];
   let openAt = Infinity;
   let marksFrom: number | undefined;
+  /** Marks that have no partner up to that point. The next one of the same kind won't either, so nobody looks twice. */
+  const alone = new Set<string>();
+  /** Marks that opened something without an end so far. A second one changes nothing. */
+  const open = new Set<string>();
 
   const put = (at: number, to: number, look: Omit<Span, 'text'>, shown = text.slice(at, to)) => {
     if (!shown) return;
@@ -260,7 +264,9 @@ function readWords(text: string, start: number, style: Omit<Span, 'text'>, isGro
         const opens = after < limit && !/\s/.test(text[after]!) && !(mark[0] === '_' && isWord(text[at - 1]));
         const isLast = after === text.length;
         if (!opens && !(isLast && isGrowing)) continue;
-        const close = opens ? findClose(text, after, limit, mark) : -1;
+        const kind = `${mark}${limit}`;
+        const close = opens && !alone.has(kind) ? findClose(text, after, limit, mark) : -1;
+        if (opens && close === -1) alone.add(kind);
         if (close !== -1) {
           flush();
           hide(at);
@@ -272,6 +278,11 @@ function readWords(text: string, start: number, style: Omit<Span, 'text'>, isGro
           if (mark.length === 1 && !isLast) continue;
           flush();
           hide(at);
+          if (open.has(mark)) {
+            resume(after);
+            continue;
+          }
+          open.add(mark);
           read(after, limit, {...look, ...looks[mark]});
           return;
         }
@@ -417,7 +428,7 @@ function drawTable([header, rule, ...body]: SourceLine[], width: number, icons: 
 export function plainMarkdown(text: string): string {
   const icons: Marks = {bullet: '-', guide: '', line: '', success: 'done:', unchecked: 'open:'};
   const {lines} = markdownLines(text, {width: Infinity, done: true, icons});
-  return lines.map(({spans}) => plainText(spans).trimEnd()).join('\n');
+  return lines.map(({spans}) => plainText(spans).trimEnd()).join('\n').replaceAll(/\n{3,}/g, '\n\n');
 }
 
 /** Neighbours that look the same become one. */

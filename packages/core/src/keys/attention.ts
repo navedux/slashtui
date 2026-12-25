@@ -32,9 +32,8 @@ export class Attention {
   /** The last key, or the moment a card took the keys. */
   private since = 0;
   private armed = false;
-  private last = {name: '', at: 0};
   /** The last key before a card took the keys. It could still be down. */
-  private held: typeof this.last | undefined;
+  private held: {name: string; at: number} | undefined;
   private timer: NodeJS.Timeout | undefined;
 
   constructor(private readonly scope: Scope) {}
@@ -121,7 +120,6 @@ export class Attention {
     const isHeld = this.held?.name === name && now - this.held.at < holdMs;
     if (now - this.since >= guardMs && !isHeld) this.armed = true;
     this.since = now;
-    this.last = {name, at: now};
     this.held = undefined; // someone who presses it again means it
   }
 
@@ -129,7 +127,7 @@ export class Attention {
   disarm(): void {
     this.armed = false;
     this.since = Date.now();
-    this.held = this.last;
+    this.held = this.scope.router.last;
   }
 
   /** Tab in the prompt. */
@@ -157,7 +155,7 @@ export class Attention {
     if (!card || this.active) return;
     if (this.hasPrompt) {
       if (!this.prompt!.isEmpty()) return; // asked again after the next key
-      const quiet = Date.now() - this.scope.router.lastPress;
+      const quiet = Date.now() - this.scope.router.last.at;
       if (!atOnce && quiet < quietMs) {
         this.timer = setTimeout(() => this.check(), quietMs - quiet).unref();
         return;

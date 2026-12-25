@@ -182,3 +182,69 @@ test('10. An answered card is quiet on screen', async () => {
   expect(app.rows()).toEqual([]);
   await app.stop();
 });
+
+describe.concurrent('a patch on the card', () => {
+  const one = (name: string) => `--- a/${name}\n+++ b/${name}\n@@ -1 +1 @@\n-safe\n+changed\n`;
+  async function edit(patch: string) {
+    const answers: string[] = [];
+    const app = await openApp(<DiffApproval filename="a.ts" patch={patch} rule="edits in src" onDecision={value => void answers.push(value)} />);
+    return {...app, seen: () => app.screen().join('\n'), answers};
+  }
+
+  test.concurrent('says when it is about more than one file, and names each', async () => {
+    const app = await edit(one('a.ts') + one('.github/deploy.yml'));
+    expect(app.seen()).toContain('╭ Edit 2 files ─');
+    expect(app.seen()).toMatch(/│ a\.ts +│/);
+    expect(app.seen()).toMatch(/│ \.github\/deploy\.yml +│/);
+    await app.stop();
+  });
+
+  test.concurrent('says what happens to a file whose lines stay the same', async () => {
+    const app = await edit('diff --git a/a.ts b/b.ts\nsimilarity index 100%\nrename from a.ts\nrename to b.ts\n');
+    expect(app.seen()).toContain('a.ts becomes b.ts');
+    await app.stop();
+    const same = await openApp(<DiffApproval filename="a.ts" before="a" after="a" onDecision={noop} />);
+    expect(same.screen().join('\n')).toContain('Nothing changes in this file');
+    await same.stop();
+  });
+
+  test.concurrent.each(['*** Begin Patch\n*** Delete File: a.ts\n*** End Patch\n', '--- a/a.ts\n+++ b/a.ts\n@@ -1,3 +1,9 @@\n-a\n+b\n'])('that nobody can read is shown as it is, and can only be rejected: %j', async patch => {
+    const app = await edit(patch);
+    expect(app.seen()).toContain("This patch can't be read");
+    expect(app.seen()).toContain(patch.split('\n')[1]);
+    expect(app.seen()).not.toMatch(/Approve|Always/);
+    await app.press(calm, keys.esc, 60);
+    expect(app.answers).toEqual(['reject']);
+    await app.stop();
+  });
+});
+
+describe.concurrent('a card that changes under someone\'s hands', () => {
+  test.concurrent('starts over when the text before it, the details or the rule are others', async () => {
+    const answers: string[] = [];
+    let next = () => {};
+    function App() {
+      const [step, set] = useState(0);
+      next = () => set(now => now + 1);
+      return <DiffApproval filename="a.ts" before={step === 0 ? 'a' : 'a\nb\nc'} after="z" onDecision={value => void answers.push(value)} />;
+    }
+    const app = await openApp(<App />);
+    await app.press(calm, keys.left);
+    next();
+    await app.press(40, keys.enter, 40);
+    expect(answers).toEqual([]);
+    await app.stop();
+  });
+
+  test.concurrent('scopes say which kinds of yes there are. "No" is always one of the answers', async () => {
+    const app = await ask([{risk: 'high', scopes: ['once', 'session'], rule: 'pnpm'}, {risk: 'high', scopes: ['session'], rule: 'pnpm'}]);
+    expect(app.seen()).toMatch(/ {2}Allow once {3}❯ Deny/);
+    await app.press(calm, keys.esc);
+    await app.press(calm);
+    expect(app.seen()).toContain('❯ Deny');
+    expect(app.seen()).not.toContain('Allow');
+    await app.press(keys.esc, 60);
+    expect(app.answers).toEqual(['deny', 'deny']);
+    await app.stop();
+  });
+});

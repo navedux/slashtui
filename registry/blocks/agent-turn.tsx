@@ -1,6 +1,6 @@
 // slashtui agent-turn 0.1.0 https://slashui.dev/docs/agent-turn
 import {useCapabilities, useExit, useHints, useTheme, type Command} from '@slashtui/core';
-import {useEffect} from 'react';
+import {useEffect, useState} from 'react';
 import {Box} from '../ui/box.js';
 import {DiffApproval} from '../ui/diff-approval.js';
 import {HelpOverlay} from '../ui/help-overlay.js';
@@ -39,6 +39,8 @@ export function AgentTurn({firstMessage = 'The payment test fails about one time
   const exit = useExit();
   const isWorking = agent.startedAt !== undefined;
   const isDone = !isWorking && agent.entries.length > 0;
+  // "Always allow", until the app closes. To keep it longer, save it with your own settings.
+  const [allowsEdits, setAllowsEdits] = useState(false);
   useEffect(() => {
     if (isDone && !interactive) exit(0); // nobody is there to ask for more
   }, [exit, interactive, isDone]);
@@ -48,7 +50,9 @@ export function AgentTurn({firstMessage = 'The payment test fails about one time
         {agent.thinking && <Box marginBottom={gap}><ThinkingIndicator /></Box>}
         {agent.plan.length > 0 && <Box marginBottom={gap}><PlanList title="Plan" items={agent.plan} /></Box>}
       </Transcript>
-      {agent.asks.map(ask => <Question key={ask.id} ask={ask} yes={yes} />)}
+      {agent.asks.map(ask => (
+        <Question key={ask.id} ask={ask} yes={yes || (allowsEdits && ask.kind === 'edit')} onAlways={() => setAllowsEdits(true)} />
+      ))}
       <PromptBox
         defaultValue={request ? undefined : firstMessage}
         placeholder="Ask for a change, or type / for commands"
@@ -71,7 +75,7 @@ export function AgentTurn({firstMessage = 'The payment test fails about one time
   );
 }
 
-function Question({ask, yes}: {ask: Ask; yes: boolean}) {
+function Question({ask, yes, onAlways}: {ask: Ask; yes: boolean; onAlways(): void}) {
   const {interactive} = useCapabilities();
   const isRisky = ask.kind === 'command' && ask.risk === 'high';
   // What `yes` says by itself. High risk is still asked, and where nobody can answer it doesn't happen.
@@ -90,7 +94,10 @@ function Question({ask, yes}: {ask: Ask; yes: boolean}) {
         onEdit={ask.change}
         flag="--yes"
         resolved={answer ? 'approve' : undefined}
-        onDecision={(decision, why) => ask.answer(decision !== 'reject', why)}
+        onDecision={(decision, why) => {
+          if (decision === 'always') onAlways();
+          ask.answer(decision !== 'reject', why);
+        }}
       />
     );
   }

@@ -5,6 +5,7 @@ import {useFocusable, useLayer, useScope} from '../keys/hooks.js';
 import type {KeyPress} from '../keys/press.js';
 import type {Hint, KeyBinding} from '../keys/router.js';
 import {useStore} from '../store.js';
+import {safeText} from '../text/safe.js';
 import {draftOf, edit, editKeys, emptyDraft, insert, layoutDraft, moveRow, plainInput, type Draft, type EditCommand} from './draft.js';
 
 export interface Command {
@@ -115,6 +116,7 @@ const marks = /[\u{100000}-\u{10fffd}]/gu;
 const pasteOf = (mark: string, pastes: readonly string[]) => pastes[mark.codePointAt(0)! - firstMark] ?? '';
 const wholeText = ({draft, pastes}: Pick<State, 'draft' | 'pastes'>) => draft.text.replace(marks, mark => pasteOf(mark, pastes));
 const lineCount = (text: string) => text.split('\n').length;
+const oneLine = (text: string) => safeText(text).replaceAll(/\s*\n\s*/g, ' ');
 
 /** The word the menu is about: a command at the very start, or something after @. */
 function findSearch({text, at}: Draft): {kind: PromptMenu['kind']; query: string; start: number} | undefined {
@@ -174,11 +176,15 @@ export function usePrompt(options: PromptOptions): Prompt {
     const after = wholeText(next);
     if (after !== before) options.onChange?.(after);
   };
-  const type = ({text, pasted}: KeyPress) => {
-    const {draft, pastes, earlier, kept} = store.get();
-    // Changing an earlier message makes it the draft. What was there before stays within reach.
+  /** Done with an earlier message. What someone was writing before that stays within reach of Up. */
+  const backToNow = () => {
+    const {earlier, kept} = store.get();
     const left = earlier && wholeText(earlier).trim();
-    const more: Partial<State> = {earlier: undefined, ...(left && {kept: [...kept, left]})};
+    return {earlier: undefined, kept: left ? [...kept, left] : kept};
+  };
+  const type = ({text, pasted}: KeyPress) => {
+    const {draft, pastes} = store.get();
+    const more = backToNow();
     const clean = plainInput(text);
     if (!pasted || lineCount(clean) <= longPaste) return change(insert(draft, clean), more);
     const mark = String.fromCodePoint(firstMark + pastes.length);
@@ -229,7 +235,9 @@ export function usePrompt(options: PromptOptions): Prompt {
     if (mentionQuery === undefined || !mentions) return;
     let isLatest = true;
     const arrive = (items: readonly Mention[]) => {
-      if (isLatest) store.patch({found: {query: mentionQuery, items}});
+      // A file can be called anything.
+      const clean = items.map(item => ({...item, label: oneLine(item.label), hint: item.hint && oneLine(item.hint)}));
+      if (isLatest) store.patch({found: {query: mentionQuery, items: clean}});
     };
     const result = mentions(mentionQuery);
     if (Array.isArray(result)) arrive(result);
@@ -249,19 +257,21 @@ export function usePrompt(options: PromptOptions): Prompt {
     const item = open?.items[open.at];
     if (!open || !item || (open.loading && open.kind === 'mentions')) return;
     const {draft, found, picked} = store.get();
+    const rest = draft.text.slice(draft.at);
     if (open.kind === 'commands' && runs) {
       const command = commands.find(({id}) => id === item.id)!;
       if (command.run) {
-        change(emptyDraft);
+        change({text: rest, at: 0});
         command.run();
-      } else {
+        return;
+      }
+      if (!rest.trim()) {
         change(draftOf(item.name));
         send();
+        return;
       }
-      return;
     }
     const word = open.kind === 'commands' ? item.name : `@${item.name}`;
-    const rest = draft.text.slice(draft.at);
     const text = `${draft.text.slice(0, open.start)}${word}${rest.startsWith(' ') ? '' : ' '}`;
     const mention = open.kind === 'mentions' ? found?.items.find(({id}) => id === item.id) : undefined;
     change({text: text + rest, at: text.length + (rest.startsWith(' ') ? 1 : 0)}, mention ? {picked: [...picked, mention]} : {});
@@ -269,12 +279,13 @@ export function usePrompt(options: PromptOptions): Prompt {
 
   // Sending
   const send = () => {
-    const {draft, picked, kept} = store.get();
+    const {draft, picked} = store.get();
     if (draft.text[draft.at - 1] === '\\') return change(insert(edit(draft, 'deleteBack'), '\n'));
     const text = wholeText(store.get()).trim();
     if (!text) return;
     const used = picked.filter(({label}) => text.includes(`@${label}`));
     const message = {text, mentions: used.filter(({id}, i) => used.findIndex(other => other.id === id) === i)};
+    const {kept} = backToNow();
     change(emptyDraft, {kept: [...kept, text], earlier: undefined});
     if (busy || queueNow().length > 0) setQueue([...queueNow(), message]);
     else options.onSubmit(message);
@@ -310,9 +321,9 @@ export function usePrompt(options: PromptOptions): Prompt {
     options.onInterrupt?.();
   };
   const interrupt = () => {
-    const {draft, kept, leaving} = store.get();
+    const {draft, earlier, kept, leaving} = store.get();
     if (busy) stop();
-    else if (draft.text) change(emptyDraft, {kept: [...kept, wholeText(store.get())], earlier: undefined});
+    else if (draft.text) change(emptyDraft, earlier ? backToNow() : {kept: [...kept, wholeText(store.get())]});
     else if (leaving) leave(130);
     else store.patch({leaving: true});
   };
@@ -380,11 +391,9 @@ export function usePrompt(options: PromptOptions): Prompt {
     run(command) {
       if (command in actions) actions[command as Action]();
       else {
-        const {earlier, kept} = store.get();
-        const next = edit(store.get().draft, command as EditCommand);
-        const isChange = next.text !== store.get().draft.text;
-        const left = isChange && earlier ? wholeText(earlier).trim() : '';
-        change(next, {...(isChange && {earlier: undefined}), ...(left && {kept: [...kept, left]})});
+        const {draft} = store.get();
+        const next = edit(draft, command as EditCommand);
+        change(next, next.text === draft.text ? {} : backToNow());
       }
     },
     type,

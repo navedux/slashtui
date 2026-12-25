@@ -37,12 +37,14 @@ const invisible = new RegExp(
 export interface SafeOptions {
   /** Tool output may keep its colours. Hidden text never survives. */
   colors?: boolean;
+  /** For a file: a tab stays a tab. On screen it becomes spaces. */
+  tabs?: boolean;
   /** Approval cards: drop nothing, and show what's invisible as a mark, like ⟨U+202E⟩. For text that has fully arrived. */
   reveal?: boolean;
 }
 
 /** Text from a model, a tool, a file or the network, made safe to draw. */
-export function safeText(text: string, {colors = false, reveal = false}: SafeOptions = {}): string {
+export function safeText(text: string, {colors = false, tabs = false, reveal = false}: SafeOptions = {}): string {
   if (reveal) return expandTabs(text.replace(/\r\n/g, '\n').replace(invisible, mark));
 
   const isColor = (code: string) => colors && colorCode.test(code);
@@ -54,7 +56,8 @@ export function safeText(text: string, {colors = false, reveal = false}: SafeOpt
   // Taking something out can join two halves into a new sequence. So everything between the colour codes loses its control characters last.
   const parts = visible.split(colorCode).map((part, i) => (i % 2 === 1 && colors ? withoutHidden(part) : part.replace(control, '')));
   const hasColors = parts.some((part, i) => i % 2 === 1 && part.startsWith('\x1b'));
-  return expandTabs(parts.join('')) + (hasColors ? '\x1b[0m' : '');
+  const safe = parts.join('');
+  return (tabs ? safe : expandTabs(safe)) + (hasColors ? '\x1b[0m' : '');
 }
 
 const mark = (character: string) => `⟨U+${character.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}⟩`;

@@ -41,14 +41,15 @@ export function useAgent({pace = 1, request}: {pace?: number; request?: string} 
   const send = ({text}: PromptMessage) => {
     const abort = new AbortController();
     work.current = abort;
-    const isFirst = state.entries.length === 0;
+    const [first] = state.entries;
+    const isStory = !first || (first.kind === 'user' && first.text === text);
     // Nothing from a stopped turn may still arrive.
     const update = (change: (now: AgentState) => Partial<AgentState>) => {
       if (!abort.signal.aborted) setState(now => ({...now, ...change(now)}));
     };
     update(now => ({entries: [...now.entries, {id: nextId(), kind: 'user', text}], startedAt: Date.now()}));
     const turn = new Turn(update, abort.signal, pace);
-    void (isFirst ? fixTheTest(turn) : sayWhatThisIs(turn))
+    void (isStory ? fixTheTest(turn) : sayWhatThisIs(turn))
       .then(() => update(() => ({startedAt: undefined})))
       .catch(() => {}); // stopped
   };

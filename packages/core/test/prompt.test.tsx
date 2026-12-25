@@ -139,6 +139,18 @@ describe.concurrent('earlier messages', () => {
     await app.stop();
   });
 
+  test('sending an earlier message again, or clearing it, keeps the draft within reach', async () => {
+    for (const next of [keys.enter, keys.ctrl('c')]) {
+      const app = await start({history: ['older']});
+      await app.press('my long draft', keys.up, next);
+      expect(app.rows()[0]).toBe('|');
+      await app.press(keys.up);
+      if (next === keys.enter) await app.press(keys.up); // first the one that was sent
+      expect(app.rows()[0]).toBe('my long draft|');
+      await app.stop();
+    }
+  });
+
   test('up moves inside the draft first', async () => {
     const app = await start({history: ['older']});
     await app.press('one', '\n', 'two', keys.up);
@@ -194,6 +206,30 @@ describe.concurrent('menus', () => {
     const app = await start({commands});
     await app.press('/rev', keys.tab, 'src/pay', keys.enter);
     expect(app.said).toEqual(['sent:/review src/pay']);
+    await app.stop();
+  });
+
+  test('a slash in front of something that was written loses none of it', async () => {
+    const said: string[] = [];
+    const app = await start({commands: [{id: 'clear', label: 'Clear', run: () => void said.push('cleared')}, {id: 'review', label: 'Review'}]});
+    await app.press('fix the bug', keys.home, '/cl', keys.enter);
+    expect(said).toEqual(['cleared']);
+    expect(app.rows()[0]).toBe('|fix the bug');
+    // One that is sent as a message takes the rest along, once someone says so.
+    await app.press('/re', keys.enter);
+    expect(app.said).toEqual([]);
+    expect(app.rows()[0]).toBe('/review |fix the bug');
+    await app.press(keys.enter);
+    expect(app.said).toEqual(['sent:/review fix the bug']);
+    await app.stop();
+  });
+
+  test('a file name with a line break or a code in it is one plain line', async () => {
+    const app = await start({mentions: () => [{id: 'raw', label: 'a\x1b[2J\nb.ts'}]});
+    await app.press('@', 60);
+    expect(app.rows()[1]).toBe('mentions: [a b.ts]');
+    await app.press(keys.enter, keys.enter);
+    expect(app.said).toEqual(['sent:@a b.ts <raw>']);
     await app.stop();
   });
 

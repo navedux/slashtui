@@ -37,7 +37,8 @@ export function TokenStatusBar(props: TokenStatusBarProps) {
   const {rows} = useCapabilities();
   const elapsed = useElapsed(status === 'working' ? startedAt : undefined);
 
-  const share = contextUsed !== undefined && contextLimit ? Math.min(1, contextUsed / contextLimit) : undefined;
+  const used = contextLimit ? contextUsed! / contextLimit : NaN; // a provider can leave out either
+  const share = Number.isNaN(used) ? undefined : Math.max(0, Math.min(1, used));
   const isFull = share !== undefined && share > 0.8;
   // When it's narrow, it only shows once it matters.
   const context: Span[] = share === undefined || (name === 'compact' && !isFull) ? [] : [

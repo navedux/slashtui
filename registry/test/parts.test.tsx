@@ -3,6 +3,8 @@ import {keys, openApp} from '@slashtui/core/testing';
 import {describe, expect, test} from 'vitest';
 import {states as approvals} from '../states/approvals.js';
 import {states as transcript} from '../states/transcript.js';
+import {PlanList} from '../ui/plan-list.js';
+import {Progress} from '../ui/progress.js';
 import {PromptBox} from '../ui/prompt-box.js';
 import {TokenStatusBar, type TokenStatusBarProps} from '../ui/token-status-bar.js';
 import {ToolCallTree} from '../ui/tool-call-tree.js';
@@ -125,5 +127,24 @@ test('calls inside calls: all the words start in one column', async () => {
   const rows = app.rows();
   const starts = ['Look into', 'test/charge', 'Try it', 'pnpm test', 'tries'].map(words => rows.map(row => row.indexOf(words)).find(at => at >= 0));
   expect(new Set(starts).size).toBe(1);
+  await app.stop();
+});
+
+test('numbers nobody has yet never show as NaN', async () => {
+  const app = await openApp(
+    <>
+      <Progress label="Uploading" value={Number.NaN} />
+      <TokenStatusBar inputTokens={Number.NaN} contextUsed={Number.NaN} contextLimit={10} />
+      <TokenStatusBar contextUsed={-5} contextLimit={10} />
+    </>,
+  );
+  expect(app.text()).not.toMatch(/NaN|-\d/);
+  await app.stop();
+});
+
+test.each([1, 2])('the current step always shows, also in a plan of %i rows', async maxVisible => {
+  const items = Array.from({length: 5}, (_, i) => ({id: String(i), label: `step ${i + 1}`, status: i < 3 ? 'done' as const : i === 3 ? 'active' as const : 'todo' as const}));
+  const app = await openApp(<PlanList items={items} maxVisible={maxVisible} />);
+  expect(app.text()).toContain('● step 4');
   await app.stop();
 });

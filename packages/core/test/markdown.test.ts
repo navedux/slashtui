@@ -1,6 +1,6 @@
 import {describe, expect, test} from 'vitest';
 import {codeLines} from '../src/text/code.js';
-import {markdownLines, type Line} from '../src/text/markdown.js';
+import {markdownLines, plainMarkdown, type Line} from '../src/text/markdown.js';
 import type {Span} from '../src/text/spans.js';
 import {textWidth} from '../src/text/width.js';
 
@@ -202,5 +202,21 @@ describe('while it streams', () => {
     expect(live('see [the docs](https://x')).toBe('see the docs');
     expect(live('text\n```t')).toBe('text');
     expect(live('```ts\nconst a\n``')).toBe('  const a');
+  });
+});
+
+describe('in plain words', () => {
+  test('a line across is an empty row, and what is inside a list stays inside', () => {
+    expect(plainMarkdown('Before\n\n---\n\nAfter')).toBe('Before\n\nAfter');
+    expect(plainMarkdown('- one\n  - two\n    ```\n    code\n    ```')).toBe('- one\n  - two\n      code');
+  });
+});
+
+describe('a model that repeats itself', () => {
+  test.each(['**a ', '*a ', '__a ', '~~a ', '`a ', '***a ', '[a ', '_a **b '])('thousands of %j without an end', mark => {
+    const text = mark.repeat(60_000 / mark.length);
+    const start = performance.now();
+    for (const done of [false, true]) expect(markdownLines(text, {width: 76, done}).lines.length).toBeGreaterThan(100);
+    expect(performance.now() - start).toBeLessThan(1500);
   });
 });

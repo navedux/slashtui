@@ -1,12 +1,14 @@
-import {diffWordsWithSpace, parsePatch, structuredPatch, type StructuredPatchHunk} from 'diff';
+import {diffWordsWithSpace, parsePatch, structuredPatch, type StructuredPatch, type StructuredPatchHunk} from 'diff';
 import type {Band} from '../theme/roles.js';
-import {codeLines} from './code.js';
+import {codeLines, languageOf} from './code.js';
 import {safeText} from './safe.js';
 import {plainText, sliceSpans, type Span} from './spans.js';
 
 export type DiffSource = {patch: string} | {before: string; after: string};
 
 export interface DiffOptions {
+  /** The file people think this is about. A patch that says something else shows it. */
+  filename?: string;
   /** Unchanged lines to keep around a change. For a patch, it already decided that. */
   contextLines?: number;
   language?: string;
@@ -27,43 +29,119 @@ export interface DiffGap {
   hidden: number;
 }
 
-export type DiffRow = DiffLine | DiffGap;
+/** Not a line of the file: the name of the next one, or what else the patch does. */
+export interface DiffNote {
+  kind: 'note';
+  text: string;
+}
+
+export type DiffRow = DiffLine | DiffGap | DiffNote;
 
 export interface Diff {
   rows: DiffRow[];
   added: number;
   removed: number;
+  /** How many files it is about. */
+  files: number;
+  /** Nobody can tell what this patch does. Then the rows are the patch itself. */
+  problem?: string;
 }
 
-/** A change in rows. Nothing in it can reach the terminal as a code, and nothing hides: invisible characters show as marks. */
-export function diffLines(source: DiffSource, {contextLines = 3, language, highlightWords = false}: DiffOptions = {}): Diff {
-  const {hunks, length} = readHunks(source, contextLines);
-  const rows: DiffRow[] = [];
-  let next = 1; // the first line of the new file that hasn't been shown
-  for (const hunk of hunks) {
-    if (hunk.newStart > next) rows.push({kind: 'gap', hidden: hunk.newStart - next});
-    rows.push(...readHunk(hunk, language, highlightWords));
-    next = hunk.newStart + hunk.newLines;
+interface FileChange {
+  notes: string[];
+  hunks: StructuredPatchHunk[];
+  language?: string;
+  /** Lines in the new file, when that's known. */
+  length?: number;
+}
+
+/** A change in rows. Nothing in it can reach the terminal as a code, and nothing hides: whatever else a patch does stands in a row too. */
+export function diffLines(source: DiffSource, options: DiffOptions = {}): Diff {
+  const {language, highlightWords = false} = options;
+  let read: {files: FileChange[]; stray: string[]};
+  try {
+    read = 'patch' in source ? readPatch(source.patch, options) : {files: [compare(source, options)], stray: []};
+  } catch (error) {
+    const {patch} = source as {patch: string};
+    const problem = `This patch can't be read. ${error instanceof Error ? error.message : ''}`.trim();
+    return {rows: patch.trimEnd().split(/\r?\n/).map(note), added: 0, removed: 0, files: 1, problem};
   }
-  if (length !== undefined && hunks.length > 0 && length >= next) rows.push({kind: 'gap', hidden: length - next + 1});
+  const rows: DiffRow[] = read.stray.map(note);
+  for (const {notes, hunks, length, language: own = language} of read.files) {
+    rows.push(...notes.map(note));
+    let next = 1; // the first line of the new file that hasn't been shown
+    for (const hunk of hunks) {
+      if (hunk.newStart > next) rows.push({kind: 'gap', hidden: hunk.newStart - next});
+      rows.push(...readHunk(hunk, own, highlightWords));
+      next = hunk.newStart + hunk.newLines;
+    }
+    if (length !== undefined && hunks.length > 0 && length >= next) rows.push({kind: 'gap', hidden: length - next + 1});
+  }
   return {
     rows,
     added: rows.filter(({kind}) => kind === 'add').length,
     removed: rows.filter(({kind}) => kind === 'remove').length,
+    files: Math.max(1, read.files.length),
   };
 }
 
-function readHunks(source: DiffSource, context: number): {hunks: StructuredPatchHunk[]; length?: number} {
-  if ('patch' in source) {
-    try {
-      return {hunks: parsePatch(source.patch).flatMap(({hunks}) => hunks)};
-    } catch (error) {
-      throw new Error(`This patch can't be read. ${error instanceof Error ? error.message : ''}`.trim());
+const note = (text: string): DiffNote => ({kind: 'note', text: safeText(text, {reveal: true})});
+
+function compare({before, after}: {before: string; after: string}, {contextLines: context = 3}: DiffOptions): FileChange {
+  const [old, now] = [before, after].map(text => (text === '' || text.endsWith('\n') ? text : `${text}\n`)) as [string, string];
+  const {hunks} = structuredPatch('', '', old, now, '', '', {context});
+  return {notes: [], hunks, length: now.split('\n').length - 1};
+}
+
+function readPatch(patch: string, {filename}: DiffOptions): {files: FileChange[]; stray: string[]} {
+  if (!patch.trim()) return {files: [], stray: []};
+  const found = parsePatch(patch).map(file => ({...whatHappens(file), hunks: file.hunks})).filter(({name, hunks}) => name || hunks.length > 0);
+  if (found.length === 0) throw new Error();
+  const files = found.map(({name, does, hunks}): FileChange => {
+    const isExpected = found.length === 1 && (!filename || !name || name === filename || filename.endsWith(`/${name}`));
+    return {notes: does.length > 0 ? does : isExpected || !name ? [] : [name], hunks, ...(found.length > 1 && {language: languageOf(name)})};
+  });
+  return {files, stray: strayLines(patch)};
+}
+
+/** What a patch does to a file, besides changing lines in it. */
+function whatHappens({oldFileName, newFileName, index, isCreate, isDelete, isCopy, oldMode, newMode}: StructuredPatch): {name: string; does: string[]} {
+  const nothing = '/dev/null';
+  // Git writes a/ and b/ in front of the names. A folder can be called that too, so only when both have it.
+  const isPrefixed = [[oldFileName, 'a/'], [newFileName, 'b/']].every(([name, prefix]) => name === nothing || name?.startsWith(prefix!));
+  const [old, now] = [oldFileName, newFileName].map(name => (name && isPrefixed && name !== nothing ? name.slice(2) : name));
+  const name = (now === nothing ? old : now) ?? index ?? '';
+  if (isCreate || old === nothing) return {name, does: [`${name} is new${newMode && newMode !== '100644' ? `, with mode ${newMode}` : ''}`]};
+  if (isDelete || now === nothing) return {name, does: [`${old} is deleted`]};
+  return {
+    name,
+    does: [
+      ...(old === now ? [] : [isCopy ? `${old} is copied to ${now}` : `${old} becomes ${now}`]),
+      ...(oldMode && newMode && oldMode !== newMode ? [`${name} gets mode ${newMode} instead of ${oldMode}`] : []),
+    ],
+  };
+}
+
+const gitHeader = /^(?:(?:dis)?similarity index|index|(?:old|new|deleted file|new file) mode|(?:rename|copy) (?:from|to)) /;
+const header = /^(?:---|\+\+\+|diff|Index:) |^={3,}$|^\\ |^-- $|^\s*$/;
+
+/** What stands outside the changes and isn't a header that was read above. Someone who says yes has to see it. */
+function strayLines(patch: string): string[] {
+  const stray: string[] = [];
+  let isGit = false; // right under "diff --git"
+  let [old, fresh] = [0, 0]; // lines left in this change
+  for (const line of patch.split(/\r?\n/)) {
+    if (old > 0 || fresh > 0) {
+      if (!/^[+\\]/.test(line)) old--;
+      if (!/^[-\\]/.test(line)) fresh--;
+      continue;
     }
+    const hunk = /^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@/.exec(line);
+    if (hunk) [old, fresh] = [Number(hunk[1] ?? 1), Number(hunk[2] ?? 1)];
+    isGit = line.startsWith('diff --git ') || (isGit && gitHeader.test(line));
+    if (!hunk && !isGit && !header.test(line)) stray.push(line);
   }
-  const [before, after] = [source.before, source.after].map(text => (text === '' || text.endsWith('\n') ? text : `${text}\n`)) as [string, string];
-  const {hunks} = structuredPatch('', '', before, after, '', '', {context});
-  return {hunks, length: after.split('\n').length - 1};
+  return stray;
 }
 
 function readHunk(hunk: StructuredPatchHunk, language: string | undefined, highlightWords: boolean): DiffLine[] {

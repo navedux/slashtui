@@ -20,8 +20,6 @@ export interface Viewport {
   above: number;
   below: number;
   following: boolean;
-  /** The last line has been on screen. */
-  sawEnd: boolean;
   /** False when there was nothing left in that direction. */
   scroll(by: number): boolean;
   page(by: 1 | -1): boolean;
@@ -31,7 +29,7 @@ export interface Viewport {
 }
 
 export function useViewport({length, height, follow = false, id = ''}: ViewportOptions): Viewport {
-  const initial = {id, top: 0, following: follow, sawEnd: false};
+  const initial = {id, top: 0, following: follow};
   const [stored, store] = useStore(() => initial);
   const last = Math.max(0, length - height);
   const current = stored.id === id ? stored : initial;
@@ -40,7 +38,6 @@ export function useViewport({length, height, follow = false, id = ''}: ViewportO
 
   useLayoutEffect(() => {
     if (store.get() !== current) store.set(current);
-    if (to >= length && !store.get().sawEnd) store.patch({sawEnd: true});
   });
 
   const moveTo = (top: number) => {
@@ -58,7 +55,6 @@ export function useViewport({length, height, follow = false, id = ''}: ViewportO
     above: from,
     below: length - to,
     following: current.following,
-    sawEnd: current.sawEnd || to >= length,
     scroll: by => moveTo(top() + by),
     page: by => moveTo(top() + by * Math.max(1, height - 1)),
     toStart: () => void moveTo(0),

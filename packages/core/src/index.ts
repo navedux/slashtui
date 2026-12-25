@@ -68,7 +68,7 @@ export {useViewport, type Viewport, type ViewportOptions} from './input/viewport
 
 // Text
 export {codeLines, languageOf} from './text/code.js';
-export {diffLines, type Diff, type DiffGap, type DiffLine, type DiffOptions, type DiffRow, type DiffSource} from './text/diff.js';
+export {diffLines, type Diff, type DiffGap, type DiffLine, type DiffNote, type DiffOptions, type DiffRow, type DiffSource} from './text/diff.js';
 export {markdownLines, plainMarkdown, type Line, type MarkdownAt} from './text/markdown.js';
 export {formatCost, formatCount, formatDuration} from './text/numbers.js';
 export {safeText, type SafeOptions} from './text/safe.js';

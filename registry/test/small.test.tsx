@@ -67,7 +67,7 @@ describe.concurrent('a card taller than the window', () => {
     const seen = inside(rows).join('\n');
     if (size[1] >= 10) expect(seen).toContain('Run this command?');
     expect(seen).toContain('echo line-01');
-    expect(seen).toMatch(/more lines\. Read to the end/);
+    expect(seen).toMatch(/more lines to read first/);
     for (const choice of ['Allow once', 'Allow echo for this session', 'Always allow echo', 'Deny']) expect(seen).toContain(choice);
     // "Yes" stays off until the last line was on screen.
     await app.press(750, keys.enter);
@@ -91,6 +91,14 @@ describe.concurrent('a card taller than the window', () => {
     for (const choice of ['Approve', 'Reject', 'Edit', 'Always allow edits in src/pay']) expect(seen).toContain(choice);
     await app.stop();
   });
+});
+
+test('at 8 rows by 40 columns a risky command still says so', async () => {
+  const action = Array.from({length: 6}, (_, i) => `echo line${i}`).join('\n');
+  const app = await openApp(<><PermissionCard title="Run this command?" risk="high" rule="echo" action={action} onDecision={noop} /><PromptBox onSubmit={noop} /></>, {size: [40, 8]});
+  const seen = app.screen().join('\n');
+  for (const words of ['High risk', 'echo line0', 'to read first', 'Deny']) expect(seen).toContain(words);
+  await app.stop();
 });
 
 describe.concurrent('without a card', () => {

@@ -87,8 +87,8 @@ const endMark = (mark: string, tone: 'danger' | 'muted', words: string, end: num
 /** Only the assistant's words, so `agent "fix it" > answer.txt` holds the answer and nothing else. */
 export function logTurn({role, content, status, error}: Turn): LogLine | null {
   if (status === 'error') return {to: 'stderr', text: `[error] ${safeText(error ?? 'Stopped by an error')}`};
-  const text = safeText(content).trimEnd();
+  const text = content.trimEnd(); // cleaned when it's written, where tabs stay tabs
   if (role === 'user') return {to: 'reader', text: `You: ${text}`};
   const end = status === 'cancelled' ? '\nStopped' : '';
-  return role === 'assistant' && text ? {to: 'stdout', text, spoken: plainMarkdown(text) + end} : null;
+  return role === 'assistant' && text ? {to: 'stdout', text, spoken: plainMarkdown(safeText(text)) + end} : null;
 }

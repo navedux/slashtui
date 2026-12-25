@@ -4,7 +4,7 @@ import {describe, expect, test} from 'vitest';
 import {useDecision, type DecisionInput, type DecisionOption} from '../src/input/decision.js';
 import {usePrompt, type PromptMessage} from '../src/input/prompt.js';
 import {useViewport} from '../src/input/viewport.js';
-import {useHints} from '../src/keys/hooks.js';
+import {FocusScope, useHints, useKeys} from '../src/keys/hooks.js';
 import {keys, open, runAsLog} from './app.js';
 
 type Answer = 'yes' | 'always' | 'no';
@@ -14,13 +14,13 @@ const choices: DecisionOption<Answer>[] = [
   {value: 'no', label: 'No', cancels: true, asksWhy: true},
 ];
 
-function Card({name = 'card', say, lines = 0, onDecide, ...rest}: Partial<DecisionInput<Answer>> & {name?: string; say(line: string): void; lines?: number}) {
-  const view = useViewport({length: lines, height: 3, id: name});
+function Card({name = 'card', say, lines = 0, height = 3, onDecide, ...rest}: Partial<DecisionInput<Answer>> & {name?: string; say(line: string): void; lines?: number; height?: number}) {
+  const view = useViewport({length: lines, height, id: name});
   const decision = useDecision({
     id: name,
     options: choices,
     view: lines ? view : undefined,
-    seen: lines === 0 || view.sawEnd,
+    readAll: lines > 0,
     onDecide(value, why) {
       say(`${name}:${value}${why ? ` (${why})` : ''}`);
       onDecide?.(value, why);
@@ -126,6 +126,25 @@ describe.concurrent('a question on its own', () => {
     await app.press(60, keys.enter); // meant for the first one
     expect(said).toEqual([]);
     expect(app.rows()[1]).toBe(' Yes ❯No');
+    await app.stop();
+  });
+
+  test('a risk that goes up, or a choice that covers more, is a new question too', async () => {
+    const {said, say} = listen();
+    let change: (more: Partial<DecisionInput<Answer>>) => void = () => {};
+    function Changing() {
+      const [more, set] = useState<Partial<DecisionInput<Answer>>>({});
+      change = set;
+      return <Card say={say} {...more} />;
+    }
+    const app = await open(<Changing />);
+    await app.press(400, keys.left);
+    change({risk: 'high'});
+    await app.press(60);
+    expect(app.rows()[1]).toBe(' Yes ❯No');
+    change({options: [{value: 'yes', label: 'Yes to all'}, choices[2]!]});
+    await app.press(60, keys.enter, 40);
+    expect(said).toEqual([]);
     await app.stop();
   });
 
@@ -338,6 +357,30 @@ describe.concurrent('a long command', () => {
     expect(said).toEqual(['card:yes']);
     await app.stop();
   });
+
+  test('lines that would fit while it waits in one row were not read yet', async () => {
+    const {said, say} = listen();
+    let setHeight: (height: number) => void = () => {};
+    function Shrinking() {
+      const [height, set] = useState(0);
+      setHeight = set;
+      return <>{height > 0 && <Card say={say} lines={5} height={height} />}<Prompt say={say} /></>;
+    }
+    const app = await open(<Shrinking />);
+    await app.press('x');
+    setHeight(9);
+    await app.press(60);
+    expect(app.rows()[0]).toBe('card waits, 1 of 1');
+    setHeight(3);
+    await app.press(keys.backspace, 900);
+    expect(app.rows()[0]).toBe('card has the keys, 1 of 1');
+    await app.press(keys.enter, 40);
+    expect(said).toEqual([]);
+    await app.press(keys.down, keys.down, keys.enter, 40);
+    expect(said).toEqual(['card:yes']);
+    await app.stop();
+  });
+
   test('stacked choices: scroll first, then move', async () => {
     const {say} = listen();
     const app = await open(<Card say={say} lines={4} stacked />);
@@ -388,6 +431,46 @@ describe.concurrent('a key that is held down', () => {
     expect(said).toEqual(['one:yes']);
     await app.press(360, keys.enter, 40);
     expect(said).toEqual(['one:yes', 'two:yes']);
+    await app.stop();
+  });
+});
+
+describe.concurrent('something on top of a card', () => {
+  function OnTop({close}: {close(): void}) {
+    useKeys([{keys: ['enter'], command: 'close'}], close);
+    return <Text>on top</Text>;
+  }
+
+  test.each([true, false])('closes with Enter. Held down, it never answers what was under it (prompt: %s)', async hasPrompt => {
+    const {said, say} = listen();
+    function Covered() {
+      const [isOpen, setOpen] = useState(true);
+      return (
+        <>
+          <Card say={say} />
+          {hasPrompt && <Prompt say={say} />}
+          {isOpen && <FocusScope modal><OnTop close={() => setOpen(false)} /></FocusScope>}
+        </>
+      );
+    }
+    const app = await open(<Covered />);
+    await app.press(800, keys.enter, 500, keys.enter.repeat(10), 40);
+    expect(said).toEqual([]);
+    await app.press(750, keys.enter, 40);
+    expect(said).toEqual(['card:yes']);
+    await app.stop();
+  });
+
+  test('is the card itself, opened by an Enter that is still down', async () => {
+    const {said, say} = listen();
+    function Opens() {
+      const [isOpen, setOpen] = useState(false);
+      useKeys([{keys: ['enter'], command: 'open'}], () => setOpen(true));
+      return isOpen ? <FocusScope modal><Card say={say} /></FocusScope> : <Text>closed</Text>;
+    }
+    const app = await open(<Opens />);
+    await app.press(800, keys.enter, 500, keys.enter.repeat(10), 40);
+    expect(said).toEqual([]);
     await app.stop();
   });
 });
