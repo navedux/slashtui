@@ -1,0 +1,87 @@
+import {execFile, spawnSync} from 'node:child_process';
+import {readFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {promisify} from 'node:util';
+import {describe, expect, test} from 'vitest';
+
+// These run the built app in a real terminal session, so build first.
+const root = join(import.meta.dirname, '../../..');
+const hasPython = spawnSync('python3', ['--version']).status === 0;
+if (!hasPython) console.warn('Skipped: every way of leaving. tools/run-in-terminal.py needs python3.');
+
+type Keys = [ms: number, keys: string][];
+
+async function inTerminal(command: string, keys: Keys = [], {background = '', silent = ''} = {}) {
+  const file = join(tmpdir(), `slashtui-${process.pid}-${Math.random().toString(36).slice(2)}`);
+  const script = [join(root, 'tools/run-in-terminal.py'), '80', '24', file, JSON.stringify(keys)];
+  // Afterwards the shell says which exit code it got and how the keyboard is set.
+  await promisify(execFile)('python3', [...script, 'sh', '-c', `${command}; echo code=$?; stty -a`], {
+    cwd: join(root, 'packages/core'),
+    env: {...process.env, ANSWER_BG: background, SILENT: silent},
+  });
+  const all = await readFile(file, 'utf8');
+  const [output = '', after = ''] = all.split('code=');
+  return {
+    output,
+    code: Number.parseInt(after, 10),
+    keyboard: / icanon/.test(after) && / echo[ ;]/.test(after),
+    cursor: all.lastIndexOf('\x1b[?25h') >= all.lastIndexOf('\x1b[?25l'),
+    typed: /typed=\[([^\]]*)\](?![\s\S]*typed=)/.exec(output)?.[1],
+    appearance: /appearance=(\w+)/.exec(output)?.[1],
+  };
+}
+
+const ctrlC = '\\x03';
+const ctrlO = '\\x0f';
+
+const describeIf = hasPython ? describe.concurrent : describe.skip;
+
+describeIf('leaving in a real terminal', () => {
+  test.concurrent.each([
+    ['normal', 0],
+    ['crash', 1],
+    ['SIGINT', 130],
+    ['SIGTERM', 143],
+    ['SIGHUP', 129],
+  ])('%s', async (how, code) => {
+    expect(await inTerminal(`node dist/spike/leave.js ${how}`)).toMatchObject({code, keyboard: true, cursor: true});
+  });
+
+  test.concurrent('ctrl+c', async () => {
+    const result = await inTerminal('node dist/spike/leave.js wait', [[900, ctrlC]]);
+    expect(result).toMatchObject({code: 130, keyboard: true, cursor: true});
+  });
+
+  test.concurrent('a terminal that answers no question at all', async () => {
+    const keys: Keys = [[700, 'k'], [900, ctrlC]];
+    const result = await inTerminal('node dist/spike/leave.js wait', keys, {silent: '1'});
+    expect(result).toMatchObject({code: 130, keyboard: true, cursor: true, typed: 'k'});
+  });
+
+  test.concurrent('keys pressed before the app is ready are kept', async () => {
+    const result = await inTerminal('node dist/spike/leave.js wait', [[60, 'hel'], [700, 'lo'], [900, ctrlC]]);
+    expect(result.typed).toBe('hello');
+  });
+
+  test.concurrent('piped input leaves the keys to the terminal', async () => {
+    const result = await inTerminal('printf "a log" | node dist/spike/leave.js wait', [[700, 'k'], [900, ctrlC]]);
+    expect(result).toMatchObject({code: 130, typed: 'k'});
+  });
+
+  test.concurrent('a light terminal says so, a silent one counts as dark', async () => {
+    const [light, dark] = await Promise.all([
+      inTerminal('node dist/spike/leave.js normal', [], {background: 'fafa/fafa/fafa'}),
+      inTerminal('node dist/spike/leave.js normal'),
+    ]);
+    expect([light.appearance, dark.appearance]).toEqual(['light', 'dark']);
+  });
+
+  test.concurrent('ctrl+o opens less, q comes back, and the console works after leaving', async () => {
+    const keys: Keys = [[900, ctrlO], [2300, 'q'], [3000, ctrlC]];
+    const {output, code, keyboard} = await inTerminal('LESS= PAGER= node dist/spike/main.js', keys);
+    expect(output).toContain('\x1b[?1049h');
+    expect(output).toContain('Back in the shell.');
+    expect({code, keyboard}).toEqual({code: 130, keyboard: true});
+  });
+});
