@@ -33,6 +33,8 @@ export interface DecisionInput<V extends string> {
   options: readonly DecisionOption<V>[];
   /** High starts on "no" and offers nothing lasting. */
   risk?: Risk;
+  /** Where the pointer starts. Without it on the first, and with a high risk always on "no". */
+  start?: V;
   /** The answer when nobody can give one. A yes is ignored when the risk is high. */
   unattended?: V;
   /** Already answered, so there's nothing to ask. */
@@ -71,7 +73,7 @@ export function useDecision<V extends string>(input: DecisionInput<V>): Decision
   if (options.length === 0) throw new Error('A question needs an answer that isn\'t lasting.');
   const no = options.find(({cancels}) => cancels);
   const id = JSON.stringify([input.id, risk, options.map(({value, label}) => [value, label])]);
-  const start = (risk === 'high' && no ? no : options[0]!).value;
+  const start = (risk === 'high' && no ? no : (options.find(({value}) => value === input.start) ?? options[0]!)).value;
 
   const newQuestion = () => ({id, store: new Store({at: start, writing: false, why: emptyDraft, sawEnd: false})});
   const [question, ask] = useState(newQuestion);

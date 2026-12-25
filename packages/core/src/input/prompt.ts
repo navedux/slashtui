@@ -6,7 +6,8 @@ import type {KeyPress} from '../keys/press.js';
 import type {Hint, KeyBinding} from '../keys/router.js';
 import {useStore} from '../store.js';
 import {safeText} from '../text/safe.js';
-import {draftOf, edit, editKeys, emptyDraft, insert, layoutDraft, moveRow, plainInput, type Draft, type EditCommand} from './draft.js';
+import {bestMatches} from './match.js';
+import {draftOf, edit, editKeys, emptyDraft, insert, moveRow, plainInput, useDraftRows, type Draft, type EditCommand} from './draft.js';
 
 export interface Command {
   id: string;
@@ -127,18 +128,8 @@ function findSearch({text, at}: Draft): {kind: PromptMenu['kind']; query: string
 }
 
 /** The best matches first: the name starts with it, then contains it, then it's in the other words. */
-export function matchCommands(commands: readonly Command[], query: string): Command[] {
-  const wanted = query.toLowerCase();
-  const rank = ({id, label, keywords = []}: Command) => {
-    const names = [id.toLowerCase(), label.toLowerCase()];
-    if (names.some(name => name.startsWith(wanted))) return 0;
-    if (names.some(name => name.includes(wanted))) return 1;
-    return keywords.some(word => word.toLowerCase().includes(wanted)) ? 2 : 3;
-  };
-  return commands
-    .filter(command => !command.disabled && rank(command) < 3)
-    .toSorted((a, b) => rank(a) - rank(b));
-}
+export const matchCommands = (commands: readonly Command[], query: string): Command[] =>
+  bestMatches(commands.filter(({disabled}) => !disabled), query, ({id, label, keywords}) => ({names: [id, label], others: keywords}));
 
 export function usePrompt(options: PromptOptions): Prompt {
   const {rows: windowRows} = useScreen();
@@ -414,20 +405,16 @@ export function usePrompt(options: PromptOptions): Prompt {
 
   // Rows
   const maxRows = Math.min(options.maxRows ?? 8, Math.max(1, windowRows - 5));
-  const {rows, caret} = layoutDraft(state.draft, width, show);
-  const [lastTop, setTop] = useState(0);
-  const top = Math.max(0, Math.min(Math.max(lastTop, caret.row - maxRows + 1), caret.row, rows.length - maxRows));
-  if (top !== lastTop) setTop(top);
-  const inView = rows.slice(top, top + maxRows);
+  const {rows, above, below, caret} = useDraftRows(state.draft, width, maxRows, show);
 
   const first = menu ? Math.max(0, Math.min(menu.at - Math.floor(menuRows / 2), menu.items.length - menuRows)) : 0;
   return {
     hidden,
     empty: state.draft.text === '',
-    rows: inView.map(({text}) => text),
-    above: top,
-    below: rows.length - top - inView.length,
-    caret: disabled || hidden || !focused ? undefined : {x: caret.x, y: caret.row - top},
+    rows,
+    above,
+    below,
+    caret: disabled || hidden || !focused ? undefined : caret,
     menu: menu && {
       kind: menu.kind,
       items: menu.items.slice(first, first + menuRows).map((item, i) => ({...item, focused: first + i === menu.at})),

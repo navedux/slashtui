@@ -66,6 +66,17 @@ const listen = () => {
 };
 
 describe.concurrent('a question on its own', () => {
+  test('can start on another answer, but never on a yes with a high risk', async () => {
+    const {said, say} = listen();
+    const app = await open(<Card say={say} start="no" />);
+    expect(app.text()).toContain('❯No');
+    await app.stop();
+    const risky = await open(<Card say={say} start="yes" risk="high" />);
+    expect(risky.text()).toContain('❯No');
+    expect(said).toEqual([]);
+    await risky.stop();
+  });
+
   test('starts on yes, the arrows move it, and it takes Enter', async () => {
     const {said, say} = listen();
     const app = await open(<Card say={say} />);

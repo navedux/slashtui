@@ -1,3 +1,4 @@
+import {useState} from 'react';
 import type {KeyBinding} from '../keys/router.js';
 import {splitCharacters, textWidth} from '../text/width.js';
 
@@ -160,4 +161,14 @@ export function moveRow(draft: Draft, by: 1 | -1, width: number, goal?: number, 
     at += character.length;
   }
   return {draft: {text: draft.text, at}, goal: wanted};
+}
+
+/** The rows in view. The one with the cursor always is. */
+export function useDraftRows(draft: Draft, width: number, maxRows: number, show?: (character: string) => string) {
+  const {rows, caret} = layoutDraft(draft, width, show);
+  const [lastTop, setTop] = useState(0);
+  const top = Math.max(0, Math.min(Math.max(lastTop, caret.row - maxRows + 1), caret.row, rows.length - maxRows));
+  if (top !== lastTop) setTop(top);
+  const inView = rows.slice(top, top + maxRows).map(({text}) => text);
+  return {rows: inView, above: top, below: rows.length - top - inView.length, caret: {x: caret.x, y: caret.row - top}};
 }

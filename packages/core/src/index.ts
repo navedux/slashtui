@@ -65,6 +65,10 @@ export {
   type PromptOptions,
 } from './input/prompt.js';
 export {useViewport, type Viewport, type ViewportOptions} from './input/viewport.js';
+export type {InputOptions, Question} from './input/question.js';
+export {useTextEntry, type TextEntry, type TextEntryOptions} from './input/text-entry.js';
+export {useMultiSelect, useSelect, type MultiSelect, type MultiSelectOptions, type Option, type Select, type SelectOptions} from './input/select.js';
+export {useSteps, type StepField, type StepOf, type Steps, type StepsOptions} from './input/steps.js';
 
 // Text
 export {codeLines, languageOf} from './text/code.js';

@@ -73,6 +73,9 @@ export interface Layer {
   extraHints?: readonly Hint[];
 }
 
+/** Keyboards repeat a held key every 30 to 90 ms. */
+const repeatMs = 100;
+
 const byOrder = (a: {order: number}, b: {order: number}) => a.order - b.order;
 
 /** Decides who gets a key. Everything it knows is current the moment a key arrives, whatever React has drawn. */
@@ -89,6 +92,8 @@ export class Router {
   globals: Record<string, () => void> = {};
   /** The last key in the whole app. It could still be down when something else takes the keys. */
   last = {name: '', at: 0};
+  /** The key that is being handled came right after the same one. Nobody presses that fast, so it's held down. */
+  isRepeat = false;
 
   /** Handed out while drawing, so it follows the order on screen. */
   nextOrder(): number {
@@ -176,6 +181,7 @@ export class Router {
   press(press: KeyPress): void {
     const region = this.region();
     region.attention.beforePress(press);
+    this.isRepeat = press.name !== '' && press.name === this.last.name && Date.now() - this.last.at < repeatMs;
     this.last = {name: press.name, at: Date.now()};
     this.dispatch(press, region);
     this.changed();
