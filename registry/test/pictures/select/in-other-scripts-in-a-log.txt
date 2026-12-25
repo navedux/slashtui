@@ -1,0 +1,7 @@
+stderr:
+日本語テスト 🚀 ⚠️ 👩‍💻 é 🇮🇳
+  1. 日本語テスト 🚀 ⚠️ 👩‍💻 é 🇮🇳
+  2. Plain
+[waiting] 日本語テスト 🚀 ⚠️ 👩‍💻 é 🇮🇳 needs an answer. Run this in a terminal.
+
+exit code 1

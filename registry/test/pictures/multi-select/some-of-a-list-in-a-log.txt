@@ -1,0 +1,2 @@
+stderr:
+Checks before every deploy: Types, Lint

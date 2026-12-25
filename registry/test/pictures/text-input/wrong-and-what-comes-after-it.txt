@@ -1,0 +1,8 @@
+✓ Region  Frankfurt
+╭ Project name ──────────────────────────────────────────────────────────────╮
+│ ❯ My App                                                                   │
+╰────────────────────────────────────────────────────────────────────────────╯
+  ✗ Small letters, numbers and dashes only
+○ Folder  ~/work
+  Team  Payments
+  ↵ confirm

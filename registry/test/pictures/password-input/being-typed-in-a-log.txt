@@ -1,0 +1,4 @@
+stderr:
+[waiting] Access token needs an answer. Run this in a terminal.
+
+exit code 1

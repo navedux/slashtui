@@ -109,6 +109,132 @@
       "meta": {"log": "Nothing, unless you set printInLogs."}
     },
     {
+      "name": "text-input",
+      "title": "TextInput",
+      "categories": ["inputs"],
+      "description": "One value that someone types: a name, a path, or several lines. Says what's wrong on Enter, and stops the moment it's right. After Enter it's one row, so the next question can appear below it.",
+      "meta": {
+        "keys": [
+          {"keys": ["enter"], "does": "Sends it, when it's right"},
+          {"keys": ["esc"], "does": "Cancels. Without onCancel it goes to what is around it"},
+          {"keys": ["ctrl+j", "alt+enter", "shift+enter"], "does": "Starts a new line, with multiline"},
+          {"keys": ["up", "down"], "does": "Moves between rows"},
+          {"keys": ["tab", "shift+tab"], "does": "Goes to the next field, or the one before, and keeps what's written"},
+          {"keys": ["alt+left", "alt+right"], "does": "Moves by word"},
+          {"keys": ["ctrl+a", "home"], "does": "Goes to the start of the line"},
+          {"keys": ["ctrl+e", "end"], "does": "Goes to the end of the line"},
+          {"keys": ["ctrl+w", "alt+backspace"], "does": "Deletes the word before the cursor"},
+          {"keys": ["ctrl+u"], "does": "Deletes the line"}
+        ],
+        "log": "Project name: atlas, on stderr, from value or defaultValue. Without one it names the option and leaves with exit code 1."
+      }
+    },
+    {
+      "name": "password-input",
+      "title": "PasswordInput",
+      "categories": ["inputs"],
+      "description": "For a password, a key or a token. Shows one mark per character, and leaves a row that's always eight marks long.",
+      "meta": {
+        "keys": [
+          {"keys": ["enter"], "does": "Sends it"},
+          {"keys": ["ctrl+r"], "does": "Shows it and hides it again, with revealToggle"},
+          {"keys": ["esc"], "does": "Cancels"}
+        ],
+        "log": "Access token: ********, on stderr. Never the secret."
+      }
+    },
+    {
+      "name": "confirm",
+      "title": "Confirm",
+      "categories": ["inputs"],
+      "description": "A yes or a no. With danger it starts on no, and a key that's held down can't say yes.",
+      "meta": {
+        "keys": [
+          {"keys": ["left", "right", "h", "l"], "does": "Chooses"},
+          {"keys": ["enter"], "does": "Picks what's chosen"},
+          {"keys": ["y"], "does": "Yes. With danger it only moves the pointer there"},
+          {"keys": ["n", "esc"], "does": "No"}
+        ],
+        "log": "The question and the answer on one line, from defaultValue. Without one, or for a yes with danger, it names the option and leaves with exit code 1."
+      }
+    },
+    {
+      "name": "select",
+      "title": "Select",
+      "categories": ["inputs"],
+      "description": "One answer from a short list. onChange follows the pointer, so an app can show what each choice would do. For a long list use SearchableSelect.",
+      "meta": {
+        "keys": [
+          {"keys": ["up", "down", "k", "j", "ctrl+p", "ctrl+n"], "does": "Moves the pointer, and skips what's off"},
+          {"keys": ["pageup", "pagedown"], "does": "Moves by page"},
+          {"keys": ["home", "end"], "does": "Goes to the first or the last one"},
+          {"keys": ["1"], "does": "Moves to that number, up to 9. Enter still picks"},
+          {"keys": ["enter"], "does": "Picks"},
+          {"keys": ["esc"], "does": "Cancels"}
+        ],
+        "log": "The numbered list and then the choice, on stderr. Without a choice it names the option and leaves with exit code 1."
+      }
+    },
+    {
+      "name": "multi-select",
+      "title": "MultiSelect",
+      "categories": ["inputs"],
+      "description": "Several answers from a list, with a least and a most. value and onSubmit are lists, in the order of the options.",
+      "meta": {
+        "keys": [
+          {"keys": ["up", "down"], "does": "Moves the pointer. All the other keys of Select work too"},
+          {"keys": ["space"], "does": "Ticks it, or takes the tick away"},
+          {"keys": ["a"], "does": "Ticks all, or none"},
+          {"keys": ["enter"], "does": "Sends what's ticked"},
+          {"keys": ["esc"], "does": "Cancels"}
+        ],
+        "log": "Checks: Types, Lint, on stderr."
+      }
+    },
+    {
+      "name": "searchable-select",
+      "title": "SearchableSelect",
+      "categories": ["inputs"],
+      "description": "One answer from a long list, like branches or files. Typing finds it, the best match first.",
+      "meta": {
+        "keys": [
+          {"keys": ["up", "down", "ctrl+p", "ctrl+n"], "does": "Moves the pointer"},
+          {"keys": ["pageup", "pagedown"], "does": "Moves by page"},
+          {"keys": ["enter"], "does": "Picks"},
+          {"keys": ["esc"], "does": "Clears the search. Without one it cancels"}
+        ],
+        "log": "Branch: main, on stderr."
+      }
+    },
+    {
+      "name": "wizard",
+      "title": "Wizard",
+      "categories": ["inputs"],
+      "description": "Questions one after the other, like setting up a project. Each step draws any input: render: field => <TextInput {...field} />. Going back loses nothing, and the end asks if all of it is right. What the command line already said goes in answers and isn't asked.",
+      "meta": {
+        "keys": [
+          {"keys": ["enter"], "does": "Goes to the next question"},
+          {"keys": ["esc"], "does": "Goes back. On the first question it cancels"},
+          {"keys": ["tab"], "does": "Leaves out a question that's optional"}
+        ],
+        "log": "Every answer it was given, on stderr. When one is missing it names its option and leaves with exit code 1."
+      }
+    },
+    {
+      "name": "model-selector",
+      "title": "ModelSelector",
+      "categories": ["inputs"],
+      "description": "Which model to use, with its maker, its context size and a note. A SearchableSelect with the columns lined up.",
+      "meta": {"log": "Model: Atlas 2, on stderr."}
+    },
+    {
+      "name": "diff-view",
+      "title": "DiffView",
+      "categories": ["data"],
+      "description": "What changed in a file, with line numbers and code colours. Side by side from 100 columns, one under the other below that.",
+      "meta": {"log": "A normal unified diff on stdout."}
+    },
+    {
       "name": "box",
       "title": "Box",
       "categories": ["basics"],
@@ -165,13 +291,6 @@
       "meta": {"log": "Draws nothing."}
     },
     {
-      "name": "diff-view",
-      "title": "DiffView",
-      "categories": ["data"],
-      "description": "What changed in a file, with line numbers and code colours. Side by side from 100 columns, one under the other below that.",
-      "meta": {"log": "A normal unified diff on stdout."}
-    },
-    {
       "name": "help-overlay",
       "title": "HelpOverlay",
       "categories": ["support"],
@@ -199,6 +318,20 @@
       "categories": ["support"],
       "description": "The answers in a card, next to each other or under each other, and the line to say what should happen instead.",
       "meta": {"log": "Draws nothing. useDecision() writes the answer."}
+    },
+    {
+      "name": "field",
+      "title": "Field",
+      "categories": ["support"],
+      "description": "The frame around every input, the row it is while it waits, and the row it leaves. Use it with useTextEntry() or useSelect() from @slashtui/core to build your own input.",
+      "meta": {"log": "Draws nothing. The hook of the input writes the answer."}
+    },
+    {
+      "name": "option-rows",
+      "title": "OptionRows",
+      "categories": ["support"],
+      "description": "The rows of every list with a pointer, with quieter words beside them and how many more there are.",
+      "meta": {"log": "Draws nothing. The hook of the input writes the choice."}
     }
   ]
 }

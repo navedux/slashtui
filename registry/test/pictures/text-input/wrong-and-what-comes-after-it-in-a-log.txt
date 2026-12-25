@@ -1,0 +1,6 @@
+stderr:
+[waiting] Project name needs an answer. Run this in a terminal.
+Region: Frankfurt
+Folder: ~/work
+
+exit code 1

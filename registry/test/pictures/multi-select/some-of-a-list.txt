@@ -1,0 +1,9 @@
+╭ Checks before every deploy ──────────────────────────────────────── 3 of 5 ╮
+│   ◉ Types                                                                  │
+│   ◉ Lint                                                                   │
+│   ◉ Unit tests                                                             │
+│ ❯ ○ Browser tests                                                          │
+│   ○ Licences                                                               │
+╰────────────────────────────────────────────────────────────────────────────╯
+  ✗ At most 3. Untick one first
+  ↑↓ choose   space tick   a all   ↵ confirm

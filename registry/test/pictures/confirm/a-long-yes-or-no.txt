@@ -1,0 +1,7 @@
+╭ Yes or no? ────────────────────────────────────────────────────────────────╮
+│ This branch is 14 commits behind main, and three of them change the same   │
+│ files as yours. Go on without them?                                        │
+│                                                                            │
+│   Yes   ❯ No                                                               │
+╰────────────────────────────────────────────────────────────────────────────╯
+  ←→ choose   ↵ confirm   esc no

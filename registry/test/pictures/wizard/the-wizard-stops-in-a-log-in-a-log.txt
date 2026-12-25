@@ -1,0 +1,15 @@
+stderr:
+Project name: atlas-api
+Template
+  1. API (api)
+  2. Background worker (worker)
+  3. Website (site)
+  4. Command line tool (cli)
+  5. Chat bot (bot)
+  6. Scheduled job (cron)
+  7. Gateway (gateway)
+  8. Nothing (empty)
+Template: API
+[waiting] Access token needs an answer. Run this in a terminal, or pass --token.
+
+exit code 1

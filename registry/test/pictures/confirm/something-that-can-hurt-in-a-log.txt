@@ -1,0 +1,5 @@
+stderr:
+Delete atlas-api and its database?
+[waiting] Needs a decision. Run this in a terminal, or pass --force.
+
+exit code 1

@@ -1,0 +1,4 @@
+stderr:
+[waiting] Project name needs an answer. Run this in a terminal, or pass --name.
+
+exit code 1

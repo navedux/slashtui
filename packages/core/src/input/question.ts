@@ -67,7 +67,7 @@ export function useQuestion<Value>(options: InputOptions<Value>, {inWords, choic
     if (given !== undefined && !error) return take(given);
     write({
       to: 'stderr',
-      text: error ? `[error] ${label}: ${error}` : `[waiting] ${label} needs an answer. Run this in a terminal${flag ? `, or pass ${flag}` : ''}.`,
+      text: error ? `[error] ${label}: ${error}` : `[waiting] ${label} ${/[.?!:]$/.test(label) ? 'N' : 'n'}eeds an answer. Run this in a terminal${flag ? `, or pass ${flag}` : ''}.`,
     });
     leave(1);
     // Asked once.

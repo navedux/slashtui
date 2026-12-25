@@ -1,0 +1,12 @@
+╭ Branch ────────────────────────────────────────────────────────────────────╮
+│   Type to search                                                           │
+│                                                                            │
+│ ❯ main                now                                                  │
+│   pay/charge-twice    2 hours ago                                          │
+│   pay/refunds         yesterday                                            │
+│   docs/first-steps    3 days ago                                           │
+│   fix/empty-cart      last week                                            │
+│   fix/pay-button      now                                                  │
+│   3 more                                                                   │
+╰────────────────────────────────────────────────────────────────────────────╯
+  ↑↓ choose   ↵ confirm

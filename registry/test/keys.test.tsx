@@ -4,10 +4,17 @@ import {join} from 'node:path';
 import {stripVTControlCharacters} from 'node:util';
 import type {ReactNode} from 'react';
 import {describe, expect, test} from 'vitest';
+import {Confirm} from '../ui/confirm.js';
 import {DiffApproval} from '../ui/diff-approval.js';
 import {HelpOverlay} from '../ui/help-overlay.js';
+import {MultiSelect} from '../ui/multi-select.js';
+import {PasswordInput} from '../ui/password-input.js';
 import {PermissionCard} from '../ui/permission-card.js';
 import {PromptBox} from '../ui/prompt-box.js';
+import {SearchableSelect} from '../ui/searchable-select.js';
+import {Select} from '../ui/select.js';
+import {TextInput} from '../ui/text-input.js';
+import {Wizard} from '../ui/wizard.js';
 import {Transcript} from '../ui/transcript.js';
 import {after, before, noop} from '../states/kit.js';
 
@@ -70,7 +77,121 @@ const card = (yes: string, no: string, short: Part['app'], tall: Part['app'], to
   'ctrl+c': {app: say => <>{short(say)}{prompt(say, {busy: true})}</>, press: [ready + 200, ctrl('c')], says: ['stopped', no]},
 });
 
+const text = (say: Say, more = {}) => <TextInput label="Name" onSubmit={value => say(`sent:${value}`)} onCancel={() => say('cancelled')} {...more} />;
+const lines = (say: Say) => text(say, {multiline: true});
+const twoFields = (say: Say) => <>{text(say)}<TextInput label="City" onSubmit={value => say(`city:${value}`)} /></>;
+const secret = (say: Say) => <PasswordInput label="Token" revealToggle onSubmit={value => say(`sent:${value}`)} onCancel={() => say('cancelled')} />;
+const yesNo = (say: Say) => <Confirm message="Go on?" onConfirm={() => say('yes')} onCancel={() => say('no')} />;
+const numbers = Array.from({length: 12}, (_, i) => ({value: `v${i + 1}`, label: `Number ${i + 1}`}));
+const list = {label: 'Number', options: numbers, visibleCount: 5};
+const one = (say: Say) => <Select {...list} onSubmit={value => say(value)} onCancel={() => say('cancelled')} />;
+const some = (say: Say) => <MultiSelect {...list} options={numbers.slice(0, 3)} onSubmit={value => say(value.join('+'))} onCancel={() => say('cancelled')} />;
+const found = (say: Say) => <SearchableSelect {...list} onSubmit={value => say(value)} onCancel={() => say('cancelled')} />;
+const questions = (say: Say) => (
+  <Wizard<{name: string; city?: string}>
+    steps={[
+      {id: 'name', title: 'Name', render: field => <TextInput {...field} />},
+      {id: 'city', title: 'City', optional: true, render: field => <TextInput {...field} />},
+    ]}
+    onComplete={answers => say(JSON.stringify(answers))}
+  />
+);
+
 const parts: Record<string, Part> = {
+  'text-input': {
+    app: text,
+    checks: {
+      enter: {press: ['atlas', enter], says: ['sent:atlas']},
+      esc: {press: ['at', esc, 60], says: ['cancelled']},
+      'ctrl+j': {app: lines, press: ['one', ctrl('j'), 'two', enter], says: ['sent:one\ntwo']},
+      'alt+enter': {app: lines, press: ['one', keys.altEnter, 'two', enter], says: ['sent:one\ntwo']},
+      'shift+enter': {app: lines, press: ['one', '\x1b[13;2u', 'two', enter], says: ['sent:one\ntwo']},
+      up: {app: lines, press: ['one', ctrl('j'), 'two', up, 'X', enter], says: ['sent:oneX\ntwo']},
+      down: {app: lines, press: ['one', ctrl('j'), 'two', up, down, 'X', enter], says: ['sent:one\ntwoX']},
+      tab: {app: twoFields, press: ['at', tab, 'delhi', enter], says: ['city:delhi']},
+      'shift+tab': {app: twoFields, press: ['at', tab, 'delhi', keys.shiftTab, 'las', enter], says: ['sent:atlas']},
+      'alt+left': {press: ['one two', keys.altLeft, 'X', enter], says: ['sent:one Xtwo']},
+      'alt+right': {press: ['one two', ctrl('a'), keys.altRight, 'X', enter], says: ['sent:oneX two']},
+      'ctrl+a': {press: ['one', ctrl('a'), 'X', enter], says: ['sent:Xone']},
+      home: {press: ['one', keys.home, 'X', enter], says: ['sent:Xone']},
+      'ctrl+e': {press: ['one', ctrl('a'), ctrl('e'), 'X', enter], says: ['sent:oneX']},
+      end: {press: ['one', ctrl('a'), keys.end, 'X', enter], says: ['sent:oneX']},
+      'ctrl+w': {press: ['one two', ctrl('w'), enter], says: ['sent:one ']},
+      'alt+backspace': {press: ['one two', '\x1b\x7f', enter], says: ['sent:one ']},
+      'ctrl+u': {press: ['one two', ctrl('u'), 'x', enter], says: ['sent:x']},
+    },
+  },
+  'password-input': {
+    app: secret,
+    checks: {
+      enter: {press: ['hunter2', enter], says: ['sent:hunter2'], shows: '✓ Token  ********'},
+      'ctrl+r': {press: ['hunter2', ctrl('r')], shows: 'hunter2'},
+      esc: {press: ['hunter2', esc, 60], says: ['cancelled']},
+    },
+  },
+  confirm: {
+    app: yesNo,
+    checks: {
+      left: {press: [ready, right, left, enter], says: ['yes']},
+      right: {press: [ready, right, enter], says: ['no']},
+      h: {press: [ready, 'l', 'h', enter], says: ['yes']},
+      l: {press: [ready, 'l', enter], says: ['no']},
+      enter: {press: [ready, enter], says: ['yes'], shows: '✓ Go on?  Yes'},
+      y: {press: [ready, 'y'], says: ['yes']},
+      n: {press: [ready, 'n'], says: ['no']},
+      esc: {press: [ready, esc, 60], says: ['no']},
+    },
+  },
+  select: {
+    app: one,
+    checks: {
+      down: {press: [down, enter], says: ['v2']},
+      up: {press: [down, down, up, enter], says: ['v2']},
+      j: {press: ['j', enter], says: ['v2']},
+      k: {press: ['j', 'j', 'k', enter], says: ['v2']},
+      'ctrl+n': {press: [ctrl('n'), enter], says: ['v2']},
+      'ctrl+p': {press: [down, down, ctrl('p'), enter], says: ['v2']},
+      pagedown: {press: [pageDown, enter], says: ['v4']},
+      pageup: {press: [pageDown, pageDown, pageUp, enter], says: ['v4']},
+      end: {press: [keys.end, enter], says: ['v12']},
+      home: {press: [keys.end, keys.home, enter], says: ['v1']},
+      '1': {press: [down, '1', enter], says: ['v1']},
+      enter: {press: [enter], says: ['v1'], shows: '✓ Number  Number 1'},
+      esc: {press: [esc, 60], says: ['cancelled']},
+    },
+  },
+  'multi-select': {
+    app: some,
+    checks: {
+      down: {press: [down, ' ', enter], says: ['v2']},
+      up: {press: [down, down, up, ' ', enter], says: ['v2']},
+      space: {press: [' ', down, ' ', up, ' ', enter], says: ['v2']},
+      a: {press: ['a', enter], says: ['v1+v2+v3']},
+      enter: {press: [' ', enter], says: ['v1'], shows: '✓ Number  Number 1'},
+      esc: {press: [esc, 60], says: ['cancelled']},
+    },
+  },
+  'searchable-select': {
+    app: found,
+    checks: {
+      down: {press: ['1', down, enter], says: ['v10']},
+      up: {press: ['1', down, down, up, enter], says: ['v10']},
+      'ctrl+n': {press: [ctrl('n'), enter], says: ['v2']},
+      'ctrl+p': {press: [down, down, ctrl('p'), enter], says: ['v2']},
+      pagedown: {press: [pageDown, enter], says: ['v4']},
+      pageup: {press: [pageDown, pageDown, pageUp, enter], says: ['v4']},
+      enter: {press: ['12', enter], says: ['v12']},
+      esc: {press: ['12', esc, 60, enter], says: ['v1']},
+    },
+  },
+  wizard: {
+    app: questions,
+    checks: {
+      enter: {press: ['atlas', enter], shows: 'Step 2 of 2'},
+      esc: {press: ['atlas', enter, 150, esc, 60, '2', enter], shows: '✓ Name  atlas2'},
+      tab: {press: ['atlas', enter, tab], shows: '✓ City  skipped'},
+    },
+  },
   'prompt-box': {
     app: prompt,
     checks: {

@@ -1,0 +1,5 @@
+stderr:
+Install packages now?
+[waiting] Needs a decision. Run this in a terminal.
+
+exit code 1

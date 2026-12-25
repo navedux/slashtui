@@ -1,11 +1,11 @@
 // Reads props out of the source, so docs and descriptions can't say something the code doesn't do.
 // It knows our own way of writing an interface: one member per line, with its comment above it.
 
-/** Every interface in a file: its name, what it extends, and its members. */
+/** Every interface in a file: its name, what stands for a type in it, what it extends, and its members. */
 export function interfacesIn(source) {
   const found = new Map();
-  const heads = /^export interface (\w+)(?:<[^{]*?>)?(?: extends ([^{]+?))? \{\n([\s\S]*?)^\}/gm;
-  for (const [, name, parents = '', body] of source.matchAll(heads)) {
+  const heads = /^export interface (\w+)(?:<([^{]*?)>)?(?: extends ([^{]+?))? \{\n([\s\S]*?)^\}/gm;
+  for (const [, name, takes = '', parents = '', body] of source.matchAll(heads)) {
     const members = [];
     let doc = '';
     let open = '';
@@ -27,7 +27,7 @@ export function interfacesIn(source) {
       doc = '';
       open = '';
     }
-    found.set(name, {parents: splitTop(parents), members});
+    found.set(name, {takes: splitTop(takes).map(part => /^\w+/.exec(part)[0]), parents: splitTop(parents), members});
   }
   return found;
 }
@@ -48,21 +48,30 @@ function splitTop(text) {
   return [...parts, part.trim()].filter(Boolean);
 }
 
+/** `Omit<Options<Value>, 'a' | 'b'>`, `Options<Value[]>` or `Options`, in pieces. */
+function readParent(text) {
+  const [, how, wrapped] = /^(Omit|Pick)<([\s\S]+)>$/.exec(text) ?? [];
+  const [type, keys = ''] = how ? splitTop(wrapped) : [text];
+  const [, base, types = ''] = /^(\w+)(?:<([\s\S]+)>)?$/.exec(type);
+  return {how, base, types: splitTop(types), named: [...keys.matchAll(/'(\w+)'/g)].map(([, key]) => key)};
+}
+
 /** All props of one interface, with what it takes over from others. `ink` says which of Ink's own it also takes. */
-export function propsOf(name, interfaces) {
-  const {parents, members} = interfaces.get(name);
-  const props = [...members];
+export function propsOf(name, interfaces, types = []) {
+  const {takes, parents, members} = interfaces.get(name);
+  // `Value` becomes what it stands for here.
+  const fill = text => takes.reduce((filled, take, i) => (types[i] ? filled.replaceAll(new RegExp(`\\b${take}\\b`, 'g'), types[i]) : filled), text);
+  const props = members.map(member => ({...member, type: fill(member.type)}));
   let ink;
   for (const parent of parents) {
-    const [, how, inner, keys = ''] = /^(?:(Omit|Pick)<(\w+), ([^>]+)>|\w+)$/.exec(parent) ?? [];
-    const base = inner ?? parent;
+    const {how, base, types: given, named} = readParent(parent);
     if (!interfaces.has(base)) {
       ink = base.replace(/^Ink|Props$/g, '');
       continue;
     }
-    const named = [...keys.matchAll(/'(\w+)'/g)].map(([, key]) => key);
     const own = new Set(props.map(prop => prop.name));
-    props.push(...propsOf(base, interfaces).props.filter(prop => !own.has(prop.name) && (!how || named.includes(prop.name) === (how === 'Pick'))));
+    const taken = propsOf(base, interfaces, given.map(fill)).props;
+    props.push(...taken.filter(prop => !own.has(prop.name) && (!how || named.includes(prop.name) === (how === 'Pick'))));
   }
   return {props: [...props.filter(({required}) => required), ...props.filter(({required}) => !required)], ink};
 }

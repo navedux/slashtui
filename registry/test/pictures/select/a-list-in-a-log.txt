@@ -1,0 +1,11 @@
+stderr:
+Template
+  1. API
+  2. Background worker
+  3. Website
+  4. Command line tool
+  5. Chat bot
+  6. Scheduled job
+  7. Gateway
+  8. Nothing
+Template: Background worker

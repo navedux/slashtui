@@ -1,0 +1,4 @@
+stderr:
+[waiting] Region needs an answer. Run this in a terminal.
+
+exit code 1

@@ -37,6 +37,8 @@ export interface Select<Value extends string> extends Question {
   below: number;
   /** How many there are, or how many match. */
   total: number;
+  /** Rows the list takes when nothing is searched for. */
+  height: number;
   /** The option under the pointer. */
   current: Option<Value> | undefined;
   /** What someone searches for, and where the cursor is. */
@@ -61,6 +63,7 @@ export function useSelect<Value extends string>(input: SelectOptions<Value>): Se
     {...input, validate: next => (canBe(options, next) ? validate?.(next) : notThere(next))},
     {inWords: next => labelsOf(options, [next]), choices: filter || options.length === 0 ? undefined : [label, ...numbered].join('\n'), loading},
   );
+  const height = Math.max(3, Math.min(visibleCount, windowRows - around - (filter ? 1 : 0)));
   const list = useList({
     rows: options.map(option => ({id: option.value, disabled: option.disabled, option})),
     at: value,
@@ -73,7 +76,7 @@ export function useSelect<Value extends string>(input: SelectOptions<Value>): Se
       if (!loading) submit(option.value);
     },
     onCancel,
-    height: Math.min(visibleCount, windowRows - around),
+    height,
     loop,
     search: filter
       ? (rows, query) =>
@@ -88,6 +91,7 @@ export function useSelect<Value extends string>(input: SelectOptions<Value>): Se
     ...question,
     ...list,
     rows: list.rows.map(({row: {option}, focused}) => ({option, focused, checked: focused})),
+    height: Math.min(height, options.length),
     current: list.current?.option,
   };
 }
@@ -131,9 +135,10 @@ export function useMultiSelect<Value extends string>(input: MultiSelectOptions<V
     onChange?.(inOrder(next));
     changed(inOrder(next));
   };
+  const height = Math.max(3, Math.min(visibleCount, windowRows - around));
   const list = useList({
     rows: options.map(option => ({id: option.value, disabled: option.disabled, option})),
-    height: Math.min(visibleCount, windowRows - around),
+    height,
     loop,
     more: [
       {keys: ['space'], command: 'tick', description: 'tick'},
@@ -161,6 +166,7 @@ export function useMultiSelect<Value extends string>(input: MultiSelectOptions<V
     above: list.above,
     below: list.below,
     total: list.total,
+    height: Math.min(height, options.length),
     current: list.current?.option,
     count: ticked.length,
   };

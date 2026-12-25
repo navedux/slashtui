@@ -1,0 +1,4 @@
+stderr:
+[waiting] Model needs an answer. Run this in a terminal.
+
+exit code 1

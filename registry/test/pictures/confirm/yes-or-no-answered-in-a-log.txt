@@ -1,0 +1,9 @@
+stderr:
+Template
+  1. API
+  2. Background worker
+  3. Website
+[waiting] Template needs an answer. Run this in a terminal.
+Install packages now? Yes
+
+exit code 1
