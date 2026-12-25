@@ -1,4 +1,4 @@
-# slashui
+# slashtui
 
 Terminal UI parts for command line tools and AI agents, built with Ink and React.
 
