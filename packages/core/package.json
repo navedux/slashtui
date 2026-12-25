@@ -1,0 +1,47 @@
+{
+  "name": "@slashtui/core",
+  "version": "0.0.0",
+  "description": "Behaviour for terminal interfaces built with Ink: history, keys, approvals, typing, widths and colour support.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    },
+    "./testing": {
+      "types": "./dist/src/testing/index.d.ts",
+      "default": "./dist/src/testing/index.js"
+    }
+  },
+  "files": [
+    "dist/src"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "string-width": "^8.3.0"
+  },
+  "peerDependencies": {
+    "@xterm/addon-unicode11": "^0.9.0",
+    "@xterm/headless": "^6.0.0",
+    "ink": "^8.0.0",
+    "react": "^19.3.0"
+  },
+  "peerDependenciesMeta": {
+    "@xterm/addon-unicode11": {
+      "optional": true
+    },
+    "@xterm/headless": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "ink": "^8.0.0",
+    "react": "^19.3.0"
+  }
+}
