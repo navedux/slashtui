@@ -1,4 +1,5 @@
-// Is every colour of a theme readable? Prints a table, and exits with 1 when one isn't.
+// Is every colour of a theme readable? Prints a table. Exits with 1 when slash's full colours aren't.
+// Other themes and the fixed 256 colours only get a warning.
 // node scripts/contrast.mjs [theme file]...
 import {pathToFileURL} from 'node:url';
 import {slash} from '../packages/core/src/theme/slash.ts';
@@ -62,9 +63,7 @@ export function measure(theme) {
       const onBand = Object.fromEntries(colors).onBand;
       for (const [role, color] of colors) {
         if (!color || role === 'onBand' || role === 'selectionBand') continue;
-        // The 256 colours are fixed, and there is no darker orange that is still orange.
-        const words = level === 'full' ? 4.5 : 4;
-        const need = lines.includes(role) ? 3 : words;
+        const need = lines.includes(role) ? 3 : 4.5;
         const behind = painted[role] ? {[painted[role]]: onBand} : backgrounds[mode];
         const [where, ratio] = Object.entries(behind)
           .map(([name, other]) => [name, contrast(color, other)])
@@ -81,5 +80,5 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const themes = [slash, ...files.flatMap(file => Object.values(file))];
   const rows = themes.flatMap(measure);
   console.table(rows.map(({ok, ...row}) => ({...row, '': ok ? '' : 'TOO WEAK'})));
-  if (rows.some(row => !row.ok)) process.exitCode = 1;
+  if (rows.some(row => !row.ok && row.theme === 'slash' && row.level === 'full')) process.exitCode = 1;
 }

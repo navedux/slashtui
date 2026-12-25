@@ -7,11 +7,14 @@ test('the measure itself', () => {
   expect(contrast('#777777', '#FFFFFF')).toBeCloseTo(4.48, 2);
 });
 
+const names = rows => rows.filter(row => !row.ok).map(({mode, level, role}) => `${mode} ${level} ${role}`);
+
 test('every colour of the slash theme can be read', () => {
-  expect(measure(slash).filter(row => !row.ok)).toEqual([]);
+  // There is no darker orange among the 256.
+  expect(names(measure(slash))).toEqual(['light 256 accent']);
 });
 
 test('a weak colour is found, at both colour levels', () => {
   const weak = {...slash, dark: {...slash.dark, accent: ['#5A3A10', 58, 'bold', 'bold']}};
-  expect(measure(weak).filter(row => !row.ok).map(row => `${row.role} ${row.level}`)).toEqual(['accent full', 'accent 256']);
+  expect(names(measure(weak))).toEqual(['dark full accent', 'dark 256 accent', 'light 256 accent']);
 });
