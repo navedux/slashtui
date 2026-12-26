@@ -73,6 +73,16 @@ When it stops halfway, approve what is waiting and run it again. `node scripts/r
 
 The very first version goes from the owner's computer, because npm can only trust a workflow for a package that exists: `npm login`, then `node scripts/release.mjs --send`. After that, each package gets a trusted publisher on npmjs.com, under Settings: GitHub Actions, `navedux`, `slashtui`, `release.yml`, without the permission to publish directly. npm forgets it when no release follows within two days, so set it up on the day of the next one.
 
+## Putting the site online
+
+Only the owner does this too. slashui.dev is plain files on Cloudflare: nothing runs there, and nobody needs an account to read it or to copy a part. [cloudflare.config.ts](cloudflare.config.ts) has the address.
+
+1. `pnpm site` builds it and shows it on your own computer.
+2. `npx cf@1 deploy apps/docs/dist --dry-run` says what would go, and sends nothing.
+3. `npx cf@1 deploy apps/docs/dist` puts it online. The very first time, `npx cf@1 auth login` comes before it.
+
+When there's a new `@slashtui/core`, it goes to npm first. The parts on the site ask npm for it.
+
 ## Licence
 
 MIT. What you send in is under the same licence.

@@ -215,7 +215,7 @@ function homePage(all, read) {
 <h1>The finished terminal UI kit for AI agents</h1>
 <p class="lede">${parts.length} parts for coding agents and command line tools, built with Ink, React and TypeScript. Each one already handles held keys, narrow windows, missing colours and logs. One command copies it into your project, and the file is yours to change.</p>
 ${copyLine('npx slashtui')}
-<p>That plays every part in your own terminal. To put one in a project, <a href="/docs/start">get started</a>.</p>
+<p>That plays every part in your own terminal. To put one in a project, <a href="/docs/start">get started</a>. It's free, and you don't need an account.</p>
 </div>
 ${player(first, read, {withWidths: false})}
 </section>
@@ -323,6 +323,8 @@ export function buildSite(folder = join(root, 'apps/docs/dist'), read = recorded
   put('icon.svg', icon);
   put('style.css', `${readFileSync(join(root, 'apps/docs/site/style.css'), 'utf8')}\n${themeStyles()}\n`);
   cpSync(join(root, 'apps/docs/site/fonts'), join(folder, 'fonts'), {recursive: true});
+  // Cloudflare reads this. A typeface has its version in its name, so a browser can keep it and doesn't have to ask on every page.
+  put('_headers', '/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n');
   // The pictures are the README's, and npm can only show one that's online.
   for (const file of ['site.js', 'player.js', 'copy.js', 'readme-dark.svg', 'readme-light.svg']) copyFileSync(join(root, 'apps/docs/site', file), join(folder, file));
   for (const {name} of parts) for (const columns of [48, 80, 120]) put(`clips/${name}-${columns}.json`, JSON.stringify(read.clip(name, columns)));

@@ -142,6 +142,12 @@ test('the typefaces come from the site itself, start loading with the page, and 
   expect(read('fonts/LICENSE.txt')).toContain('SIL OPEN FONT LICENSE');
 });
 
+test('a browser keeps the typefaces, so the next page does not start in another one', () => {
+  expect(read('_headers')).toBe('/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n');
+  // Kept for a year, so a new version needs a new name.
+  for (const file of readdirSync(join(folder, 'fonts')).filter(name => name.endsWith('.woff2'))) expect(file).toMatch(/-\d+\.\d+\.\d+\.woff2$/);
+});
+
 test('one old recording is enough to record again', () => {
   const [clips, source] = ['clips', 'source'].map(name => join(mkdtempSync(join(tmpdir(), 'slashtui-recorded-')), name));
   mkdirSync(clips);
