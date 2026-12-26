@@ -7,6 +7,7 @@
       "categories": ["agent"],
       "description": "Where someone types to an agent, with a / menu for commands and an @ menu for files. Has several lines, earlier messages, modes, and a queue for messages sent while the agent works.",
       "meta": {
+        "words": "chat, composer, input, message, textarea, autocomplete, mention, slash",
         "keys": [
           {"keys": ["enter"], "does": "Sends the message. While the agent works it waits in the queue"},
           {"keys": ["ctrl+j", "alt+enter", "shift+enter"], "does": "Starts a new line. \\ and then Enter does too"},
@@ -33,6 +34,7 @@
       "categories": ["agent"],
       "description": "A whole conversation from one list of entries: messages, tool calls and notes. Finished rows go into the terminal's own history, so scrolling, selecting and searching keep working.",
       "meta": {
+        "words": "chat, history, thread, scrollback",
         "keys": [{"keys": ["ctrl+o"], "does": "Opens the full conversation in the person's pager, with nothing cut"}],
         "log": "Each entry once, when it's finished. The assistant's words go to stdout and everything else to stderr."
       }
@@ -42,14 +44,14 @@
       "title": "StreamingTurn",
       "categories": ["agent"],
       "description": "One message, while it arrives and after. Knows headings, lists, tables, links and code with colours. For a whole conversation use Transcript, which draws these for you.",
-      "meta": {"log": "The assistant's words on stdout, once, when the message is done. An error goes to stderr."}
+      "meta": {"words": "markdown, answer, reply, response, chat", "log": "The assistant's words on stdout, once, when the message is done. An error goes to stderr."}
     },
     {
       "name": "tool-call-tree",
       "title": "ToolCallTree",
       "categories": ["agent"],
       "description": "What an agent does, one row per call, with calls inside calls. Shows the time or the result on the right, and the first lines of an error.",
-      "meta": {"log": "One line per call when it ends, on stderr: [ok] Read src/index.ts (12ms)"}
+      "meta": {"words": "steps, activity, tasks, nested, function", "log": "One line per call when it ends, on stderr: [ok] Read src/index.ts (12ms)"}
     },
     {
       "name": "diff-approval",
@@ -57,12 +59,13 @@
       "categories": ["agent"],
       "description": "An edit that needs a yes. Shows what changes, takes the prompt's place, and starts on Approve. Can open the edit in the person's own editor first.",
       "meta": {
+        "words": "approve, reject, accept, review, patch, changes, permission",
         "keys": [
           {"keys": ["left", "right"], "does": "Moves between the answers"},
           {"keys": ["enter"], "does": "Takes the answer the pointer is on"},
           {"keys": ["esc"], "does": "Says no"},
           {"keys": ["y", "n"], "does": "Answers yes or no, only where there's no prompt to type in"},
-          {"keys": ["up", "down"], "does": "Scrolls a long change"},
+          {"keys": ["up", "down"], "does": "Scrolls a long change, or moves between answers that are under each other"},
           {"keys": ["pageup", "pagedown"], "does": "Scrolls it by page"},
           {"keys": ["ctrl+c"], "does": "Says no and stops the agent"}
         ],
@@ -75,6 +78,7 @@
       "categories": ["agent"],
       "description": "Asks before a command runs. The command is always shown whole, high risk starts on No and has no lasting yes, and a key that was meant for the prompt never answers it.",
       "meta": {
+        "words": "approve, allow, deny, reject, confirm, dialog, modal, shell, bash",
         "keys": [
           {"keys": ["left", "right"], "does": "Moves between the answers"},
           {"keys": ["enter"], "does": "Takes the answer the pointer is on"},
@@ -92,21 +96,21 @@
       "title": "PlanList",
       "categories": ["agent"],
       "description": "The agent's list of steps, with the current one marked. A long list folds: finished steps become a count.",
-      "meta": {"log": "One line as each step finishes, on stderr."}
+      "meta": {"words": "todo, tasks, checklist, stepper, progress", "log": "One line as each step finishes, on stderr."}
     },
     {
       "name": "thinking-indicator",
       "title": "ThinkingIndicator",
       "categories": ["agent"],
       "description": "Shows that the agent is busy before its first word arrives. Has the seconds, and a hint for how to stop it.",
-      "meta": {"log": "The label once, on stderr: [info] Thinking"}
+      "meta": {"words": "loading, loader, spinner, waiting, typing", "log": "The label once, on stderr: [info] Thinking"}
     },
     {
       "name": "token-status-bar",
       "title": "TokenStatusBar",
       "categories": ["agent"],
       "description": "One row at the bottom, with the keys that work right now. On its right: model, branch, tokens, cost and context. What matters least goes first in a narrow window.",
-      "meta": {"log": "Nothing, unless you set printInLogs."}
+      "meta": {"words": "footer, cost, context, usage, model, branch, statusline", "log": "Nothing, unless you set printInLogs."}
     },
     {
       "name": "text-input",
@@ -114,6 +118,7 @@
       "categories": ["inputs"],
       "description": "One value that someone types: a name, a path, or several lines. Says what's wrong on Enter, and stops the moment it's right. After Enter it's one row, so the next question can appear below it.",
       "meta": {
+        "words": "field, form, textarea, ask, validation",
         "keys": [
           {"keys": ["enter"], "does": "Sends it, when it's right"},
           {"keys": ["esc"], "does": "Cancels. Without onCancel it goes to what is around it"},
@@ -135,12 +140,13 @@
       "categories": ["inputs"],
       "description": "For a password, a key or a token. Shows one mark per character, and leaves a row that's always eight marks long.",
       "meta": {
+        "words": "secret, mask, login, api",
         "keys": [
           {"keys": ["enter"], "does": "Sends it"},
           {"keys": ["ctrl+r"], "does": "Shows it and hides it again, with revealToggle"},
           {"keys": ["esc"], "does": "Cancels"}
         ],
-        "log": "Access token: ********, on stderr. Never the secret."
+        "log": "`Access token: ********`, on stderr. Never the secret."
       }
     },
     {
@@ -149,6 +155,7 @@
       "categories": ["inputs"],
       "description": "A yes or a no. With danger it starts on no, and a key that's held down can't say yes.",
       "meta": {
+        "words": "dialog, modal, sure, alert, ask, delete",
         "keys": [
           {"keys": ["left", "right", "h", "l"], "does": "Chooses"},
           {"keys": ["enter"], "does": "Picks what's chosen"},
@@ -164,6 +171,7 @@
       "categories": ["inputs"],
       "description": "One answer from a short list. onChange follows the pointer, so an app can show what each choice would do. For a long list use SearchableSelect.",
       "meta": {
+        "words": "dropdown, menu, radio, picker, choose, option",
         "keys": [
           {"keys": ["up", "down", "k", "j", "ctrl+p", "ctrl+n"], "does": "Moves the pointer, and skips what's off"},
           {"keys": ["pageup", "pagedown"], "does": "Moves by page"},
@@ -181,6 +189,7 @@
       "categories": ["inputs"],
       "description": "Several answers from a list, with a least and a most. value and onSubmit are lists, in the order of the options.",
       "meta": {
+        "words": "checkbox, checklist, tick, toggle, choose",
         "keys": [
           {"keys": ["up", "down"], "does": "Moves the pointer. All the other keys of Select work too"},
           {"keys": ["space"], "does": "Ticks it, or takes the tick away"},
@@ -197,6 +206,7 @@
       "categories": ["inputs"],
       "description": "One answer from a long list, like branches or files. Typing finds it, the best match first.",
       "meta": {
+        "words": "dropdown, combobox, autocomplete, typeahead, filter, fuzzy, picker",
         "keys": [
           {"keys": ["up", "down", "ctrl+p", "ctrl+n"], "does": "Moves the pointer"},
           {"keys": ["pageup", "pagedown"], "does": "Moves by page"},
@@ -212,6 +222,7 @@
       "categories": ["inputs"],
       "description": "Questions one after the other, like setting up a project. Each step draws any input: render: field => <TextInput {...field} />. Going back loses nothing, and the end asks if all of it is right. What the command line already said goes in answers and isn't asked.",
       "meta": {
+        "words": "form, steps, stepper, onboarding, setup, init, create",
         "keys": [
           {"keys": ["enter"], "does": "Goes to the next question"},
           {"keys": ["esc"], "does": "Goes back. On the first question it cancels"},
@@ -225,14 +236,14 @@
       "title": "ModelSelector",
       "categories": ["inputs"],
       "description": "Which model to use, with its maker, its context size and a note. A SearchableSelect with the columns lined up.",
-      "meta": {"log": "Model: Atlas 2, on stderr."}
+      "meta": {"words": "llm, picker, switch, provider", "log": "Model: Atlas 2, on stderr."}
     },
     {
       "name": "diff-view",
       "title": "DiffView",
       "categories": ["data"],
       "description": "What changed in a file, with line numbers and code colours. Old and new stand one under the other, or side by side with mode=\"split\" in a wide window.",
-      "meta": {"log": "A normal unified diff on stdout."}
+      "meta": {"words": "patch, compare, git, side by side, syntax", "log": "A normal unified diff on stdout."}
     },
     {
       "name": "table",
@@ -240,6 +251,7 @@
       "categories": ["data"],
       "description": "Rows and columns. Numbers stand on the right, long cells are cut, and in a narrow window the least important columns go first. With onSelect it has a pointer. To show one and leave, use print() from @slashtui/core.",
       "meta": {
+        "words": "grid, cells, spreadsheet, list",
         "keys": [
           {"keys": ["up", "down", "k", "j"], "does": "Moves the pointer, with onSelect"},
           {"keys": ["pageup", "pagedown"], "does": "Moves by page"},
@@ -254,7 +266,7 @@
       "title": "KeyValueList",
       "categories": ["data"],
       "description": "Facts about one thing, with the values lined up. In a narrow place the key stands above its value.",
-      "meta": {"log": "Region: Frankfurt, one per line, on stdout."}
+      "meta": {"words": "details, properties, summary, description, metadata", "log": "Region: Frankfurt, one per line, on stdout."}
     },
     {
       "name": "log-view",
@@ -262,6 +274,7 @@
       "categories": ["data"],
       "description": "A window onto a long log that's always as high, with a time and a level on every line. Follows the end while lines arrive, until someone looks back.",
       "meta": {
+        "words": "output, tail, console, stream, follow, scroll",
         "keys": [
           {"keys": ["up", "down", "k", "j"], "does": "Scrolls"},
           {"keys": ["pageup", "pagedown", "space"], "does": "Scrolls by page"},
@@ -278,6 +291,7 @@
       "categories": ["data"],
       "description": "Folders inside folders, or anything inside something. Opens and closes with the arrows. Without onSelect, onToggle or onChange all of it is open and it takes no keys.",
       "meta": {
+        "words": "files, explorer, nested, hierarchy, accordion, collapse",
         "keys": [
           {"keys": ["up", "down"], "does": "Moves the pointer. All the other keys of Table work too"},
           {"keys": ["right", "l"], "does": "Opens a folder, and then goes into it"},
@@ -294,6 +308,7 @@
       "categories": ["layout"],
       "description": "Everything the app can do, found by typing. Opens with ctrl+k by itself, or with open and onOpenChange. The last ones come first, then groups. Takes the same commands as PromptBox.",
       "meta": {
+        "words": "cmdk, menu, search, launcher, shortcuts",
         "keys": [
           {"keys": ["ctrl+k"], "does": "Opens it. openKey changes that"},
           {"keys": ["up", "down", "ctrl+p", "ctrl+n"], "does": "Moves the pointer"},
@@ -309,6 +324,7 @@
       "categories": ["layout"],
       "description": "Names in a row and a line under the one that shows. You draw what's in it, by activeId. When they don't fit it's one name and 2/5.",
       "meta": {
+        "words": "switch, navigation, pages, sections, segmented",
         "keys": [
           {"keys": ["left", "right", "h", "l"], "does": "Goes to the tab next to it"},
           {"keys": ["1", "2", "3", "4", "5", "6", "7", "8", "9"], "does": "Goes to that tab"}
@@ -322,6 +338,7 @@
       "categories": ["layout"],
       "description": "Two things next to each other in a wide window, and one at a time in a narrow one. Keys go to the one with the bright frame.",
       "meta": {
+        "words": "columns, sidebar, panel, layout",
         "keys": [{"keys": ["tab", "shift+tab"], "does": "Goes to the other side"}],
         "log": "Both sides write their own lines, the left one first."
       }
@@ -331,70 +348,70 @@
       "title": "Toast",
       "categories": ["layout"],
       "description": "Short messages that go away by themselves, at most three. Put <Toasts /> once at the very bottom, and show one with useToast() from @slashtui/core. It stays 4 seconds, or 6 with an action, or as long as durationMs says. An action like undo has a key that works while someone types.",
-      "meta": {"log": "One line at once, on stderr: [ok] Saved"}
+      "meta": {"words": "notification, snackbar, alert, popup, undo", "log": "One line at once, on stderr: [ok] Saved"}
     },
     {
       "name": "app-shell",
       "title": "AppShell",
       "categories": ["layout"],
       "description": "An app that takes the whole window. Something at the top, a status row at the bottom, and between them whatever is left. Start it with fullScreen.",
-      "meta": {"log": "Draws nothing. Parts inside it still write their own lines."}
+      "meta": {"words": "fullscreen, layout, header, footer, dashboard", "log": "Draws nothing. Parts inside it still write their own lines."}
     },
     {
       "name": "box",
       "title": "Box",
       "categories": ["basics"],
       "description": "Ink's Box with a frame from the theme and a title in the frame's top line. Text inside knows how much room it has.",
-      "meta": {"log": "Draws nothing. Parts inside it still write their own lines."}
+      "meta": {"words": "card, border, panel, container", "log": "Draws nothing. Parts inside it still write their own lines."}
     },
     {
       "name": "stack",
       "title": "Stack",
       "categories": ["basics"],
       "description": "Things under each other or next to each other, with even space between them. A row becomes a column in a narrow window.",
-      "meta": {"log": "Draws nothing. Parts inside it still write their own lines."}
+      "meta": {"words": "flex, row, gap, layout, grid", "log": "Draws nothing. Parts inside it still write their own lines."}
     },
     {
       "name": "text",
       "title": "Text",
       "categories": ["basics"],
       "description": "Ink's Text with a meaning instead of a colour: muted, success, danger. The theme decides what that looks like. Can be cut at the end or in the middle.",
-      "meta": {"log": "Draws nothing. To write a line in a log, use useLog() from @slashtui/core."}
+      "meta": {"words": "typography, bold, truncate, label", "log": "Draws nothing. To write a line in a log, use useLog() from @slashtui/core."}
     },
     {
       "name": "divider",
       "title": "Divider",
       "categories": ["basics"],
       "description": "A line as wide as what it stands in, with an optional label.",
-      "meta": {"log": "Draws nothing."}
+      "meta": {"words": "separator, rule, hr", "log": "Draws nothing."}
     },
     {
       "name": "badge",
       "title": "Badge",
       "categories": ["basics"],
       "description": "A short label beside something, like beta or live. Without colour it has brackets, so it never reads as part of the sentence.",
-      "meta": {"log": "Draws nothing."}
+      "meta": {"words": "tag, chip, pill, status", "log": "Draws nothing."}
     },
     {
       "name": "spinner",
       "title": "Spinner",
       "categories": ["basics"],
       "description": "Something is running. Use one at a time, so only one thing moves.",
-      "meta": {"log": "The label once, on stderr."}
+      "meta": {"words": "loading, loader, busy, wait", "log": "The label once, on stderr."}
     },
     {
       "name": "progress",
       "title": "Progress",
       "categories": ["basics"],
       "description": "How far something is, as a bar with a percentage. Also works when nobody knows how long it takes.",
-      "meta": {"log": "A line at 0, 25, 50, 75 and 100 percent, on stderr."}
+      "meta": {"words": "loading, loader, meter, download, upload", "log": "A line at 0, 25, 50, 75 and 100 percent, on stderr."}
     },
     {
       "name": "key-hints",
       "title": "KeyHints",
       "categories": ["basics"],
       "description": "A row of keys and what they do. Give it useHints() from @slashtui/core and it always shows the keys that work right now.",
-      "meta": {"log": "Draws nothing."}
+      "meta": {"words": "shortcuts, hotkeys, footer, keyboard, kbd", "log": "Draws nothing."}
     },
     {
       "name": "help-overlay",
@@ -402,6 +419,7 @@
       "categories": ["support"],
       "description": "Every key that works right now, in one list. The list comes from the parts on screen, so there's nothing to write or keep up to date.",
       "meta": {
+        "words": "shortcuts, hotkeys, keyboard, cheatsheet, modal",
         "keys": [
           {"keys": ["?"], "does": "Opens it. In a prompt only while nothing is written"},
           {"keys": ["esc", "q", "ctrl+c"], "does": "Closes it"},
@@ -416,35 +434,35 @@
       "title": "CardFrame",
       "categories": ["support"],
       "description": "The frame around everything that asks for a yes. Use it with useDecision() from @slashtui/core to build your own question.",
-      "meta": {"log": "Draws nothing. useDecision() writes the question."}
+      "meta": {"words": "dialog, approval, modal, border", "log": "Draws nothing. useDecision() writes the question."}
     },
     {
       "name": "choices",
       "title": "Choices",
       "categories": ["support"],
       "description": "The answers in a card, next to each other or under each other. Also the line to say what should happen instead.",
-      "meta": {"log": "Draws nothing. useDecision() writes the answer."}
+      "meta": {"words": "buttons, actions, options", "log": "Draws nothing. useDecision() writes the answer."}
     },
     {
       "name": "field",
       "title": "Field",
       "categories": ["support"],
       "description": "The frame around every input, the row it is while it waits, and the row it leaves. Use it with useTextEntry() or useSelect() from @slashtui/core to build your own input.",
-      "meta": {"log": "Draws nothing. The hook of the input writes the answer."}
+      "meta": {"words": "form, label, error, validation", "log": "Draws nothing. The hook of the input writes the answer."}
     },
     {
       "name": "option-rows",
       "title": "OptionRows",
       "categories": ["support"],
       "description": "The rows of every list with a pointer. Quieter words stand beside them, and how many more there are.",
-      "meta": {"log": "Draws nothing. The hook of the input writes the choice."}
+      "meta": {"words": "menu, items, cursor, highlight", "log": "Draws nothing. The hook of the input writes the choice."}
     },
     {
       "name": "states",
       "title": "States",
       "categories": ["support"],
       "description": "What to show when there's nothing to show. Skeleton while something loads, EmptyState when there's nothing yet, and ErrorState when it didn't work.",
-      "meta": {"log": "[error] Couldn't load the services: The network is down, on stderr. A Skeleton writes nothing."}
+      "meta": {"words": "loading, skeleton, empty, error, placeholder", "log": "[error] Couldn't load the services: The network is down, on stderr. A Skeleton writes nothing."}
     }
   ]
 }

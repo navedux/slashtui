@@ -1,0 +1,173 @@
+import {existsSync, mkdtempSync, readdirSync, readFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {afterAll, beforeAll, describe, expect, test} from 'vitest';
+import {markdownToHtml} from './markdown.mjs';
+import {keysInWords} from './pages.mjs';
+import {buildSite, serve} from './site.mjs';
+
+// Recordings take half a minute, so here every part has the same small one.
+const clip = columns => ({columns, rows: 2, text: ['<i>✓</i> a &lt; b', '<span class="c-accent">done</span>'], frames: [[0, 0, 0], [40, 1, 1]], still: 1});
+const recordings = {
+  clip: (_name, columns) => clip(columns),
+  rest: () => ({states: [{title: 'A list', small: ['on'], normal: ['one']}, {title: 'Nothing to choose', small: ['tw'], normal: ['two']}], log: {out: 'an <answer>\n', err: '[ok] work\n', code: 1}}),
+  looks: columns => ({columns, rows: 1, looks: {'slash rounded comfortable': ['look']}}),
+};
+
+const folder = mkdtempSync(join(tmpdir(), 'slashtui-site-'));
+const {parts, guides} = buildSite(folder, recordings);
+const read = path => readFileSync(join(folder, path), 'utf8');
+const pages = readdirSync(folder, {recursive: true}).filter(file => file.endsWith('.html'));
+const fileFor = path => [path, `${path}.html`, join(path, 'index.html')].map(one => join(folder, one)).find(file => existsSync(file) && !readdirOrNull(file));
+const readdirOrNull = path => {
+  try {
+    return readdirSync(path);
+  } catch {
+    return null;
+  }
+};
+const entities = {'&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"'};
+const textIn = html => html.replaceAll(/<(script|style)\b[^]*?<\/\1>/g, '').replaceAll(/<[^>]+>/g, '').replaceAll(/&(?:amp|lt|gt|quot);/g, entity => entities[entity]);
+
+test('every part and every guide has a page, and there is a start, a changelog and a page for wrong links', () => {
+  for (const {name} of [...parts, ...guides]) expect(pages).toContain(`docs/${name}.html`);
+  expect(pages).toEqual(expect.arrayContaining(['index.html', 'changelog.html', '404.html']));
+});
+
+describe.each(pages)('%s', page => {
+  const html = read(page);
+
+  test('every link and every place it points to is there', () => {
+    const ids = file => new Set(Array.from(readFileSync(file, 'utf8').matchAll(/ id="([^"]+)"/g), ([, id]) => id));
+    const links = new Set(Array.from(html.matchAll(/ (?:href|src)="([^"]+)"/g), ([, link]) => link));
+    expect(links.size).toBeGreaterThan(5);
+    for (const link of links) {
+      expect(link, page).not.toMatch(/^https?:\/\/slashui\.dev/); // or nobody could look at it before it's online
+      if (/^(?:https?:|data:)/.test(link)) continue;
+      const [path, place] = link.split('#');
+      const file = path ? fileFor(path) : join(folder, page);
+      expect(file, `${link} on ${page}`).toBeTruthy();
+      if (place) expect(ids(file), `${link} on ${page}`).toContain(place);
+    }
+  });
+
+  test('every tag is closed, every id is there once, and nothing is missing in the text', () => {
+    const open = [];
+    for (const [tag, isEnd, name] of html.replaceAll(/<(script|style)\b([^>]*)>[^]*?<\/\1>/g, '<$1$2></$1>').matchAll(/<(\/?)([a-z][a-z\d]*)\b[^>]*>/g)) {
+      if (/^(?:meta|link|br|hr|img|input|wbr|path)$/.test(name) || tag.endsWith('/>')) continue;
+      if (!isEnd) open.push(name);
+      else expect(open.pop(), `${tag} on ${page}`).toBe(name);
+    }
+    expect(open).toEqual([]);
+    const ids = Array.from(html.matchAll(/ id="([^"]+)"/g), ([, id]) => id);
+    expect(ids.length).toBe(new Set(ids).size);
+    // Code may say undefined, sentences and links may not.
+    expect(html.replaceAll(/<code\b[^]*?<\/code>/g, '')).not.toMatch(/undefined|\[object|NaN/);
+  });
+
+  test('has a title, one heading of the first order, and says what it is about', () => {
+    expect(html).toMatch(/^<!doctype html>\n<html lang="en">/);
+    expect(html).toMatch(/<title>[^<]{5,70}<\/title>/);
+    expect(html).toMatch(/<meta name="description" content="[^"]{20,}">/);
+    expect(html.match(/<h1\b/g)).toHaveLength(1);
+  });
+
+  test('a copy button stands next to what it copies', () => {
+    for (const [, block] of html.matchAll(/<div class="copy">([^]*?)<\/div>/g)) {
+      expect(block).toMatch(/^<(?:code|pre)\b/);
+      expect(textIn(block).trim().length).toBeGreaterThan(8);
+      expect(block.match(/<button type="button" class="js" data-copy/g)).toHaveLength(1);
+    }
+    expect(html.split('data-copy').length).toBe(html.split('<div class="copy">').length);
+  });
+});
+
+describe.each(parts)('the page of $name', part => {
+  const html = read(`docs/${part.name}.html`);
+  const text = textIn(html);
+
+  test('has the command, the example, every prop and type, every key, and what a log gets', () => {
+    expect(text).toContain(`npx shadcn@latest add https://slashui.dev/r/${part.name}.json`);
+    expect(text).toContain(part.example.code.trim());
+    for (const {props} of part.components) {
+      for (const {name, type, doc = '', default: value} of props) {
+        expect(text).toContain(name);
+        expect(text).toContain(type);
+        expect(text).toContain(doc.replaceAll('`', ''));
+        if (value) expect(text).toContain(value);
+      }
+    }
+    for (const {code} of part.types) expect(text).toContain(code);
+    for (const {keys, does} of part.keys) {
+      expect(text).toContain(does.replaceAll('`', ''));
+      expect(text).toContain(keysInWords(keys).split(', ')[0]);
+    }
+    expect(text).toContain(part.log.replaceAll('`', ''));
+  });
+
+  test('shows it at three widths, its states, and the way to its Markdown', () => {
+    expect(html).toContain(`data-clip="${part.name}"`);
+    for (const columns of [48, 80, 120]) expect(html).toMatch(new RegExp(`<input type="radio"[^>]* value="${columns}"`));
+    expect(text).toContain('Nothing to choose');
+    expect(html).toContain(`href="/docs/${part.name}.md"`);
+    expect(text).toContain('an <answer>');
+  });
+});
+
+test('the first page has every part, by name and by what it is for', () => {
+  const html = read('index.html');
+  for (const {name, line} of parts) {
+    expect(html).toContain(`href="/docs/${name}"`);
+    expect(textIn(html)).toContain(line.replaceAll('`', ''));
+  }
+});
+
+test('the finders know the words people bring from the web', () => {
+  for (const page of ['index.html', 'docs/start.html']) for (const {name, words} of parts) expect(read(page)).toContain(`<a href="/docs/${name}" data-words="${words}">`);
+});
+
+test('what the script loads is there, and so is the picture on npm', () => {
+  const loaded = Array.from(read('site.js').matchAll(/ from '\.\/([^']+)'/g), ([, file]) => file);
+  expect(loaded).toContain('player.js');
+  for (const file of [...loaded, 'readme-light.svg', 'readme-dark.svg']) expect(existsSync(join(folder, file)), file).toBe(true);
+});
+
+describe('Markdown', () => {
+  const html = text => markdownToHtml(text, {});
+  test('a | in a table cell is no new cell, and code in one stays code', () => {
+    expect(html('| a | b |\n|---|---|\n| `x \\| y` | <b> |')).toBe('<table><thead><tr><th scope="col">a</th><th scope="col">b</th></tr></thead><tbody><tr><td><code>x | y</code></td><td>&lt;b&gt;</td></tr></tbody></table>');
+  });
+  test('code, links and bold inside each other', () => {
+    expect(html('See **[`a<b>`](https://slashui.dev/docs/select.md)**.')).toBe('<p>See <strong><a href="/docs/select"><code>a&lt;b&gt;</code></a></strong>.</p>');
+  });
+  test('a heading has a place to link to, and code a button to copy it', () => {
+    expect(html('## What you need')).toBe('<h2 id="what-you-need">What you need</h2>');
+    expect(html('```sh\nnpx a < b\n```')).toContain('npx a &lt; b');
+    expect(html('```sh\nnpx a\n```')).toContain('data-copy');
+  });
+  test('something it does not know is an error, and not a hole in the page', () => {
+    expect(() => html('![a picture](x.png)')).toThrow('![a picture]');
+  });
+});
+
+describe('the server for this computer', () => {
+  let site;
+  beforeAll(async () => {
+    site = await serve(folder, 0);
+  });
+  afterAll(() => site.close());
+  const get = async path => {
+    const response = await fetch(site.url + path);
+    return [response.status, response.headers.get('content-type'), await response.text()];
+  };
+
+  test('finds a page without .html, and its Markdown', async () => {
+    expect(await get('/')).toEqual([200, 'text/html; charset=utf-8', read('index.html')]);
+    expect(await get('/docs/select')).toEqual([200, 'text/html; charset=utf-8', read('docs/select.html')]);
+    expect((await get('/docs/select.md')).slice(0, 2)).toEqual([200, 'text/markdown; charset=utf-8']);
+  });
+  test('answers a wrong link with a page, and gives nothing from outside the folder', async () => {
+    expect(await get('/docs/nope')).toEqual([404, 'text/html; charset=utf-8', read('404.html')]);
+    expect((await get('/..%2f..%2f..%2f..%2fetc%2fhosts'))[0]).toBe(404);
+  });
+});

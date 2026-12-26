@@ -5,15 +5,15 @@
       "name": "agent-turn",
       "title": "AgentTurn",
       "categories": ["blocks"],
-      "description": "A whole screen for a coding agent. It has a prompt, a plan, answers, tool calls, an edit to approve, a command to allow and a status row. Runs on a script, so replace useAgent() with your own agent.",
-      "meta": {"log": "The answer on stdout and the work on stderr. At the first question nobody answered it leaves with exit code 1."}
+      "description": "A whole screen for a coding agent. It has a prompt, a plan, answers, tool calls, an edit to approve, a command to allow and a status row. It comes with a pretend agent. Replace useAgent() with yours.",
+      "meta": {"words": "chat, assistant, template, starter", "log": "The answer on stdout and the work on stderr. At the first question nobody answered it leaves with exit code 1."}
     },
     {
       "name": "deploy",
       "title": "Deploy",
       "categories": ["blocks"],
       "description": "A command that asks what it doesn't know, and wants a yes before production. It runs its steps with their times, and says where the result is. Every question has an option, so it also runs in CI. Replace useRun() with your own work.",
-      "meta": {"log": "Each step on stderr as it ends, and only the address on stdout. A missing answer or a failed step leaves with exit code 1."}
+      "meta": {"words": "release, pipeline, ship, steps, template, starter", "log": "Each step on stderr as it ends, and only the address on stdout. A missing answer or a failed step leaves with exit code 1."}
     }
   ]
 }

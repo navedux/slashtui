@@ -13,6 +13,8 @@ export interface Part {
   group: string;
   /** What it's for, in one sentence. */
   line: string;
+  /** What else people call it. */
+  words: string;
   Demo: ComponentType;
   /** What it does by itself. Empty for a still picture. */
   play: readonly Step[];
@@ -24,7 +26,7 @@ const nameOfGroup: Record<string, string> = groups;
 
 /** Every part there is. A new one in the registry is here by itself. */
 export const parts: readonly Part[] = await Promise.all(
-  [...blocks.items, ...ui.items].map(async ({name, title, description, categories: [group = '']}) => {
+  [...blocks.items, ...ui.items].map(async ({name, title, description, categories: [group = ''], meta: {words}}) => {
     const isBlock = group === 'blocks';
     const file = `../../../registry/${isBlock ? 'blocks' : 'examples'}/${name}.js`;
     const module = (await import(file)) as Record<string, ComponentType>;
@@ -33,6 +35,7 @@ export const parts: readonly Part[] = await Promise.all(
       title,
       group: nameOfGroup[group] ?? group,
       line: description.split(/(?<=\.) /)[0]!,
+      words,
       Demo: module[isBlock ? title : `${title}Demo`]!,
       play: plays[name] ?? [],
       fillsWindow: name === 'app-shell',

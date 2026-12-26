@@ -125,7 +125,7 @@ function Window({look, onLook, onChange}: WindowProps) {
               onOpenChange={isOpen => setPlace(isOpen ? 'find' : 'list')}
               recentIds={[]}
               maxVisible={Math.min(rows - 4, 14)}
-              commands={parts.map(({name, title, line, group}) => ({id: name, label: title, hint: line, group, keywords: [name, line]}))}
+              commands={parts.map(({name, title, line, words, group}) => ({id: name, label: title, hint: line, group, keywords: [name, line, words]}))}
               onRun={({id}) => goTo(id)}
             />
           )}

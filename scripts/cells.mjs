@@ -2,10 +2,14 @@
 import {defineTheme} from '../packages/core/dist/src/index.js';
 import {roles} from '../packages/core/dist/src/theme/roles.js';
 
-// A theme where every role has a number of its own, in the place of a colour.
 const painted = roles.filter(role => role !== 'text' && role !== 'selectionBand');
 const first = 0x100000;
-export const probe = defineTheme({name: 'probe', dark: Object.fromEntries(painted.map((role, i) => [role, [`#${(first + i).toString(16)}`, null, null, 'plain']]))});
+/** The same theme with a number for each role in the place of its colour. Bold and inverse stay, because they change what's drawn. */
+export const probeOf = theme =>
+  defineTheme({
+    ...theme,
+    dark: Object.fromEntries(painted.map((role, i) => [role, [typeof theme.dark[role][0] === 'number' || theme.dark[role][0]?.startsWith('#') ? `#${(first + i).toString(16)}` : theme.dark[role][0], null, null, 'plain']])),
+  });
 
 function roleOf(color) {
   const role = painted[color - first];

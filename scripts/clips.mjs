@@ -11,9 +11,11 @@ const root = join(import.meta.dirname, '..');
 const {startApp} = await import('../packages/core/dist/src/app/render-app.js');
 const {keys, makeTerm, runAsLog} = await import('../packages/core/dist/src/testing/index.js');
 const {parts} = await import('../packages/demo/dist/packages/demo/src/parts.js');
-const {probe, rowsAsHtml, screenAt, textOf} = await import('./cells.mjs');
+const {frames, themes} = await import('../packages/demo/dist/packages/demo/src/themes.js');
+const {probeOf, rowsAsHtml, screenAt, textOf} = await import('./cells.mjs');
 const {createElement: h} = createRequire(join(root, 'registry/package.json'))('react');
 
+const [slash] = themes;
 const wait = ms => new Promise(done => setTimeout(done, ms));
 const frameMs = 40;
 
@@ -21,7 +23,7 @@ const frameMs = 40;
 function open(app, {columns, rows = 24, ...options}) {
   const term = makeTerm(columns, rows);
   const env = {TERM: 'xterm-256color', TERM_PROGRAM: 'vscode', SLASHTUI_THEME: 'dark', COLORTERM: 'truecolor'};
-  const running = startApp(app, {stdout: term.stdout, stderr: term.stdout, stdin: term.stdin, env}, {theme: probe, ...options});
+  const running = startApp(app, {stdout: term.stdout, stderr: term.stdout, stdin: term.stdin, env}, {theme: probeOf(slash), ...options});
   return {
     press: bytes => void term.type(bytes),
     written: () => term.bytes().length,
@@ -81,9 +83,12 @@ async function record(part, columns) {
       await wait(frameMs);
     }
   })();
+  // Where the play waits there is something to look at.
+  const rests = [];
   for (const {press, ms} of momentsOf(part.play)) {
     if (press) app.press(press);
     await wait(ms);
+    if (!press) rests.push(frames.length - 1);
   }
   await wait(part.play.length > 0 ? endMs : 400);
   isOver = true;
@@ -93,39 +98,74 @@ async function record(part, columns) {
 
   const clip = {columns, rows: last.length, text, frames, still: 0};
   if (screenAt(clip, frames.length - 1).join('\n') !== last.join('\n')) throw new Error(`${part.name} at ${columns} columns: the recording doesn't end like the screen did`);
-  // As high as its highest moment, and still on its fullest.
+  rests.push(frames.length - 1);
+
+  // As high as its highest moment, and still on the fullest one where it waited.
   let height = 1;
   let most = -1;
   for (const i of frames.keys()) {
     const screen = screenAt(clip, i);
     height = Math.max(height, screen.findLastIndex(row => textOf(row)) + 1);
     const full = screen.reduce((sum, row) => sum + ink(row), 0);
-    if (full > most) [most, clip.still] = [full, i];
+    if (rests.includes(i) && full > most) [most, clip.still] = [full, i];
   }
   clip.rows = height;
   clip.frames = frames.map(([ms, ...changes]) => [ms, ...changes.filter((_, i) => changes[i - (i % 2)] < height)]);
   return clip;
 }
 
+const cut = screen => screen.slice(0, screen.findLastIndex(row => textOf(row)) + 1);
+/** What a phone has room for, and what a normal window is. */
+const twoWidths = [48, 80];
+
 /** Every state from registry/states, but the ones that only a test needs. */
 async function statesOf(name) {
   const folder = join(root, 'registry/dist/states');
   const files = await Promise.all(readdirSync(folder).filter(one => one.endsWith('.js') && one !== 'kit.js').map(file => import(join(folder, file))));
   const wanted = files.flatMap(({states}) => Object.entries(states)).filter(([title, {part, foreign}]) => part === name && !foreign && !title.includes('in a log'));
+  const show = async ({app, press = [], rows}, columns) => {
+    const running = open(app, {columns, rows: rows ?? 40, fullScreen: rows !== undefined});
+    await wait(400);
+    for (const next of press) {
+      if (typeof next !== 'number') running.press(next);
+      await wait(typeof next === 'number' ? next : 80);
+    }
+    await wait(200);
+    const screen = await running.screen();
+    await running.stop();
+    return cut(screen);
+  };
   return Promise.all(
-    wanted.map(async ([title, {app, press = [], rows}]) => {
-      const running = open(app, {columns: 80, rows: rows ?? 40, fullScreen: rows !== undefined});
-      await wait(400);
-      for (const next of press) {
-        if (typeof next !== 'number') running.press(next);
-        await wait(typeof next === 'number' ? next : 80);
-      }
-      await wait(200);
-      const screen = await running.screen();
-      await running.stop();
-      return {title: title[0].toUpperCase() + title.slice(1), screen: screen.slice(0, screen.findLastIndex(row => textOf(row)) + 1)};
+    wanted.map(async ([title, state]) => {
+      const [small, normal] = await Promise.all(twoWidths.map(columns => show(state, columns)));
+      return {title: title[0].toUpperCase() + title.slice(1), small, normal};
     }),
   );
+}
+
+/** The agent's screen at its first question, in every frame and both densities. Themes that differ only in colours share a picture. */
+async function recordLooks(columns) {
+  const looks = {};
+  const others = themes.filter(theme => Object.values(theme.dark).some(([color]) => typeof color === 'string' && !color.startsWith('#')));
+  const {Demo, play} = parts.find(({name}) => name === 'agent-turn');
+  await Promise.all(
+    [slash, ...others].flatMap(theme =>
+      frames.flatMap(border =>
+        ['comfortable', 'compact'].map(async density => {
+          const app = open(h(Demo), {columns, theme: probeOf({...theme, border}), density});
+          for (const {press, ms} of momentsOf(play.slice(0, 2))) {
+            if (press) app.press(press);
+            await wait(ms);
+          }
+          await wait(8000);
+          looks[`${theme.name} ${border} ${density}`] = await app.screen();
+          await app.stop();
+        }),
+      ),
+    ),
+  );
+  const rows = Math.max(...Object.values(looks).map(screen => cut(screen).length));
+  save(`looks-${columns}`, {columns, rows, looks: Object.fromEntries(Object.entries(looks).map(([name, screen]) => [name, screen.slice(0, rows)]))});
 }
 
 const {values, positionals} = parseArgs({allowPositionals: true, options: {out: {type: 'string', default: join(root, 'apps/docs/clips')}, job: {type: 'string'}}});
@@ -147,6 +187,8 @@ if (values.job === 'rest') {
   // Six seconds are enough for the longest one. Many never end by themselves.
   const [states, {out, err, code}] = await Promise.all([statesOf(part.name), runAsLog(h(part.Demo), {ms: 6000})]);
   save(part.name, {states, log: {out, err, code: code ?? 0}});
+} else if (values.job === 'looks') {
+  await Promise.all(twoWidths.map(recordLooks));
 } else if (values.job) {
   await each(20, wanted.toSorted((a, b) => lasts(b) - lasts(a)), async part => save(`${part.name}-${values.job}`, await record(part, Number(values.job))));
 } else {
@@ -169,6 +211,7 @@ if (values.job === 'rest') {
     each(3, ['48', '80', '120'], width => run(width, positionals)),
     // Each part on its own, because a process has only one exit code.
     each(14, wanted, ({name}) => run('rest', [name])),
+    wanted.length === parts.length && run('looks', []),
   ]);
   if (failed > 0) process.exit(1);
   console.log(`${wanted.length} parts recorded in ${((Date.now() - began) / 1000).toFixed(0)}s, in ${values.out}`);

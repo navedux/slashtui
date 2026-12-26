@@ -102,6 +102,7 @@ function pageOf({name, title, description, categories: [group], meta}) {
     group: groups[group],
     line,
     more: more.join(' '),
+    words: meta.words,
     use: used,
     example: isBlock ? {code: start} : {code: pasted(runnable(name, title)), add: addCommand(`${name}-demo`), run: `npx tsx ${demo}`},
     components,
@@ -233,16 +234,17 @@ export function buildPages() {
 }
 
 export function writePages(folder) {
-  const {files} = buildPages();
+  const pages = buildPages();
+  const {files} = pages;
   writeRegistry(join(folder, 'r'));
   for (const [path, text] of files) {
     mkdirSync(dirname(join(folder, path)), {recursive: true});
     writeFileSync(join(folder, path), text);
   }
-  return files;
+  return pages;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const folder = process.argv[2] ?? join(root, 'apps/docs/dist');
-  console.log(`${writePages(folder).size} files for agents and people, and the registry, in ${folder}`);
+  console.log(`${writePages(folder).files.size} files for agents and people, and the registry, in ${folder}`);
 }

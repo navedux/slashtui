@@ -16,8 +16,13 @@ test('every part that can be copied has a page', () => {
   expect(parts.every(({group}) => group)).toBe(true);
 });
 
-describe.each(parts.map(part => [part.name, part]))('%s', (name, {title, components, keys, types}) => {
+describe.each(parts.map(part => [part.name, part]))('%s', (name, {title, line, words, components, keys, types}) => {
   const page = files.get(`docs/${name}.md`);
+
+  test('has other words to find it by, and none that it says already', () => {
+    expect(words).toMatch(/^[a-z]+(?: [a-z]+)*(?:, [a-z]+(?: [a-z]+)*)+$/);
+    expect(words.split(', ').filter(word => `${title} ${line}`.toLowerCase().includes(word))).toEqual([]);
+  });
 
   test('says how to add it and how to import it, and has a whole example', () => {
     expect(page.startsWith(`# ${title}\n`)).toBe(true);

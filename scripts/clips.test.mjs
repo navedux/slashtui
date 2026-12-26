@@ -40,7 +40,7 @@ describe('a recording', () => {
   const folder = mkdtempSync(join(tmpdir(), 'slashtui-clips-'));
   const read = name => JSON.parse(readFileSync(join(folder, `${name}.json`), 'utf8'));
   // It also compares the end of each one with the screen of the emulator, and stops when they differ.
-  beforeAll(() => promisify(execFile)('node', [join(import.meta.dirname, 'clips.mjs'), '--out', folder, 'select', 'badge']), 60_000);
+  beforeAll(() => promisify(execFile)('node', [join(import.meta.dirname, 'clips.mjs'), '--out', folder, 'select', 'badge', 'prompt-box']), 60_000);
 
   test('goes from the open question to the answer', () => {
     const clip = read('select-80');
@@ -56,6 +56,11 @@ describe('a recording', () => {
     expect(still[0]).toMatch(/^╭ Template/);
     expect(still.length).toBe(clip.rows);
     expect(clip.rows).toBeLessThan(14);
+  });
+
+  test('stands still on a moment the play waits at, and not between two of them', () => {
+    const {frames, still} = read('prompt-box-80');
+    expect(frames[still + 1][0] - frames[still][0]).toBeGreaterThan(300);
   });
 
   test.each([48, 80, 120])('has nothing wider than its %i columns', columns => {

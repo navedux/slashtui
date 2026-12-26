@@ -140,6 +140,19 @@ describe.concurrent('the gallery', () => {
     await app.stop();
   });
 
+  test('knows the words people bring from the web', async () => {
+    const found = async (words: string) => {
+      const app = await open({size: [80, 24]});
+      await app.press('/', 60, words, 80);
+      const screen = app.text();
+      await app.stop();
+      return parts.map(({title}) => title).filter(title => new RegExp(`[│❯] +${title} `).test(screen));
+    };
+    expect(await found('dropdown')).toEqual(['Select', 'SearchableSelect']);
+    expect(await found('approve')).toEqual(['DiffApproval', 'PermissionCard']);
+    expect(await found('checkbox')).toEqual(['MultiSelect']);
+  });
+
   test('in a narrow window it is the list, and Enter opens a part', async () => {
     const app = await open({size: [48, 24]});
     await app.press(...find('confirm'), calm, keys.enter, 100);
