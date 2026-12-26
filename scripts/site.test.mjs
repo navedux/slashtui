@@ -1,10 +1,10 @@
-import {existsSync, mkdtempSync, readdirSync, readFileSync} from 'node:fs';
+import {existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, utimesSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {afterAll, beforeAll, describe, expect, test} from 'vitest';
 import {markdownToHtml} from './markdown.mjs';
 import {keysInWords} from './pages.mjs';
-import {buildSite, serve} from './site.mjs';
+import {buildSite, isRecorded, serve} from './site.mjs';
 
 // Recordings take half a minute, so here every part has the same small one.
 const clip = columns => ({columns, rows: 2, text: ['<i>✓</i> a &lt; b', '<span class="c-accent">done</span>'], frames: [[0, 0, 0], [40, 1, 1]], still: 1});
@@ -130,6 +130,25 @@ test('what the script loads is there, and so is the picture on npm', () => {
   const loaded = Array.from(read('site.js').matchAll(/ from '\.\/([^']+)'/g), ([, file]) => file);
   expect(loaded).toContain('player.js');
   for (const file of [...loaded, 'readme-light.svg', 'readme-dark.svg']) expect(existsSync(join(folder, file)), file).toBe(true);
+});
+
+test('one old recording is enough to record again', () => {
+  const [clips, source] = ['clips', 'source'].map(name => join(mkdtempSync(join(tmpdir(), 'slashtui-recorded-')), name));
+  mkdirSync(clips);
+  mkdirSync(source);
+  const at = (path, seconds) => {
+    writeFileSync(path, '');
+    utimesSync(path, seconds, seconds);
+  };
+  const isFresh = () => isRecorded([{name: 'select'}], clips, [source]);
+  at(join(source, 'select.tsx'), 1000);
+  expect(isFresh()).toBe(false); // nothing is there
+  const files = ['select', 'select-48', 'select-80', 'select-120', 'looks-48', 'looks-80'].map(name => join(clips, `${name}.json`));
+  for (const file of files) at(file, 2000);
+  at(join(clips, 'a-part-that-is-gone.json'), 1);
+  expect(isFresh()).toBe(true);
+  at(files[2], 999);
+  expect(isFresh()).toBe(false);
 });
 
 describe('Markdown', () => {

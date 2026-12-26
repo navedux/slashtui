@@ -2,7 +2,7 @@
 //   pnpm site          build it and show it on this computer
 //   pnpm site:build    only build it
 import {spawnSync} from 'node:child_process';
-import {copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync} from 'node:fs';
+import {copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync} from 'node:fs';
 import {createServer} from 'node:http';
 import {dirname, extname, join, normalize, sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -10,7 +10,7 @@ import {slash} from '../packages/core/dist/src/theme/slash.js';
 import {frames, themes} from '../packages/demo/dist/packages/demo/src/themes.js';
 import {escape} from './cells.mjs';
 import {attribute, codeBlock, colored, copyButton, markdownToHtml, sentence} from './markdown.mjs';
-import {addCommand, keyInWords, makeItYours, writePages} from './pages.mjs';
+import {addCommand, buildPages, keyInWords, makeItYours, writePages} from './pages.mjs';
 import {sixteen} from './picture.mjs';
 import {site} from './registry.mjs';
 
@@ -320,7 +320,7 @@ export function buildSite(folder = join(root, 'apps/docs/dist'), read = recorded
   put('icon.svg', icon);
   put('style.css', `${readFileSync(join(root, 'apps/docs/site/style.css'), 'utf8')}\n${themeStyles()}\n`);
   // The pictures are the README's, and npm can only show one that's online.
-  for (const file of ['site.js', 'player.js', 'readme-dark.svg', 'readme-light.svg']) copyFileSync(join(root, 'apps/docs/site', file), join(folder, file));
+  for (const file of ['site.js', 'player.js', 'copy.js', 'readme-dark.svg', 'readme-light.svg']) copyFileSync(join(root, 'apps/docs/site', file), join(folder, file));
   for (const {name} of parts) for (const columns of [48, 80, 120]) put(`clips/${name}-${columns}.json`, JSON.stringify(read.clip(name, columns)));
   for (const columns of [48, 80]) put(`clips/looks-${columns}.json`, JSON.stringify(read.looks(columns)));
   return all;
@@ -345,16 +345,24 @@ export async function serve(folder, port) {
   return {url: `http://localhost:${server.address().port}`, close: () => server.close()};
 }
 
-const newest = path => Math.max(...readdirSync(join(root, path), {recursive: true, withFileTypes: true}).filter(entry => entry.isFile()).map(entry => statSync(join(entry.parentPath, entry.name)).mtimeMs));
+const filesIn = path => readdirSync(path, {recursive: true, withFileTypes: true}).filter(entry => entry.isFile()).map(entry => join(entry.parentPath, entry.name));
+const changedAt = path => statSync(path, {throwIfNoEntry: false})?.mtimeMs ?? 0;
+
+/** Whether every recording is there, and newer than everything that can be seen in it. */
+export function isRecorded(parts, clips, sources) {
+  const names = [...parts.flatMap(({name}) => ['', '-48', '-80', '-120'].map(end => name + end)), 'looks-48', 'looks-80'];
+  return Math.min(...names.map(name => changedAt(join(clips, `${name}.json`)))) > Math.max(...sources.flatMap(filesIn).map(changedAt));
+}
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const isOld = !existsSync(join(clips, 'looks-80.json')) || newest('apps/docs/clips') < Math.max(...['packages/core/src', 'registry/ui', 'registry/blocks', 'registry/examples', 'registry/states'].map(newest));
-  if (isOld) {
+  const sources = ['packages/core/src', 'packages/demo/src', ...['ui', 'blocks', 'themes', 'examples', 'states'].map(name => `registry/${name}`)].map(path => join(root, path));
+  if (!isRecorded(buildPages().parts, clips, sources)) {
     console.log('Recording every part first. This takes about half a minute.');
     const {status} = spawnSync('node', [join(root, 'scripts/clips.mjs')], {stdio: ['ignore', 'inherit', 'ignore']});
     if (status !== 0) process.exit(status ?? 1);
   }
   const folder = join(root, 'apps/docs/dist');
+  rmSync(folder, {recursive: true, force: true}); // or the page of a part that's gone would stay
   const {parts, guides} = buildSite(folder);
   console.log(`${parts.length} parts and ${guides.length} guides, in ${folder}`);
   if (process.argv.includes('--show')) {

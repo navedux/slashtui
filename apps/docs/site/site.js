@@ -1,4 +1,5 @@
 // Playing, copying, finding and switching. Without this file every page still says and shows everything.
+import {copy} from './copy.js';
 import {playerFor} from './player.js';
 
 const all = (selector, inside = document) => [...inside.querySelectorAll(selector)];
@@ -85,9 +86,10 @@ document.body.append(news);
 for (const button of all('[data-copy]')) {
   let timer;
   button.addEventListener('click', async () => {
-    await navigator.clipboard.writeText(button.previousElementSibling.textContent.trimEnd());
+    const isCopied = await copy(button.previousElementSibling, {clipboard: navigator.clipboard, selection: getSelection()});
+    button.lastElementChild.textContent = isCopied ? 'Copied' : 'Selected';
     button.dataset.copied = '';
-    news.textContent = 'Copied';
+    news.textContent = isCopied ? 'Copied' : 'Not copied. The text is selected.';
     clearTimeout(timer);
     timer = setTimeout(() => {
       delete button.dataset.copied;

@@ -1,6 +1,5 @@
 # Sends new versions to npm's waiting area. Nobody can install them until the owner approves them on npmjs.com.
-# There is no key anywhere: npm trusts this one file. That is set up once per package on npmjs.com, under Settings,
-# Trusted publisher, GitHub Actions: navedux, slashtui, release.yml. Leave the permission to publish directly off.
+# There is no key anywhere: npm trusts this one file. CONTRIBUTING.md says how that is set up, and how the very first version goes.
 name: Release
 
 on: workflow_dispatch

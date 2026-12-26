@@ -292,6 +292,7 @@ export class LiveArea {
       this.release();
       return this.write(stream, data, rest);
     } else if (onlyCodes.test(text) && erases.test(text)) {
+      if (this.held) this.held = 'nothing yet'; // what's cleared before anyone saw it doesn't come later
       // Ink also clears when the window changes. We are waiting for the terminal then, and erase it ourselves.
       if (!this.frozen) this.draw(undefined);
     } else {

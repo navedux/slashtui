@@ -1,7 +1,8 @@
 import {Text} from 'ink';
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import {expect, test} from 'vitest';
 import {startApp} from '../src/app/render-app.js';
+import {useSession} from '../src/app/session.js';
 import {useFocusable, useKeys} from '../src/keys/hooks.js';
 import {makeTerm} from '../src/testing/index.js';
 import {keys, open, wait} from './app.js';
@@ -48,6 +49,21 @@ test('an app that ends before its first picture still says what it had to say, a
   await term.settle();
   expect(term.text()).toContain('that was all');
   expect(term.bytes().lastIndexOf('\x1b[?25h')).toBeGreaterThan(term.bytes().lastIndexOf('\x1b[?25l'));
+});
+
+test('a program that gets the terminal before the first picture keeps what it wrote', async () => {
+  const term = makeTerm(80, 24);
+  const Lender = () => {
+    const {lend} = useSession();
+    useEffect(() => void lend(async () => void term.stdout.write('the program says hello\r\n')), [lend]);
+    return <Text>the app</Text>;
+  };
+  const app = startApp(<Lender />, {stdout: term.stdout, stderr: term.stdout, stdin: term.stdin, env: {SLASHTUI_THEME: 'dark'}});
+  await wait(300);
+  await term.settle();
+  expect(term.text().trimEnd().split('\n')).toEqual(['the program says hello', 'the app']);
+  app.unmount();
+  await app.waitUntilExit();
 });
 
 test('an app that breaks in its first picture shows the error, and gives the cursor back', async () => {

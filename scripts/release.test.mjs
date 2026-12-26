@@ -1,5 +1,6 @@
 import {execFileSync, spawnSync} from 'node:child_process';
-import {existsSync, readdirSync, readFileSync} from 'node:fs';
+import {existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {describe, expect, test} from 'vitest';
 
@@ -44,6 +45,19 @@ describe('a release', () => {
       expect(read(path), path).not.toMatch(/\b(?:npm|pnpm|yarn) publish|NODE_AUTH_TOKEN|NPM_TOKEN|secrets\./);
     }
     expect(read('scripts/release.mjs')).toContain("'stage', 'publish'");
+  });
+
+  test('sends nothing that is not committed', () => {
+    // This one has a git, and no pnpm and no npx. So whatever happens, nothing can leave this computer.
+    const bin = mkdtempSync(join(tmpdir(), 'slashtui-git-'));
+    writeFileSync(join(bin, 'git'), '#!/bin/sh\necho " M README.md"\n', {mode: 0o755});
+    const {status, stderr} = spawnSync(process.execPath, [join(root, 'scripts/release.mjs'), '--send'], {env: {PATH: bin, HOME: bin}, encoding: 'utf8'});
+    expect(stderr).toBe('[error] Some changes are not committed. What goes to npm has to be in the repository first.\n');
+    expect(status).toBe(1);
+  });
+
+  test('runs every check before it packs, also when it starts on the owner\'s computer', () => {
+    expect(read('scripts/release.mjs')).toMatch(/'verify'[^]*'pack'/);
   });
 
   test.skipIf(!hasRuby)('waits for every check, starts by hand, and only from main', () => {

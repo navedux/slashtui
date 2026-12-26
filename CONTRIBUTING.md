@@ -69,7 +69,9 @@ Only the owner does this.
 2. On GitHub, open Actions, then Release, then Run workflow. It runs every check, and sends the versions npm doesn't have yet to npm's waiting area.
 3. On npmjs.com, open Staged Packages, look at what's inside, and approve `@slashtui/core` before `slashtui`. Until then nobody can install them.
 
-`node scripts/release.mjs` shows what would go, and sends nothing.
+When it stops halfway, approve what is waiting and run it again. `node scripts/release.mjs` shows what would go, and sends nothing.
+
+The very first version goes from the owner's computer, because npm can only trust a workflow for a package that exists: `npm login`, then `node scripts/release.mjs --send`. After that, each package gets a trusted publisher on npmjs.com, under Settings: GitHub Actions, `navedux`, `slashtui`, `release.yml`, without the permission to publish directly. npm forgets it when no release follows within two days, so set it up on the day of the next one.
 
 ## Licence
 
