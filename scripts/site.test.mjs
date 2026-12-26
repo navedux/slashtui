@@ -3,19 +3,21 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {afterAll, beforeAll, describe, expect, test} from 'vitest';
 import {markdownToHtml} from './markdown.mjs';
+import {themes} from '../packages/demo/dist/packages/demo/src/themes.js';
 import {keysInWords} from './pages.mjs';
 import {buildSite, isRecorded, serve} from './site.mjs';
 
 // Recordings take half a minute, so here every part has the same small one.
-const clip = columns => ({columns, rows: 2, text: ['<i>✓</i> a &lt; b', '<span class="c-accent">done</span>'], frames: [[0, 0, 0], [40, 1, 1]], still: 1});
-const recordings = {
-  clip: (_name, columns) => clip(columns),
-  rest: () => ({states: [{title: 'A list', small: ['on'], normal: ['one']}, {title: 'Nothing to choose', small: ['tw'], normal: ['two']}], log: {out: 'an <answer>\n', err: '[ok] work\n', code: 1}}),
-  looks: columns => ({columns, rows: 1, looks: {'slash rounded comfortable': ['look']}}),
-};
+const still = {rows: 2, screen: ['<i>✓</i> a &lt; b', '<span class="c-accent">done</span>']};
+const recorded = () => ({
+  small: still,
+  normal: still,
+  states: [{title: 'A list', small: ['on'], normal: ['one']}, {title: 'Nothing to choose', small: ['tw'], normal: ['two']}],
+  log: {out: 'an <answer>\n', err: '[ok] work\n', code: 1},
+});
 
 const folder = mkdtempSync(join(tmpdir(), 'slashtui-site-'));
-const {parts, guides} = buildSite(folder, recordings);
+const {parts, guides} = buildSite(folder, recorded);
 const read = path => readFileSync(join(folder, path), 'utf8');
 const pages = readdirSync(folder, {recursive: true}).filter(file => file.endsWith('.html'));
 const fileFor = path => [path, `${path}.html`, join(path, 'index.html')].map(one => join(folder, one)).find(file => existsSync(file) && !readdirOrNull(file));
@@ -31,7 +33,7 @@ const textIn = html => html.replaceAll(/<(script|style)\b[^]*?<\/\1>/g, '').repl
 
 test('every part and every guide has a page, and there is a start, a changelog and a page for wrong links', () => {
   for (const {name} of [...parts, ...guides]) expect(pages).toContain(`docs/${name}.html`);
-  expect(pages).toEqual(expect.arrayContaining(['index.html', 'changelog.html', '404.html']));
+  expect(pages).toEqual(expect.arrayContaining(['index.html', 'parts.html', 'changelog.html', '404.html']));
 });
 
 describe.each(pages)('%s', page => {
@@ -62,23 +64,23 @@ describe.each(pages)('%s', page => {
     const ids = Array.from(html.matchAll(/ id="([^"]+)"/g), ([, id]) => id);
     expect(ids.length).toBe(new Set(ids).size);
     // Code may say undefined, sentences and links may not.
-    expect(html.replaceAll(/<code\b[^]*?<\/code>/g, '')).not.toMatch(/undefined|\[object|NaN/);
+    expect(html.replaceAll(/<code\b[^]*?<\/code>| data-use="[^"]*"/g, '')).not.toMatch(/undefined|\[object|NaN/);
   });
 
   test('has a title, one heading of the first order, and says what it is about', () => {
-    expect(html).toMatch(/^<!doctype html>\n<html lang="en">/);
+    expect(html).toMatch(/^<!doctype html>\n<html lang="en" data-theme="slash">/);
     expect(html).toMatch(/<title>[^<]{5,70}<\/title>/);
     expect(html).toMatch(/<meta name="description" content="[^"]{20,}">/);
     expect(html.match(/<h1\b/g)).toHaveLength(1);
   });
 
   test('a copy button stands next to what it copies', () => {
-    for (const [, block] of html.matchAll(/<div class="copy">([^]*?)<\/div>/g)) {
+    for (const [, block] of html.matchAll(/<div class="copy(?: line)?">([^]*?)<\/div>/g)) {
       expect(block).toMatch(/^<(?:code|pre)\b/);
       expect(textIn(block).trim().length).toBeGreaterThan(8);
       expect(block.match(/<button type="button" class="js" data-copy/g)).toHaveLength(1);
     }
-    expect(html.split('data-copy').length).toBe(html.split('<div class="copy">').length);
+    expect(html.match(/data-copy/g)?.length).toBe(html.match(/<div class="copy(?: line)?">/g)?.length);
   });
 });
 
@@ -105,8 +107,9 @@ describe.each(parts)('the page of $name', part => {
     expect(text).toContain(part.log.replaceAll('`', ''));
   });
 
-  test('shows it at three widths, its states, and the way to its Markdown', () => {
-    expect(html).toContain(`data-clip="${part.name}"`);
+  test('shows it at three widths, in every theme, with its states and the way to its Markdown', () => {
+    expect(html).toContain(`data-part="${part.name}"`);
+    for (const {name} of themes) expect(html).toMatch(new RegExp(`<input type="radio"[^>]* value="${name}"`));
     for (const columns of [48, 80, 120]) expect(html).toMatch(new RegExp(`<input type="radio"[^>]* value="${columns}"`));
     expect(text).toContain('Nothing to choose');
     expect(html).toContain(`href="/docs/${part.name}.md"`);
@@ -114,8 +117,42 @@ describe.each(parts)('the page of $name', part => {
   });
 });
 
-test('the first page has every part, by name and by what it is for', () => {
-  const html = read('index.html');
+test('without its script a page still shows a picture of the part, and nothing to press that does nothing', () => {
+  const html = read('docs/select.html');
+  expect(html).toContain('<span class="c-accent">done</span>');
+  for (const [form] of html.matchAll(/<form\b[^>]*>/g)) expect(form).toContain('js');
+});
+
+test('says what it is and why, and never talks about something to pay for', () => {
+  const text = textIn(read('index.html'));
+  expect(text).toContain('a UI library for the terminal');
+  expect(text).toContain('free and open source.');
+  expect(text).toContain(`all ${parts.length} parts`);
+  for (const page of pages) expect(textIn(read(page))).not.toMatch(/\bslashui pro\b|\bpricing\b/i);
+});
+
+test('compares with git the way git looks, in its colours', () => {
+  const [, bare] = /<pre class="bare">([^]*?)<\/pre>/.exec(read('index.html'));
+  expect(bare).toContain('<span class="c-danger">-export async function charge(cart) {</span>');
+  expect(bare).toContain('<span class="c-success">+export async function charge(cart, tries = 1) {</span>');
+});
+
+test('a phone is told what works on a phone', () => {
+  for (const page of pages) for (const [, words, text] of read(page).matchAll(/<b class="(js[^"]*)">([^<]+)<\/b>/g)) if (/click|type/.test(text)) expect(words, `${text} on ${page}`).toContain('typed');
+  expect(read('docs/select.html')).toContain('use the keys under it.');
+});
+
+test('the way out it names is the one that works', () => {
+  expect(read('docs/split-pane.html')).toContain('Shift+Tab leaves it');
+  expect(read('docs/select.html')).toContain(' Tab leaves it');
+});
+
+test('a part page also has the code for the look someone picks', () => {
+  expect(read('docs/select.html')).toContain('data-theme-code');
+});
+
+test('one page has every part, by name and by what it is for', () => {
+  const html = read('parts.html');
   for (const {name, line} of parts) {
     expect(html).toContain(`href="/docs/${name}"`);
     expect(textIn(html)).toContain(line.replaceAll('`', ''));
@@ -123,12 +160,12 @@ test('the first page has every part, by name and by what it is for', () => {
 });
 
 test('the finders know the words people bring from the web', () => {
-  for (const page of ['index.html', 'docs/start.html']) for (const {name, words} of parts) expect(read(page)).toContain(`<a href="/docs/${name}" data-words="${words}">`);
+  for (const page of ['index.html', 'docs/start.html']) for (const {name, words} of parts) expect(read(page)).toMatch(new RegExp(`<li role="none" data-words="[^"]*${words.toLowerCase()}"><a role="option" [^>]*href="/docs/${name}">`));
 });
 
 test('what the script loads is there, and so is the picture on npm', () => {
   const loaded = Array.from(read('site.js').matchAll(/ from '\.\/([^']+)'/g), ([, file]) => file);
-  expect(loaded).toContain('player.js');
+  expect(loaded).toContain('code.js');
   for (const file of [...loaded, 'readme-light.svg', 'readme-dark.svg']) expect(existsSync(join(folder, file)), file).toBe(true);
 });
 
@@ -159,11 +196,11 @@ test('one old recording is enough to record again', () => {
   const isFresh = () => isRecorded([{name: 'select'}], clips, [source]);
   at(join(source, 'select.tsx'), 1000);
   expect(isFresh()).toBe(false); // nothing is there
-  const files = ['select', 'select-48', 'select-80', 'select-120', 'looks-48', 'looks-80'].map(name => join(clips, `${name}.json`));
+  const files = ['select', 'mark'].map(name => join(clips, `${name}.json`));
   for (const file of files) at(file, 2000);
   at(join(clips, 'a-part-that-is-gone.json'), 1);
   expect(isFresh()).toBe(true);
-  at(files[2], 999);
+  at(files[1], 999);
   expect(isFresh()).toBe(false);
 });
 

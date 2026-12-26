@@ -1,4 +1,4 @@
-// Plays every part's example in the terminal emulator and writes down what's on screen, for the website.
+// Plays every part's example in the terminal emulator and writes down its best moment, its states and its log, for the website.
 //   pnpm clips [part…] [--out folder]
 import {fork} from 'node:child_process';
 import {mkdirSync, readdirSync, writeFileSync} from 'node:fs';
@@ -11,8 +11,8 @@ const root = join(import.meta.dirname, '..');
 const {startApp} = await import('../packages/core/dist/src/app/render-app.js');
 const {keys, makeTerm, runAsLog} = await import('../packages/core/dist/src/testing/index.js');
 const {parts} = await import('../packages/demo/dist/packages/demo/src/parts.js');
-const {frames, themes} = await import('../packages/demo/dist/packages/demo/src/themes.js');
-const {probeOf, rowsAsHtml, screenAt, textOf} = await import('./cells.mjs');
+const {themes} = await import('../packages/demo/dist/packages/demo/src/themes.js');
+const {probeOf, rowsAsHtml, textOf} = await import('./cells.mjs');
 const {createElement: h} = createRequire(join(root, 'registry/package.json'))('react');
 
 const [slash] = themes;
@@ -26,7 +26,6 @@ function open(app, {columns, rows = 24, ...options}) {
   const running = startApp(app, {stdout: term.stdout, stderr: term.stdout, stdin: term.stdin, env}, {theme: probeOf(slash), ...options});
   return {
     press: bytes => void term.type(bytes),
-    written: () => term.bytes().length,
     async screen() {
       await new Promise(done => term.emulator.write('', done));
       const bytes = term.bytes();
@@ -48,74 +47,33 @@ const momentsOf = play =>
     return [...step].map(letter => ({press: letter, ms: 55}));
   });
 
+const cut = screen => screen.slice(0, screen.findLastIndex(row => textOf(row)) + 1);
 const ink = row => textOf(row).replaceAll(' ', '').length;
 const endMs = 1200;
 
-/** An example from its first moment to its last. */
+/** How high an example gets while it plays, and its screen at the fullest moment where it waits. */
 async function record(part, columns) {
-  const app = open(h(part.Demo), {columns, rows: part.fillsWindow ? 18 : 24, fullScreen: part.fillsWindow});
-  const text = [];
-  const known = new Map();
-  const frames = [];
-  let last = [];
-  let seen = 0;
-  let isOver = false;
-  let began = 0;
-  const look = async () => {
-    if (app.written() === seen) return;
-    seen = app.written();
-    const screen = await app.screen();
-    const now = Date.now();
-    if (frames.length === 0) {
-      if (!screen.some(Boolean)) return;
-      began = now;
-    }
-    const changes = screen.flatMap((row, y) => {
-      if (row === (last[y] ?? '')) return [];
-      if (!known.has(row)) known.set(row, text.push(row) - 1);
-      return [y, known.get(row)];
-    });
-    if (changes.length > 0 || frames.length === 0) frames.push([now - began, ...changes]);
-    last = screen;
-  };
-  const watching = (async () => {
-    while (!isOver) {
-      await look();
-      await wait(frameMs);
-    }
-  })();
-  // Where the play waits there is something to look at.
-  const rests = [];
-  for (const {press, ms} of momentsOf(part.play)) {
-    if (press) app.press(press);
-    await wait(ms);
-    if (!press) rests.push(frames.length - 1);
-  }
-  await wait(part.play.length > 0 ? endMs : 400);
-  isOver = true;
-  await watching;
-  await look();
-  await app.stop();
-
-  const clip = {columns, rows: last.length, text, frames, still: 0};
-  if (screenAt(clip, frames.length - 1).join('\n') !== last.join('\n')) throw new Error(`${part.name} at ${columns} columns: the recording doesn't end like the screen did`);
-  rests.push(frames.length - 1);
-
-  // As high as its highest moment, and still on the fullest one where it waited.
-  let height = 1;
+  const app = open(h(part.Demo, part.options), {columns, rows: part.fillsWindow ? 18 : 40, fullScreen: part.fillsWindow});
+  const best = {rows: 1, screen: []};
   let most = -1;
-  for (const i of frames.keys()) {
-    const screen = screenAt(clip, i);
-    height = Math.max(height, screen.findLastIndex(row => textOf(row)) + 1);
+  const look = async isRest => {
+    const screen = cut(await app.screen());
+    best.rows = Math.max(best.rows, screen.length);
     const full = screen.reduce((sum, row) => sum + ink(row), 0);
-    if (rests.includes(i) && full > most) [most, clip.still] = [full, i];
+    if (isRest && full > most) [most, best.screen] = [full, screen];
+  };
+  for (const {press, ms} of momentsOf(part.play.length > 0 ? [...part.play, endMs] : [400])) {
+    if (press) app.press(press);
+    for (let left = ms; left > 0; left -= frameMs) {
+      await wait(Math.min(left, frameMs));
+      await look(false);
+    }
+    await look(!press); // where a play waits there is something to look at
   }
-  clip.rows = height;
-  clip.frames = frames.map(([ms, ...changes]) => [ms, ...changes.filter((_, i) => changes[i - (i % 2)] < height)]);
-  return clip;
+  await app.stop();
+  return best;
 }
 
-const cut = screen => screen.slice(0, screen.findLastIndex(row => textOf(row)) + 1);
 /** What a phone has room for, and what a normal window is. */
 const twoWidths = [48, 80];
 
@@ -144,77 +102,47 @@ async function statesOf(name) {
   );
 }
 
-/** The agent's screen at its first question, in every frame and both densities. Themes that differ only in colours share a picture. */
-async function recordLooks(columns) {
-  const looks = {};
-  const others = themes.filter(theme => Object.values(theme.dark).some(([color]) => typeof color === 'string' && !color.startsWith('#')));
-  const {Demo, play} = parts.find(({name}) => name === 'agent-turn');
-  await Promise.all(
-    [slash, ...others].flatMap(theme =>
-      frames.flatMap(border =>
-        ['comfortable', 'compact'].map(async density => {
-          const app = open(h(Demo), {columns, theme: probeOf({...theme, border}), density});
-          for (const {press, ms} of momentsOf(play.slice(0, 2))) {
-            if (press) app.press(press);
-            await wait(ms);
-          }
-          await wait(8000);
-          looks[`${theme.name} ${border} ${density}`] = await app.screen();
-          await app.stop();
-        }),
-      ),
-    ),
-  );
-  const rows = Math.max(...Object.values(looks).map(screen => cut(screen).length));
-  save(`looks-${columns}`, {columns, rows, looks: Object.fromEntries(Object.entries(looks).map(([name, screen]) => [name, screen.slice(0, rows)]))});
-}
-
 const {values, positionals} = parseArgs({allowPositionals: true, options: {out: {type: 'string', default: join(root, 'apps/docs/clips')}, job: {type: 'string'}}});
-const wanted = parts.filter(({name}) => positionals.length === 0 || positionals.includes(name));
-const save = (name, content) => writeFileSync(join(values.out, `${name}.json`), JSON.stringify(content));
+/** The name at the top of the website is a part too. */
+const all = [...parts, {...parts.find(({name}) => name === 'dot-title'), name: 'mark', options: {children: 'slashui'}}];
+const wanted = all.filter(({name}) => positionals.length === 0 || positionals.includes(name));
 /** A few at a time: most of the work is waiting. */
-const each = (count, all, run) => {
-  const left = [...all];
+const each = (count, jobs, run) => {
+  const left = [...jobs];
   return Promise.all(
     Array.from({length: count}, async () => {
       for (let next = left.shift(); next; next = left.shift()) await run(next);
     }),
   );
 };
-const lasts = ({play}) => momentsOf(play).reduce((sum, {ms}) => sum + ms, 0);
 
-if (values.job === 'rest') {
-  const [part] = wanted;
+if (values.job) {
+  const part = all.find(({name}) => name === values.job);
   // Six seconds are enough for the longest one. Many never end by themselves.
-  const [states, {out, err, code}] = await Promise.all([statesOf(part.name), runAsLog(h(part.Demo), {ms: 6000})]);
-  save(part.name, {states, log: {out, err, code: code ?? 0}});
-} else if (values.job === 'looks') {
-  await Promise.all(twoWidths.map(recordLooks));
-} else if (values.job) {
-  await each(20, wanted.toSorted((a, b) => lasts(b) - lasts(a)), async part => save(`${part.name}-${values.job}`, await record(part, Number(values.job))));
+  const [stills, states, {out, err, code}] = await Promise.all([Promise.all(twoWidths.map(columns => record(part, columns))), statesOf(part.name), runAsLog(h(part.Demo, part.options), {ms: 6000})]);
+  writeFileSync(join(values.out, `${part.name}.json`), JSON.stringify({small: stills[0], normal: stills[1], states, log: {out, err, code: code ?? 0}}));
 } else {
-  const unknown = positionals.filter(name => !parts.some(part => part.name === name));
+  const unknown = positionals.filter(name => !all.some(part => part.name === name));
   if (unknown.length > 0) {
     console.error(`No part is called ${unknown.join(' or ')}`);
     process.exit(1);
   }
   mkdirSync(values.out, {recursive: true});
   const began = Date.now();
-  let failed = 0;
-  const run = (job, names) =>
+  const failed = [];
+  // Each part on its own, because a process has only one exit code.
+  await each(14, wanted, ({name}) =>
     new Promise(done => {
-      fork(import.meta.filename, [...names, '--out', values.out, '--job', job]).on('exit', code => {
-        if (code !== 0) failed++;
+      fork(import.meta.filename, ['--out', values.out, '--job', name]).on('exit', code => {
+        if (code !== 0) failed.push(name);
         done();
       });
-    });
-  await Promise.all([
-    each(3, ['48', '80', '120'], width => run(width, positionals)),
-    // Each part on its own, because a process has only one exit code.
-    each(14, wanted, ({name}) => run('rest', [name])),
-    wanted.length === parts.length && run('looks', []),
-  ]);
-  if (failed > 0) process.exit(1);
+    }),
+  );
+  if (failed.length > 0) {
+    console.error(`Not recorded: ${failed.join(', ')}`);
+    process.exit(1);
+  }
   console.log(`${wanted.length} parts recorded in ${((Date.now() - began) / 1000).toFixed(0)}s, in ${values.out}`);
 }
 process.exit(0);

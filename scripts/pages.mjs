@@ -82,11 +82,13 @@ function scriptOf(name) {
 /** The same example for a file next to `components`, which is where people paste it. */
 const pasted = code => code.replace(/^\/\/ slashtui .+\n/, '').replaceAll("from '../", "from './components/slashtui/");
 
-/** Where a part's own piece starts in its example, up to its end. */
-export function pieceOf(name, title) {
+/** A part's own piece of its example. Some files have no component with the part's name, so then it's another one from the file. */
+export function pieceOf(name, title, others = []) {
   const source = read(`registry/examples/${name}.tsx`);
+  const demo = source.indexOf(`export function ${title}Demo`);
+  title = [title, ...others].find(one => new RegExp(`<${one}[\\s<>]`).test(source));
   const isPart = new RegExp(`<${title}(?=[\\s<>])`, 'g');
-  isPart.lastIndex = source.indexOf(`export function ${title}Demo`);
+  isPart.lastIndex = demo;
   const start = (isPart.exec(source) ?? isPart.exec(source)).index; // some have it in a helper above
   let depth = 0;
   let end = source.indexOf(`<${title}`, start) + title.length + 1;
@@ -115,7 +117,7 @@ function pageOf({name, title, description, categories: [group], meta}) {
   const demo = `components/slashtui/examples/${name}-demo.tsx`;
   const file = `./components/slashtui/${name}.js`;
   const start = `import {renderApp} from '@slashtui/core';\nimport {${title}} from '${file}';\n\nrenderApp(<${title} />);\n`;
-  const used = isBlock ? `import {${title}} from '${file}';` : /^import \{.+\} from '\.\.\/ui\/[a-z-]+\.js';$/m.exec(read(`registry/examples/${name}.tsx`).split('\n').filter(text => text.includes(`/${name}.js'`)).join('\n'))[0].replace(`../ui/${name}.js`, file);
+  const used = isBlock ? `import {${title}} from '${file}';` : /^import \{.+\} from '\.\.\/ui\/[a-z-]+\.js';$/m.exec(read(`registry/examples/${name}.tsx`).split('\n').filter(text => text.includes(`/${name}.js'`)).join('\n'))[0].replace(`../ui/${name}.js`, file).replaceAll(/, type \w+|type \w+, /g, '');
   return {
     name,
     title,
@@ -125,7 +127,7 @@ function pageOf({name, title, description, categories: [group], meta}) {
     more: more.join(' '),
     words: meta.words,
     use: used,
-    ...(!isBlock && {piece: pieceOf(name, title)}),
+    ...(!isBlock && {piece: pieceOf(name, title, components.map(one => one.name))}),
     example: isBlock ? {code: start} : {code: pasted(runnable(name, title)), add: addCommand(`${name}-demo`), run: `npx tsx ${demo}`},
     components,
     types: typesFor(components.flatMap(({props}) => props.map(({type}) => type)), known),

@@ -1,254 +1,412 @@
-// Playing, copying, finding and switching. Without this file every page still says and shows everything.
+// Running the parts, changing them, copying and finding. Without this file every page still says and shows everything.
+import {fillIn, themeCode} from './code.js';
 import {copy} from './copy.js';
-import {playerFor} from './player.js';
 
 const all = (selector, inside = document) => [...inside.querySelectorAll(selector)];
 const one = (selector, inside = document) => inside.querySelector(selector);
-const wantsStill = matchMedia('(prefers-reduced-motion: reduce)');
-const isSmall = matchMedia('(max-width: 640px)');
+const page = document.documentElement;
 
-const loaded = new Map();
-const load = name => {
-  if (!loaded.has(name)) loaded.set(name, fetch(`/clips/${name}.json`).then(response => response.json()));
-  return loaded.get(name);
+const status = one('.sr[role="status"]');
+/** Says it to someone who can't see it change. */
+const tell = text => {
+  status.textContent = '';
+  requestAnimationFrame(() => {
+    status.textContent = text;
+  });
 };
 
-// --- playing ---
+/** What the browser remembers for us, if it does. */
+const stored = {
+  get(name) {
+    try {
+      return JSON.parse(localStorage.getItem(name));
+    } catch {
+      return null;
+    }
+  },
+  set(name, value) {
+    try {
+      localStorage.setItem(name, JSON.stringify(value));
+    } catch {}
+  },
+};
 
-const words = {still: 'Play', playing: 'Pause', paused: 'Play', over: 'Play again'};
+let engine;
+/** The kit itself. It's as big as a picture, so it comes when something is about to run. */
+const kit = () => (engine ??= import('/live/live.js'));
 
-/** A screen, and the button next to it. */
-function playerOn(screen, button) {
-  let clip;
-  let isInView = false;
-  const player = playerFor({
-    clear: rows => screen.replaceChildren(...Array.from({length: rows}, () => Object.assign(document.createElement('div'), {textContent: ' '}))),
-    draw: (row, html) => {
-      screen.children[row].innerHTML = html || ' ';
-    },
-    say: state => {
-      button.textContent = words[state];
-    },
-  });
-  const tell = () => player.see(isInView && !document.hidden);
-  document.addEventListener('visibilitychange', tell);
-  button.addEventListener('click', () => clip && player.press());
-  return {
-    /** Another recording. It stands still for someone who asked for less motion, and the button plays it. */
-    show(next, {play}) {
-      clip = next;
-      screen.style.setProperty('--columns', clip.columns);
-      button.hidden = clip.frames.length < 2;
-      player.show(clip);
-      if (play && !button.hidden && !wantsStill.matches) player.play();
-    },
-    /** Runs `onFirst` the first time someone can see it. */
-    watch(onFirst) {
-      new IntersectionObserver(
-        entries => {
-          isInView = entries.at(-1).isIntersecting;
-          tell();
-          if (!isInView) return;
-          onFirst?.();
-          onFirst = undefined;
-        },
-        {threshold: 0.4},
-      ).observe(screen);
-    },
-  };
-}
+// --- the look of everything ---
 
-for (const figure of all('[data-clip]')) {
-  const columns = isSmall.matches ? 48 : 80;
-  const screen = one(columns === 48 ? '.small' : '.normal', figure);
-  one(columns === 48 ? '.normal' : '.small', figure).remove();
-  screen.classList.remove('small', 'normal');
-  const player = playerOn(screen, one('[data-play]', figure));
-  let chosen;
-  const play = async columns => {
-    chosen = columns;
-    const clip = await load(`${figure.dataset.clip}-${columns}`);
-    if (chosen === columns) player.show(clip, {play: true});
-  };
-  player.watch(() => play(columns));
+const usualLook = {theme: 'slash', border: 'none', spinner: 'dots', density: 'comfortable'};
+let look = {...usualLook, ...stored.get('look')};
+const forKit = ({theme, accent, border, spinner, density}) => ({theme, accent: accent || undefined, border, spinner, density});
+const themeNames = all('[data-look] [name="theme"]').map(({value}) => value);
 
-  const widths = one('.choices', figure);
-  if (!widths) continue;
-  one(`[value="${columns}"]`, widths).checked = true;
-  widths.addEventListener('change', ({target}) => play(target.value));
-}
-
-// --- copying ---
-
-const news = Object.assign(document.createElement('p'), {className: 'skip'});
-news.setAttribute('role', 'status');
-document.body.append(news);
-for (const button of all('[data-copy]')) {
-  let timer;
-  button.addEventListener('click', async () => {
-    const isCopied = await copy(button.previousElementSibling, {clipboard: navigator.clipboard, selection: getSelection()});
-    button.lastElementChild.textContent = isCopied ? 'Copied' : 'Selected';
-    button.dataset.copied = '';
-    news.textContent = isCopied ? 'Copied' : 'Not copied. The text is selected.';
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      delete button.dataset.copied;
-      news.textContent = '';
-    }, 1500);
-  });
-}
-
-// --- what scrolls sideways can be reached with the keyboard, and what doesn't is no stop on the way ---
-
-const markWide = () => {
-  for (const box of all('.screen, pre')) {
-    if (box.scrollWidth > box.clientWidth) box.tabIndex = 0;
-    else box.removeAttribute('tabindex');
+async function setLook(change) {
+  look = {...look, ...change};
+  // Another accent changes its shades too, and the kit works those out.
+  look.colors = {};
+  if (look.accent) {
+    const {dark} = (await kit()).themeOf(forKit(look));
+    for (const [role, [color]] of Object.entries(dark)) if (String(color).startsWith('#')) look.colors[`--${role}`] = color;
   }
-};
-markWide();
-addEventListener('resize', markWide);
+  page.removeAttribute('style');
+  page.dataset.theme = look.theme;
+  for (const [name, color] of Object.entries(look.colors)) page.style.setProperty(name, color);
+  stored.set('look', look);
+  showLook();
+  for (const demo of demos) demo.setLook();
+}
 
-// --- dark and light ---
+function showLook() {
+  for (const label of all('[data-theme-name]')) label.textContent = `[${look.theme.replace('-', ' ')}]`;
+  for (const input of all('[data-look] input')) input.checked = input.value === (look[input.name] ?? '');
+  for (const pre of all('[data-theme-code]')) showCode(pre, themeCode({...look, accent: look.accent || undefined}));
+  // On the page of a part, the code for the look is only there once it's another one.
+  const isOwn = look.accent || Object.entries(usualLook).some(([name, value]) => look[name] !== value);
+  for (const place of all('[data-own-look]')) place.hidden = !isOwn;
+}
 
-const scheme = one('.scheme');
-const systemIsDark = matchMedia('(prefers-color-scheme: dark)');
-const system = () => (systemIsDark.matches ? 'dark' : 'light');
-const kept = {
-  get: () => {
+/** Code with the kit's own colours for it. */
+async function showCode(pre, code) {
+  const {codeLines} = await kit();
+  const lines = codeLines(code, 'tsx').flatMap((line, i) => [
+    ...(i > 0 ? ['\n'] : []),
+    ...line.map(({text, tone}) => (tone ? Object.assign(document.createElement('span'), {className: `c-${tone}`, textContent: text}) : text)),
+  ]);
+  pre.firstElementChild.replaceChildren(...lines);
+}
+
+const nextTheme = async () => {
+  const names = themeNames.length > 0 ? themeNames : ['slash', 'midnight', 'paper', 'tokyo-night', 'catppuccin', 'gruvbox', 'nord', 'commander', 'phosphor', 'high-contrast'];
+  await setLook({theme: names[(names.indexOf(look.theme) + 1) % names.length], accent: ''});
+  tell(`Theme: ${look.theme}`);
+};
+
+const any = list => list[Math.floor(Math.random() * list.length)];
+const shuffle = () => {
+  const values = name => all(`[data-look] [name="${name}"]`).map(({value}) => value);
+  return setLook({theme: any(values('theme').filter(name => name !== look.theme)), accent: any(values('accent')), border: any(values('border')), spinner: any(values('spinner'))});
+};
+
+// --- parts that run ---
+
+const wantsStill = matchMedia('(prefers-reduced-motion: reduce)');
+let isStill = wantsStill.matches || stored.get('still') === true;
+/** Bigger text than this looks like a poster and not like a terminal. */
+const most = 15;
+
+function demoOn(element) {
+  const {dataset} = element;
+  const canvas = document.createElement('canvas');
+  const takesKeys = 'takesKeys' in dataset;
+  const [small, normal] = dataset.rows.split(' ').map(Number);
+  let options = JSON.parse(dataset.options ?? '{}');
+  let app;
+  let isStarting = false;
+  let isInView = false;
+  // Someone who asked for less motion keeps the picture until they change or press something.
+  let isAsked = false;
+  let isBroken = false;
+  const showPicture = () => {
+    canvas.remove();
+    delete dataset.live;
+  };
+
+  const measure = () => {
+    const width = element.clientWidth;
+    const columns = Number(dataset.columns) || (width < 560 ? 48 : 80);
+    // How wide the letters of the name are, in cells.
+    const letters = columns === 48 ? 43 : 67;
+    canvas.style.setProperty('--letters', letters);
+    // The name at the top fills its place, without the empty cells around it.
+    const size = 'fill' in dataset ? width / letters / 0.6 : Math.min(most, width / (Number(dataset.most) || columns) / 0.6);
+    return {columns, size, rows: columns === 48 ? small : columns === 80 ? normal : 1};
+  };
+  /** The line under a part is as wide as its window, and says how big that is. */
+  const showSize = rows => {
+    const {columns, size} = measure();
+    element.style.setProperty('--wide', `${columns * size * 0.6}px`);
+    element.dataset.size = `${columns} × ${rows}`;
+  };
+  // Someone who can't see it hears what a key did, once they stop pressing.
+  let speaking;
+  const speak = given => {
+    clearTimeout(speaking);
+    speaking = setTimeout(() => {
+      const words = hasFocus() && app?.said(given);
+      if (words) tell(words.slice(0, 600));
+    }, 300);
+  };
+  const hasFocus = () => document.activeElement === element;
+  const isWanted = () => hasFocus() || (isInView && !document.hidden && (!isStill || isAsked));
+
+  const begin = () => {
+    app.start();
+    speak({all: true});
+  };
+
+  async function check() {
+    if (!isWanted()) {
+      const last = app;
+      app = undefined;
+      last?.stop();
+      return;
+    }
+    if (app || isStarting || isBroken) return;
+    isStarting = true;
     try {
-      return localStorage.getItem('scheme');
-    } catch {}
-  },
-  set: value => {
-    try {
-      if (value) localStorage.setItem('scheme', value);
-      else localStorage.removeItem('scheme');
-    } catch {}
+      const {mount} = await kit();
+      const next = await mount(canvas, {
+        part: dataset.part,
+        ...measure(),
+        options,
+        look: forKit(look),
+        still: isStill,
+        onChange({rows}) {
+          showSize(rows);
+          if ('live' in dataset) return;
+          element.append(canvas);
+          dataset.live = '';
+        },
+        onLeave: () => element.blur(),
+        onFail(error) {
+          console.error(error);
+          showPicture();
+          isBroken = true;
+        },
+      });
+      app = next;
+      if (hasFocus()) begin();
+    } catch (error) {
+      console.error(error); // the picture stays
+      return;
+    } finally {
+      isStarting = false;
+    }
+    if (!isWanted()) check();
+  }
+
+  let last = '';
+  new ResizeObserver(() => {
+    const next = measure();
+    const now = `${next.columns} ${next.size}`;
+    if (now === last) return;
+    last = now;
+    showSize(next.rows);
+    app?.setColumns(next.columns, next.size, next.rows);
+  }).observe(element);
+  new IntersectionObserver(
+    entries => {
+      isInView = entries.at(-1).isIntersecting;
+      check();
+    },
+    {rootMargin: '120px 0px'},
+  ).observe(element);
+  document.addEventListener('visibilitychange', check);
+
+  if (takesKeys) {
+    element.addEventListener('focus', () => {
+      if (app) begin();
+      else check();
+    });
+    element.addEventListener('blur', () => {
+      app?.leave();
+      check();
+    });
+    element.addEventListener('keydown', event => {
+      // Tab always gets someone out. Only two panes need it, and there Shift+Tab does.
+      if (event.key === 'Tab' && (dataset.part !== 'split-pane' || event.shiftKey)) return;
+      if (!app?.key(event)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      speak();
+    });
+  }
+
+  const ask = () => {
+    isAsked = true;
+    return check();
+  };
+  return {
+    element,
+    check,
+    async press(name) {
+      element.focus({preventScroll: true});
+      for (let i = 0; !app && i < 100; i++) await new Promise(done => setTimeout(done, 50));
+      app?.press(name);
+      speak();
+    },
+    setLook() {
+      if (app) app.setLook(forKit(look));
+      else ask();
+    },
+    setOptions(next) {
+      options = next;
+      if (app) app.setOptions(next);
+      else ask();
+    },
+    setColumns(columns, {isSliding = false} = {}) {
+      dataset.columns = columns;
+      const next = measure();
+      last = `${next.columns} ${next.size}`;
+      if (app) app.setColumns(next.columns, next.size, isSliding ? undefined : next.rows);
+      else ask();
+    },
+    /** Motion was stopped, or may start again. */
+    async restart() {
+      const last = app;
+      app = undefined;
+      await last?.stop();
+      if (isStill) showPicture();
+      check();
+    },
+  };
+}
+
+const demos = all('.demo[data-part]').map(demoOn);
+const demoIn = element => demos.find(demo => element?.contains(demo.element));
+
+// --- choosing ---
+
+/** `true`, `5` and `dots` all come out of a page as text. */
+const valueOf = ({type, value}) => (type === 'text' ? value : value === 'true' ? true : value === 'false' ? false : value !== '' && !Number.isNaN(Number(value)) ? Number(value) : value);
+
+function changeOwn(form) {
+  const chosen = Object.fromEntries(all('input', form).filter(input => input.name !== 'columns' && (input.type === 'text' || input.checked)).map(input => [input.name, valueOf(input)]));
+  demoIn(form.closest('article')).setOptions(chosen);
+  const pre = one('[data-use]');
+  showCode(pre, fillIn(pre.dataset.use, chosen));
+}
+
+addEventListener('input', ({target}) => {
+  if (target.type === 'range') {
+    const [demo] = demos.filter(({element}) => 'ruler' in element.dataset);
+    showRuler(target);
+    demo.setColumns(Number(target.value), {isSliding: true});
+  } else if (target.name === 'columns') demoIn(target.closest('article')).setColumns(target.value);
+  else if (target.closest('[data-own]')) changeOwn(target.closest('[data-own]'));
+  else if (target.closest('[data-look]')) setLook({[target.name]: target.value, ...(target.name === 'theme' && {accent: ''})});
+  else if (target.name === 'kind') for (const card of all('[data-kind]')) card.hidden = target.value !== '' && card.dataset.kind !== target.value;
+  else for (const turn of all(`[data-turn="${target.name}"]`)) turn.classList.toggle('later', turn.dataset.value !== target.value);
+});
+addEventListener('submit', event => event.preventDefault());
+
+function showRuler(input) {
+  const ruler = input.closest('.ruler');
+  // The end of the bar is where the window ends.
+  ruler.style.setProperty('--at', `${(input.value / input.max) * 100}%`);
+  one('output', ruler).textContent = input.value;
+}
+/** Where someone puts the pointer on the ruler is where the window should end, whatever a slider thinks. */
+function slideTo(event) {
+  const input = event.currentTarget;
+  const {left, width} = input.getBoundingClientRect();
+  input.value = Math.round(((event.clientX - left) / width) * input.max);
+  input.dispatchEvent(new Event('input', {bubbles: true}));
+}
+for (const input of all('.ruler input')) {
+  // A phone has room for fewer columns before the text gets too small.
+  if (innerWidth < 700) Object.assign(input, {max: 64, value: 48});
+  const [demo] = demos.filter(({element}) => 'ruler' in element.dataset);
+  demo.element.dataset.most = input.max;
+  demo.element.dataset.columns = input.value;
+  showRuler(input);
+  input.addEventListener('pointerdown', event => {
+    event.preventDefault();
+    input.focus({preventScroll: true});
+    input.setPointerCapture(event.pointerId);
+    slideTo(event);
+  });
+  input.addEventListener('pointermove', event => input.hasPointerCapture(event.pointerId) && slideTo(event));
+}
+
+// --- buttons ---
+
+const find = one('.find');
+const word = one('input', find);
+const rows = all('li', find);
+let at = 0;
+function showFound() {
+  const asked = word.value.trim().toLowerCase();
+  for (const row of rows) row.hidden = !row.dataset.words.includes(asked);
+  const found = rows.filter(row => !row.hidden);
+  at = Math.max(0, Math.min(at, found.length - 1));
+  for (const row of rows) one('a', row).setAttribute('aria-selected', String(row === found[at]));
+  if (found[at]) word.setAttribute('aria-activedescendant', one('a', found[at]).id);
+  else word.removeAttribute('aria-activedescendant');
+  one('p', find).textContent = found.length > 0 ? '' : 'nothing with that name. try "chart" or "agent".';
+  found[at]?.scrollIntoView({block: 'nearest'});
+  return found[at];
+}
+function openFind() {
+  word.value = '';
+  at = 0;
+  find.showModal();
+  showFound();
+}
+word.addEventListener('input', () => {
+  at = 0;
+  showFound();
+});
+word.addEventListener('keydown', event => {
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    event.preventDefault();
+    at += event.key === 'ArrowDown' ? 1 : -1;
+    showFound();
+  } else if (event.key === 'Enter' && !event.isComposing) {
+    const row = showFound();
+    if (row) one('a', row).click();
+  }
+});
+find.addEventListener('click', event => event.target === find && find.close());
+
+const showStill = () => {
+  for (const button of all('[data-do="still"]')) button.setAttribute('aria-pressed', String(isStill));
+};
+const jobs = {
+  theme: nextTheme,
+  find: openFind,
+  shuffle,
+  still() {
+    isStill = !isStill;
+    stored.set('still', isStill);
+    showStill();
+    tell(isStill ? 'Motion is off' : 'Motion is on');
+    for (const demo of demos) demo.restart();
   },
 };
-const showScheme = value => {
-  // Everything at once: a link that still fades would be dark on dark for a moment.
-  document.documentElement.classList.add('switching');
-  document.documentElement.style.colorScheme = value ?? '';
-  requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('switching')));
-  one(`[value="${value ?? system()}"]`, scheme).checked = true;
-};
-showScheme(kept.get());
-systemIsDark.addEventListener('change', () => showScheme(kept.get()));
-scheme.addEventListener('change', ({target}) => {
-  // The same as the system's is no choice: then it follows that again.
-  const value = target.value === system() ? undefined : target.value;
-  kept.set(value);
-  showScheme(value);
+
+addEventListener('click', async ({target}) => {
+  const button = target.closest?.('button');
+  if (!button) return;
+  if ('copy' in button.dataset) {
+    const isCopied = await copy(one('code', button.parentElement), {clipboard: navigator.clipboard, selection: getSelection()});
+    if (!isCopied) return tell('Press ctrl+c to copy it');
+    button.dataset.done = '';
+    tell('Copied');
+    setTimeout(() => delete button.dataset.done, 1500);
+  } else if (button.dataset.key) demoIn(button.closest('.stage') ?? button.closest('article'))?.press(button.dataset.key);
+  else jobs[button.dataset.do]?.();
+});
+// A press on a key of the page must not take the keys away from the part.
+addEventListener('pointerdown', event => event.target.closest?.('.key') && event.preventDefault());
+
+addEventListener('keydown', event => {
+  const {key, target} = event;
+  if ((event.metaKey || event.ctrlKey) && key.toLowerCase() === 'k') {
+    event.preventDefault();
+    return find.open ? find.close() : openFind();
+  }
+  if (event.metaKey || event.ctrlKey || event.altKey || find.open || /^(?:text|search)$/.test(target.type)) return;
+  if (key === '/') {
+    event.preventDefault();
+    openFind();
+  } else if (key.toLowerCase() === 't') nextTheme();
 });
 
-// --- finding: / goes to the field, the arrows move, Enter opens ---
-
-for (const box of all('[data-list]')) {
-  const form = one('.find', box);
-  const input = one('input', form);
-  const links = all('li a', box);
-  const texts = new Map(links.map(link => [link, `${link.textContent} ${link.dataset.words ?? ''} ${link.closest('ul').previousElementSibling.textContent}`.toLowerCase()]));
-  const shown = () => links.filter(link => !link.parentElement.hidden);
-  /** What Enter opens. Beside a preview it has the pointer. */
-  const next = () => shown().find(link => link.matches('[data-current]')) ?? shown()[0];
-  const find = () => {
-    const wanted = input.value.toLowerCase().split(/\s+/).filter(Boolean);
-    for (const link of links) link.parentElement.hidden = !wanted.every(word => texts.get(link).includes(word));
-    for (const group of all('ul', box)) group.hidden = group.previousElementSibling.hidden = all('li', group).every(item => item.hidden);
-    one('.none', box).hidden = shown().length > 0;
-    if (wanted.length > 0 && shown().length > 0) box.dispatchEvent(new CustomEvent('found', {detail: shown()[0]}));
-  };
-  input.addEventListener('input', find);
-  form.addEventListener('submit', event => {
-    event.preventDefault();
-    next()?.click();
-  });
-  box.addEventListener('keydown', event => {
-    const places = [input, ...shown()];
-    const at = places.indexOf(document.activeElement);
-    const by = {ArrowDown: 1, ArrowUp: -1}[event.key];
-    if (event.key === 'Escape' && input.value) {
-      input.value = '';
-      find();
-      input.focus();
-    } else if (by && at !== -1 && places[at + by]) places[at + by].focus();
-    else return;
-    event.preventDefault();
-  });
-  document.addEventListener('keydown', event => {
-    if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey || event.target.matches('input, textarea')) return;
-    event.preventDefault();
-    input.focus();
-  });
-}
-// Only the list, and never the page: under the text of a narrow window it doesn't scroll by itself.
-for (const here of all('.list [aria-current]')) {
-  const box = here.closest('.list');
-  if (here.offsetTop > box.clientHeight - 60) box.scrollTop = here.offsetTop - box.clientHeight / 2;
-}
-
-// --- the preview beside the list, like in `npx slashtui` ---
-
-const preview = one('[data-preview]');
-if (preview) {
-  const box = one('#parts [data-list]');
-  const screen = one('.screen', preview);
-  const player = playerOn(screen, one('[data-play]', preview));
-  player.watch();
-  const [title, line, command] = [one('h3 a', preview), one('p', preview), one('.copy code', preview)];
-  let current;
-  let isAsked = false; // someone pointed at the current one, and not only the finder
-  const stand = async (link, play) => {
-    if (link === current && (isAsked || !play)) return;
-    isAsked = play;
-    current?.removeAttribute('data-current');
-    current = link;
-    link.dataset.current = '';
-    const name = link.getAttribute('href').split('/').at(-1);
-    const clip = await load(`${name}-80`);
-    if (link !== current) return;
-    Object.assign(title, {href: link.href, textContent: one('span', link).textContent});
-    line.innerHTML = one('small', link).innerHTML;
-    command.textContent = command.textContent.replace(/[a-z-]+(?=\.json$)/, name);
-    screen.setAttribute('aria-label', `${title.textContent} in a terminal`);
-    player.show(clip, {play});
-  };
-  const linkOf = ({target}) => target.closest('li a');
-  box.addEventListener('focusin', event => linkOf(event) && stand(linkOf(event), true));
-  box.addEventListener('found', ({detail}) => stand(detail, false));
-  // A pointer on its way to somewhere else changes nothing, and neither does a list that moves under a resting one.
-  let pointed;
-  let timer;
-  const point = link => {
-    if (link === pointed) return;
-    pointed = link;
-    clearTimeout(timer);
-    if (link) timer = setTimeout(stand, 100, link, true);
-  };
-  box.addEventListener('pointermove', event => event.pointerType === 'mouse' && point(linkOf(event)));
-  box.addEventListener('pointerleave', () => point(null));
-  // Only what plays at the top of the page starts by itself. This is the second one, and it waits.
-  stand(all('li a', box)[1], false);
-}
-
-// --- one screen in every look ---
-
-const form = one('[data-look]');
-if (form) {
-  const section = one('#look');
-  const figure = one('.player', section);
-  const columns = isSmall.matches ? 48 : 80;
-  const screen = one(isSmall.matches ? '.small' : '.normal', figure);
-  form.addEventListener('change', async () => {
-    const look = Object.fromEntries(new FormData(form));
-    const {looks} = await load(`looks-${columns}`);
-    const rows = looks[`${look.theme} ${look.frame} ${look.density}`] ?? looks[`slash ${look.frame} ${look.density}`];
-    figure.dataset.theme = look.theme;
-    screen.innerHTML = rows.map(row => `<div>${row || ' '}</div>`).join('');
-    for (const code of all('[data-says]', section)) code.hidden = code.dataset.says !== (look.theme === 'slash' ? 'slash' : 'theme');
-    for (const word of all('[data-frame]', section)) word.textContent = look.frame;
-    for (const word of all('[data-density]', section)) word.textContent = look.density;
-  });
-}
+showLook();
+showStill();
+const here = one('.list [aria-current]');
+const list = here?.closest('.list');
+if (list && here.offsetTop > list.clientHeight - 80) list.scrollTop = here.offsetTop - 200;

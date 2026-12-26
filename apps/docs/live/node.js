@@ -141,6 +141,26 @@ export const process = Object.assign(new EventEmitter(), {
 });
 export const {argv, cwd, env, nextTick, platform, stderr, stdin, stdout} = process;
 
+/** A timer that knows what Node's knows. In a browser it's only a number. */
+class Timer {
+  constructor(id) {
+    this.id = id;
+  }
+  ref() {
+    return this;
+  }
+  unref() {
+    return this;
+  }
+}
+const idOf = timer => timer?.id ?? timer;
+export const setTimeout = (...given) => new Timer(globalThis.setTimeout(...given));
+export const setInterval = (...given) => new Timer(globalThis.setInterval(...given));
+export const setImmediate = (run, ...given) => setTimeout(run, 0, ...given);
+export const clearTimeout = timer => globalThis.clearTimeout(idOf(timer));
+export const clearInterval = timer => globalThis.clearInterval(idOf(timer));
+export const clearImmediate = clearTimeout;
+
 /** The kit takes over console.log while an app runs. On a page it gets this one, and the real one stays free. */
 export const console = Object.fromEntries(['debug', 'dir', 'error', 'info', 'log', 'table', 'trace', 'warn'].map(name => [name, (...args) => globalThis.console[name](...args)]));
 export class Console {}

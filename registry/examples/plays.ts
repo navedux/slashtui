@@ -41,7 +41,7 @@ export const plays: Record<string, Step[]> = {
   tabs: [1200, ':right', 1200, ':right', 900],
   'split-pane': [1200, ':down', 700, ':down', 1200, ':tab', 900],
   toast: [900, 's', 1500, 'd', 2000, ':ctrl+z', 900],
-  'app-shell': [1500, ':up', 300, ':up', 1200, ':right', 1200],
+  'app-shell': [4500, ':right', 1500, ':up', 300, ':up', 1200, ':left', 2500],
 
   spinner: [3500],
   progress: [4000],

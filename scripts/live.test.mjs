@@ -9,6 +9,13 @@ import {buildLive} from './live.mjs';
 // What a browser has and Node hasn't, as far as the engine uses it.
 globalThis.window ??= globalThis;
 globalThis.requestAnimationFrame ??= draw => setTimeout(draw, 0);
+// A browser's timer is a number, and Node's is an object with more in it.
+for (const name of ['setTimeout', 'setInterval']) {
+  const start = globalThis[name];
+  globalThis[name] = (...given) => Number(start(...given));
+}
+delete globalThis.setImmediate;
+delete globalThis.clearImmediate;
 function newCanvas() {
   const colors = new Set();
   const at = new Proxy({}, {
@@ -82,6 +89,27 @@ test('options and looks change what runs, without starting it over', async () =>
   await shows(/shop/);
 });
 
+test('says what a key changed, for someone who cannot see it', async () => {
+  // Only a colour moves here.
+  const {app, shows} = await start('diff-approval');
+  await shows(/Reject/);
+  app.start();
+  await new Promise(resolve => setTimeout(resolve, 600));
+  app.press('right');
+  await vi.waitFor(() => expect(app.said()).toBe('Reject'));
+  expect(app.said({all: true})).toMatch(/Edit src\/pay\/charge\.ts .*Approve Reject Always/);
+  // And here a sign does.
+  const list = await start('select');
+  await list.shows(/❯/);
+  list.app.start();
+  await new Promise(resolve => setTimeout(resolve, 200));
+  const first = list.app.said({all: true});
+  list.app.press('down');
+  await vi.waitFor(() => expect(list.app.said()).toMatch(/^\w/));
+  expect(first).toContain(list.app.said());
+  expect(list.app.said()).not.toMatch(/[❯◢◤│─]/);
+});
+
 test('every theme of the kit is there, and paper is light', () => {
   for (const {name} of themes) expect(live.themeOf({theme: name}).dark.accent, name).toEqual(name === 'paper' ? themes.find(theme => theme.name === name).light.accent : themes.find(theme => theme.name === name).dark.accent);
   expect(live.themeOf({theme: 'paper'}).window.dark.background).toBe(themes.find(({name}) => name === 'paper').window.light.background);
@@ -95,6 +123,14 @@ test('every part can be started', async () => {
     await shows(/\S/).catch(() => expect.fail(`${name} shows nothing`));
     await app.stop();
   }
+});
+
+test('a part that breaks says so, so the page can show its picture again', async () => {
+  const onFail = vi.fn();
+  const {app, shows} = await start('text-input', {onFail});
+  await shows(/Project name/);
+  app.setOptions({label: {not: 'a text'}});
+  await vi.waitFor(() => expect(onFail).toHaveBeenCalledOnce());
 });
 
 test('stop leaves nothing running', async () => {

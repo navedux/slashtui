@@ -25,6 +25,8 @@ export const themes = [${themeNames.map((_, i) => `theme${i}`).join(', ')}];
 export const parts = {${[...itemsIn('blocks').map(item => entry(item, true)), ...itemsIn('ui').map(item => entry(item, false))].join(',\n')}};`;
 }
 
+/** What Node has everywhere without an import, and a browser hasn't or has in another form. */
+const ofNode = ['process', 'console', 'setTimeout', 'setInterval', 'setImmediate', 'clearTimeout', 'clearInterval', 'clearImmediate'];
 const instead = {'signal-exit': 'nothing.js', 'react-devtools-core': 'nothing.js', 'patch-console': 'nothing.js'};
 const plugin = {
   name: 'slashtui',
@@ -47,7 +49,7 @@ export async function buildLive(folder) {
     input: join(here, 'live.js'),
     platform: 'neutral',
     resolve: {conditionNames: ['node', 'import', 'default'], mainFields: ['module', 'main']},
-    transform: {define: {'process.env.NODE_ENV': '"production"', 'process.env.DEV': '"false"'}, inject: {process: [join(here, 'node.js'), 'process'], console: [join(here, 'node.js'), 'console']}},
+    transform: {define: {'process.env.NODE_ENV': '"production"', 'process.env.DEV': '"false"'}, inject: Object.fromEntries(ofNode.map(name => [name, [join(here, 'node.js'), name]]))},
     plugins: [plugin],
     onLog(level, log) {
       if (level === 'warn') throw new Error(log.message);

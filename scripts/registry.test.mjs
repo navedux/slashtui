@@ -19,7 +19,7 @@ function closure(name, found = new Map()) {
 }
 
 test('every file that can be copied has an entry, and every entry a file', () => {
-  const sources = ['ui', 'themes', 'blocks', 'examples'].flatMap(folder => readdirSync(join(root, 'registry', folder)).filter(file => /\.tsx?$/.test(file) && file !== 'plays.ts'));
+  const sources = ['ui', 'themes', 'blocks', 'examples'].flatMap(folder => readdirSync(join(root, 'registry', folder)).filter(file => /\.tsx?$/.test(file) && !['plays.ts', 'options.ts'].includes(file)));
   expect(items.flatMap(({files}) => files.map(({path}) => path.split('/').at(-1))).toSorted()).toEqual(sources.toSorted());
 });
 

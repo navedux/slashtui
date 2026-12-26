@@ -5,7 +5,7 @@ import {join} from 'node:path';
 import {promisify} from 'node:util';
 import {makeTerm} from '@slashtui/core/testing';
 import {beforeAll, describe, expect, test} from 'vitest';
-import {rowsAsHtml, screenAt, textOf} from './cells.mjs';
+import {rowsAsHtml, textOf} from './cells.mjs';
 
 const paint = async text => {
   const {stdout, emulator, settle} = makeTerm(20, 3);
@@ -39,38 +39,17 @@ describe('a cell', () => {
 describe('a recording', () => {
   const folder = mkdtempSync(join(tmpdir(), 'slashtui-clips-'));
   const read = name => JSON.parse(readFileSync(join(folder, `${name}.json`), 'utf8'));
-  // It also compares the end of each one with the screen of the emulator, and stops when they differ.
   beforeAll(() => promisify(execFile)('node', [join(import.meta.dirname, 'clips.mjs'), '--out', folder, 'select', 'badge', 'prompt-box']), 60_000);
 
-  test('goes from the open question to the answer', () => {
-    const clip = read('select-80');
-    expect(clip.frames[0][0]).toBe(0);
-    const screens = clip.frames.map((_, i) => screenAt(clip, i).map(textOf));
-    expect(screens[0][0]).toMatch(/^╭ Template ─+╮$/);
-    expect(screens.at(-1)[0]).toBe('✓ Template  Command line tool');
+  test('is the fullest moment of a play, and knows how high it gets', () => {
+    const {rows, screen} = read('select').normal;
+    expect(textOf(screen[0])).toMatch(/Template/);
+    expect(screen.length).toBeLessThanOrEqual(rows);
+    expect(rows).toBeLessThan(14);
   });
 
-  test('stands still on its fullest screen, and is as high as it has to be', () => {
-    const clip = read('select-80');
-    const still = screenAt(clip, clip.still).map(textOf);
-    expect(still[0]).toMatch(/^╭ Template/);
-    expect(still.length).toBe(clip.rows);
-    expect(clip.rows).toBeLessThan(14);
-  });
-
-  test('stands still on a moment the play waits at, and not between two of them', () => {
-    const {frames, still} = read('prompt-box-80');
-    expect(frames[still + 1][0] - frames[still][0]).toBeGreaterThan(300);
-  });
-
-  test.each([48, 80, 120])('has nothing wider than its %i columns', columns => {
-    const clip = read(`select-${columns}`);
-    expect(clip.columns).toBe(columns);
-    for (const row of clip.text) expect(textOf(row).length).toBeLessThanOrEqual(columns);
-  });
-
-  test('of something that never changes is one picture', () => {
-    expect(read('badge-80').frames.length).toBe(1);
+  test.each([['small', 48], ['normal', 80]])('has nothing wider than its window: %s', (width, columns) => {
+    for (const name of ['select', 'badge', 'prompt-box']) for (const row of read(name)[width].screen) expect(textOf(row).length).toBeLessThanOrEqual(columns);
   });
 
   test('comes with every state and with what a log gets', () => {

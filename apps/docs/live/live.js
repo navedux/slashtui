@@ -1,12 +1,12 @@
 // Runs the kit's own parts on a page: the same code people copy, in the same emulator their editor uses, on a canvas.
-import {defineTheme, Stage, ThemeProvider} from '@slashtui/core';
+import {codeLines, defineTheme, Stage, ThemeProvider} from '@slashtui/core';
 import {createElement as h, useSyncExternalStore} from 'react';
 import {startApp} from 'slashtui:start';
 import {plays, parts, themes} from 'slashtui:parts';
 import {cellOf, paint} from './paint.js';
 import {bytesOf, bytesOfName, openTerminal} from './terminal.js';
 
-export {bytesOf, cellOf, parts};
+export {cellOf, codeLines, parts};
 
 /** An app asks its terminal whether it's light or dark. A page can switch while it runs, so a light theme is on both sides. */
 const bothSides = theme => (theme.name === 'paper' ? {...theme, dark: theme.light, window: {...theme.window, dark: theme.window.light}} : theme);
@@ -19,19 +19,43 @@ export function themeOf({theme = 'slash', accent, border, spinner} = {}) {
   return made.get(key);
 }
 
+/** Lines, blocks and arrows. Read out loud they're only noise. */
+const drawn = /[\u2190-\u21ff\u2500-\u25ff\u2800-\u28ff❯⬢]/g;
+/** One row of the window for someone who hears it: its text, and what's marked in it by colour alone. */
+function heardRow(line, columns, band) {
+  let marked = '';
+  for (let x = 0; line && x < columns; x++) {
+    const cell = line.getCell(x);
+    if (cell?.isInverse() || (cell?.isBgRGB() && cell.getBgColor() === band)) marked += cell.getChars() || ' ';
+  }
+  const text = line?.translateToString(true) ?? '';
+  const clean = words => words.replaceAll(drawn, ' ').replaceAll(/\s+/g, ' ').trim();
+  return {text: clean(text), marked: clean(marked), isAt: text.includes('❯')};
+}
+
 const windowRows = 44;
 const font = '"Geist Mono", ui-monospace, Menlo, monospace';
 /** Someone who finished gets a moment to look at the end. */
 const againMs = 2200;
+/** Before it answers a question by itself, there's time to read the question. */
+const readMs = 3500;
+/** These ask before something happens. Here the question stays, so a visitor is the one who answers. */
+const asks = new Set(['diff-approval', 'permission-card']);
+const playOf = part => {
+  const play = plays[part] ?? [];
+  if (typeof play.at(-1) !== 'string') return play;
+  return [...play.slice(0, -1), readMs, ...(asks.has(part) ? [] : [play.at(-1)])];
+};
 
 /**
  * Starts a part on a canvas. It plays by itself until `start()` gives someone the keys, and again after `leave()`.
- * `onChange` hears about every new picture: how many rows it takes, and whether someone has the keys.
+ * `onFail` hears about a part that broke. `onChange` hears about every new picture: how many rows it takes, and whether someone has the keys.
  */
-export async function mount(canvas, {part, columns = 80, size = 15, rows: least = 1, options = {}, look = {}, still = false, onChange = () => {}, onLeave = () => {}}) {
+export async function mount(canvas, {part, columns = 80, size = 15, rows: least = 1, options = {}, look = {}, still = false, onChange = () => {}, onLeave = () => {}, onFail = () => {}}) {
   const {Demo, fillsWindow} = await parts[part]();
   await globalThis.document?.fonts?.load?.(`${size}px ${font}`);
 
+  const play = playOf(part);
   let now = {options, look, live: false, round: 0};
   const listeners = new Set();
   const change = more => {
@@ -47,7 +71,7 @@ export async function mount(canvas, {part, columns = 80, size = 15, rows: least 
     const over = () => {
       again = setTimeout(() => change({round: now.round + 1}), againMs);
     };
-    return h(ThemeProvider, {theme: themeOf(theme), density: density ?? 'comfortable'}, h(Stage, {key: round, play: plays[part] ?? [], live, onExit: over, onEscape: leave}, h(Demo, chosen)));
+    return h(ThemeProvider, {theme: themeOf(theme), density: density ?? 'comfortable'}, h(Stage, {key: round, play, live, onExit: over, onEscape: leave}, h(Demo, chosen)));
   }
 
   let most = least;
@@ -73,6 +97,21 @@ export async function mount(canvas, {part, columns = 80, size = 15, rows: least 
   const env = {TERM: 'xterm-256color', TERM_PROGRAM: 'vscode', COLORTERM: 'truecolor', SLASHTUI_THEME: 'dark', ...(still && {SLASHTUI_REDUCED_MOTION: '1'})};
   const app = startApp(h(App), {stdout: terminal.stdout, stderr: terminal.stdout, stdin: terminal.stdin, env}, {theme: themeOf(look), fullScreen: fillsWindow});
 
+  app.waitUntilExit().catch(error => {
+    isStopped = true;
+    onFail(error);
+  });
+
+  const heard = () => {
+    const band = Number.parseInt(String(themeOf(now.look).dark.accentBand[0]).slice(1), 16);
+    return Array.from({length: most}, (_, y) => heardRow(terminal.line(y), terminal.columns, band));
+  };
+  let before = [];
+  const type = bytes => {
+    before = heard();
+    terminal.type(bytes);
+  };
+
   function start() {
     clearTimeout(again);
     if (!now.live) change({live: true});
@@ -89,19 +128,20 @@ export async function mount(canvas, {part, columns = 80, size = 15, rows: least 
     /** A key of the page. Says whether the part takes it. */
     key(event) {
       const bytes = bytesOf(event);
-      if (bytes) terminal.type(bytes);
+      if (bytes) type(bytes);
       return bytes !== undefined;
     },
     /** A key as the docs write it, like `ctrl+r`. */
-    press: name => terminal.type(bytesOfName(name)),
+    press: name => type(bytesOfName(name)),
     setOptions: next => change({options: next}),
     setLook(next) {
       change({look: next});
       redraw();
     },
-    setColumns(next, nextSize = size) {
+    /** `rows` is how high it is at least from now on. Without it, it never gets lower. */
+    setColumns(next, nextSize = size, rows = most) {
       size = nextSize;
-      most = least = 1;
+      most = rows;
       if (next === terminal.columns) redraw();
       else terminal.resize(next);
     },
@@ -110,6 +150,14 @@ export async function mount(canvas, {part, columns = 80, size = 15, rows: least 
     },
     /** What's on screen, as text. */
     text: () => Array.from({length: most}, (_, y) => terminal.line(y)?.translateToString(true) ?? '').join('\n'),
+    /** What the last key changed, in words. Where a choice moved, only the choice. With `all`, the whole screen. */
+    said({all = false} = {}) {
+      const rows = heard();
+      if (all) return rows.map(({text}) => text).filter(Boolean).join(' ');
+      const changed = rows.filter((row, y) => row.text !== before[y]?.text || row.marked !== before[y]?.marked || row.isAt !== before[y]?.isAt);
+      const chosen = changed.filter(({marked, isAt}) => marked || isAt);
+      return (chosen.length > 0 ? chosen.map(({marked, text}) => marked || text) : changed.map(({text}) => text)).filter(Boolean).join(' ');
+    },
     async stop() {
       if (isStopped) return;
       isStopped = true;

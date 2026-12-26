@@ -31,7 +31,7 @@ export const colored = (code, language) =>
     .join('\n');
 
 export const copyButton = '<button type="button" class="js" data-copy><span>Copy</span><span>Copied</span></button>';
-export const codeBlock = (code, language) => `<div class="copy"><pre><code>${colored(code, language)}</code></pre>${copyButton}</div>`;
+export const codeBlock = (code, language) => `<div class="copy"><pre${language === 'text' ? ' class="prose"' : ''}><code>${colored(code, language)}</code></pre>${copyButton}</div>`;
 
 const cellsOf = row => row.replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map(cell => cell.trim().replaceAll('\\|', '|'));
 

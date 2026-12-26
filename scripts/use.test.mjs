@@ -36,3 +36,8 @@ test('every option of every part ends up in its code', () => {
     for (const prop of Object.keys(all)) expect(code, name).not.toContain(`{${prop}}`);
   }
 });
+
+test('a part without a component of its own name shows another one from its file', () => {
+  expect(pieceOf('toast', 'Toast', ['Toasts'])).toBe('<Toasts />');
+  expect(pieceOf('states', 'States', ['Skeleton', 'EmptyState'])).toBe('<Skeleton rows={3} />');
+});

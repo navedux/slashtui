@@ -29,7 +29,7 @@ export function DotTitle({children, height = 8, shine = true}: DotTitleProps) {
   if (rows.length < 3 || most < 3) return <Box paddingX={2} flexShrink={0}><Text bold truncate="end" maxWidth={width}>{children}</Text></Box>;
 
   const at = (frame * 1.6) % (width * 2);
-  const tone = (x: number, y: number) => (!shine || still || Math.abs(at - x - y) < 7 ? draw : 'accentMid');
+  const tone = (x: number, y: number) => (shine && !still && Math.abs(at - x - y) < 5 ? 'default' : draw);
   return (
     <Box flexDirection="column" paddingX={2} flexShrink={0}>
       {rows.map((row, y) => <Line key={y} spans={joinSpans(Array.from(row, (text, x) => ({text, tone: tone(x, y)})))} />)}

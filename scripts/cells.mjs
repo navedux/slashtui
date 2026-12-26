@@ -2,7 +2,7 @@
 import {defineTheme} from '../packages/core/dist/src/index.js';
 import {roles} from '../packages/core/dist/src/theme/roles.js';
 
-const painted = roles.filter(role => role !== 'text' && role !== 'selectionBand');
+const painted = roles.filter(role => role !== 'text');
 const first = 0x100000;
 /** The same theme with a number for each role in the place of its colour. Bold and inverse stay, because they change what's drawn. */
 export const probeOf = theme =>
@@ -66,11 +66,4 @@ function rowAsHtml(line, cursorAt) {
   }
   close();
   return html;
-}
-
-/** The rows on screen at one moment of a recording. */
-export function screenAt({rows, text, frames}, at) {
-  const screen = Array(rows).fill('');
-  for (const [, ...changes] of frames.slice(0, at + 1)) for (let i = 0; i < changes.length; i += 2) screen[changes[i]] = text[changes[i + 1]];
-  return screen;
 }

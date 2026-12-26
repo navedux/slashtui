@@ -5,10 +5,7 @@ Claude Code, Cursor and Codex can pick a part, add it and change it for you. Giv
 ## A prompt to copy
 
 ```text
-I'm building a terminal app with React and Ink. Read https://slashui.dev/llms.txt, pick the parts
-that fit, and add each one with `npx shadcn@latest add https://slashui.dev/r/<part>.json`.
-Read https://slashui.dev/docs/<part>.md before you use it, and use only the props it lists.
-The copied files are mine to edit.
+I'm building a terminal app with React and Ink. Read https://slashui.dev/llms.txt, pick the parts that fit, and add each one with `npx shadcn@latest add https://slashui.dev/r/<part>.json`. Read https://slashui.dev/docs/<part>.md before you use it, and use only the props it lists. The copied files are mine to edit.
 ```
 
 Every page on this site has one for its own part.
