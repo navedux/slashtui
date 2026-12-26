@@ -83,7 +83,7 @@ function scriptOf(name) {
 const pasted = code => code.replace(/^\/\/ slashtui .+\n/, '').replaceAll("from '../", "from './components/slashtui/");
 
 /** Where a part's own piece starts in its example, up to its end. */
-export function useOf(name, title) {
+export function pieceOf(name, title) {
   const source = read(`registry/examples/${name}.tsx`);
   const isPart = new RegExp(`<${title}(?=[\\s<>])`, 'g');
   isPart.lastIndex = source.indexOf(`export function ${title}Demo`);
@@ -125,7 +125,7 @@ function pageOf({name, title, description, categories: [group], meta}) {
     more: more.join(' '),
     words: meta.words,
     use: used,
-    ...(!isBlock && {piece: useOf(name, title)}),
+    ...(!isBlock && {piece: pieceOf(name, title)}),
     example: isBlock ? {code: start} : {code: pasted(runnable(name, title)), add: addCommand(`${name}-demo`), run: `npx tsx ${demo}`},
     components,
     types: typesFor(components.flatMap(({props}) => props.map(({type}) => type)), known),
