@@ -29,8 +29,6 @@ export interface Session {
   toasts: Toasts;
   toast(toast: ToastInput): () => void;
   leave(code?: number): void;
-  /** Draws what has changed now, and not in the next picture. */
-  drawNow(): void;
   /** Says what Ctrl+O shows. Returns the way to take it back. */
   claimFull(full: () => ReactNode): () => void;
   showFull(): void;

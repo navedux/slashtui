@@ -19,6 +19,7 @@ Each cell is a check in the real program: `PASS`, `FAIL` or `NOT RUN`, with noth
 Terminal.app on macOS 27.3, 26 December 2026, with scripts that resize the window and type, and a look at a picture of each window:
 
 - 20 windows streamed 120 numbered words while they were dragged narrower and wider, at 8 to 16 ms per column, or jumped. No word was missing or there twice, and no frame was left behind.
+- 8 windows with an app of nine rows, in a new window and in a full one: dragged narrower, a jump, a jump and back, and a drag that turns around. No row was left behind, what stood above the app stayed, and the app took the whole width again.
 - The demo, its finder, the agent at 80 and at 48 columns, and an approval with all colours, 256, 16 and none, on a light background.
 - Ctrl+C in the demo, in a card and in the prompt. The shell comes back with its cursor.
 
@@ -26,9 +27,9 @@ Nobody has worked with it for a whole day yet.
 
 ## Known limits
 
-- Terminals don't agree on the width of a few emoji. We count two cells for ⚠️ and 👩‍💻. Cursor and VS Code draw them with 1 and 4, Terminal.app with 1 and 5. A frame can be a few cells off on a row that holds one.
-- A live area as tall as the window leaves its top rows in history when the window gets narrower.
-- After several drags in a small window with nothing new to print, the live area can stay at three quarters of the width until something prints.
+- Terminals don't agree on the width of a few emoji. We count two cells for ⚠️ and 👩‍💻. Cursor and VS Code draw them with 1 and 4, Terminal.app with 1 and 5. A frame can be a few cells off on a row that holds one, and a row full of them can stay behind when the window changes.
+- An app with frames that take more than half of the window's height leaves its top rows in history when the window gets narrower. It can keep three quarters of the width after that, until it prints something.
+- A window that jumps narrower and straight back, faster than a redraw gets there, can lose a few rows above the app. On your own computer that is a few milliseconds. Over a slow connection a drag that turns around can do it too.
 - In a window of 7 rows or fewer, a card with four answers under each other loses its title.
 - A key that is held down can't answer the next card, unless your keyboard starts to repeat it later than 0.7 seconds after the first one.
 - An app that prints for hours grows by about 4 MB for every 10,000 rows.

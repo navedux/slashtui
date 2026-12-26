@@ -1,4 +1,5 @@
 /* oxlint-disable no-control-regex */
+import {isDeepStrictEqual} from 'node:util';
 import {textWidth} from '../text/width.js';
 import {cutAtBottom, dropWhile, drawOn, resizeOn, type Drawing, type OnScreen, type Print, type Size} from './on-screen.js';
 import {rewrap, total, type CursorRule} from './rewrap.js';
@@ -11,6 +12,7 @@ const wrapOn = '\x1b[?7h';
 const hideCursor = '\x1b[?25l';
 const showCursor = '\x1b[?25h';
 const eraseDown = '\x1b[J';
+const eraseRow = '\x1b[K';
 const goHome = '\x1b[H';
 const up = (rows: number) => (rows > 0 ? `\x1b[${rows}A` : '');
 const toColumn = (column: number) => `\x1b[${column + 1}G`;
@@ -23,11 +25,12 @@ const erases = /\x1b\[(?:\d*J|2K)/;
 const eraseLast = /^(?:\x1b\[[\d?]*[ABGJKhl])*/;
 const placeCursor = /(?:\x1b\[(?:\d*[ABG]|\?25[hl]))*$/;
 
-/** The window can be this much narrower again before a redraw arrives. */
+/** Before a redraw arrives, the window can be this much narrower again, or this much wider when a hand turns around. */
 const columnsAhead = 8;
+const columnsBack = 2;
 /** No new size for this long: the drag is over, or it paused. */
 const quietMs = 50;
-/** The same, when the next column would wrap a row. A redraw that's on its way then erases one row too few. */
+/** The same, when the next columns would wrap a row, or undo a wrap. A redraw that's on its way then erases too few rows, or rows that aren't ours. */
 const unsureMs = 150;
 /** An answer that hasn't come by now is lost. When it was the first one, this terminal never answers. */
 const patienceMs = 1000;
@@ -78,8 +81,8 @@ export class LiveArea {
   private redraw: Print[] | undefined;
   /** False while another program has the terminal. */
   private visible = false;
-  /** The first picture waits until everything in it has found its place. */
-  private held: 'nothing yet' | 'a picture' | undefined;
+  /** Ink may have more for the last picture. Nobody sees it before that. */
+  private isUnfinished = false;
   /** The window changed, so nothing is drawn until we know what the terminal made of it. */
   private frozen = false;
   /** How long the window has kept its size: 0, `quietMs` or `unsureMs`. */
@@ -93,23 +96,14 @@ export class LiveArea {
     private readonly rule: CursorRule | undefined,
     /** The width Ink lays out at. */
     private readonly width: () => number,
+    /** Asks Ink to finish its picture. When it has, it writes nothing. Without this, every picture goes out at once. */
+    private readonly finish?: () => void,
   ) {
     this.asks = rule !== undefined;
     const {columns, rows: height} = this.size();
     this.known = {columns, height, top: height - 1, lines: [], line: 0, cell: 0, above: 0};
     this.stdout = this.between(terminal);
     this.stderr = this.between(errors);
-  }
-
-  /** Keeps pictures back until `release()`. Text, or the cursor on its way back to the shell, doesn't wait either. */
-  hold(): void {
-    this.held = 'nothing yet';
-  }
-
-  release(): void {
-    const isDue = this.held === 'a picture';
-    this.held = undefined;
-    if (isDue) this.draw(this.frame);
   }
 
   /** The window has a new size. */
@@ -164,13 +158,14 @@ export class LiveArea {
   isSteady(): boolean {
     if (!this.rule) return true;
     const shown = this.onScreen();
-    const narrower = Math.max(1, shown.columns - columnsAhead);
-    return total(rewrap(shown, narrower, this.rule).lines) === total(shown.lines);
+    const rowsAt = (columns: number) => total(rewrap(shown, Math.max(1, columns), this.rule!).lines);
+    return rowsAt(shown.columns - columnsAhead) === total(shown.lines) && rowsAt(shown.columns + columnsBack) === total(shown.lines);
   }
 
-  /** One more wrap can't push the live area out at the top of the window, where nothing can erase it. */
+  /** One more wrap can't push the live area out at the top of the window, where nothing can erase it. Free rows above it count, and free rows below. */
   hasRoom(): boolean {
-    return this.onScreen().top >= 4;
+    const {height, lines} = this.onScreen();
+    return height - total(lines) >= 4;
   }
 
   /** Someone else gets the terminal. Wait for its last answer, or they would read it. */
@@ -269,10 +264,15 @@ export class LiveArea {
     this.drawIfReady();
   };
 
+  private show(): void {
+    if (this.frozen) this.drawIfReady();
+    else this.draw(this.frame);
+  }
+
   private drawIfReady(): void {
-    // A redraw on its way could have arrived before or after the change. Only the terminal knows.
-    if (!this.frozen || this.sent.some(({drawing}) => drawing)) return;
-    const {columns} = this.onScreen();
+    const {columns, top} = this.onScreen();
+    // A redraw on its way could have arrived before or after the change, and rows that wrapped only leave at the top when there was no room below. Only the terminal knows.
+    if (!this.frozen || this.isUnfinished || this.sent.some(({drawing}) => drawing || top < 0)) return;
     const fits = this.frame.rows.every(row => textWidth(row) <= columns);
     // An answer can change what we know is on screen, so this is decided here and not when the window changed.
     const isSteady = this.isSteady();
@@ -287,12 +287,13 @@ export class LiveArea {
       this.finishRedraw();
     } else if (this.redraw) {
       this.redraw.push({stream, text});
-    } else if (this.held === 'a picture' && (text === '' || !onlyCodes.test(text) || text.includes(showCursor))) {
-      // Ink writes nothing at the end of a flush, to hear when it's out. By then the picture is complete.
-      this.release();
+    } else if (this.isUnfinished && (text === '' || !onlyCodes.test(text) || text.includes(showCursor))) {
+      // Text doesn't wait, and neither does the cursor on its way back to the shell.
+      this.isUnfinished = false;
+      this.show();
       return this.write(stream, data, rest);
     } else if (onlyCodes.test(text) && erases.test(text)) {
-      if (this.held) this.held = 'nothing yet'; // what's cleared before anyone saw it doesn't come later
+      this.isUnfinished = false; // what's cleared before anyone saw it doesn't come later
       // Ink also clears when the window changes. We are waiting for the terminal then, and erase it ourselves.
       if (!this.frozen) this.draw(undefined);
     } else {
@@ -306,10 +307,15 @@ export class LiveArea {
     this.redraw = undefined;
     const last = parts.pop();
     this.waiting.push(...parts.filter(({text}) => !onlyCodes.test(text)));
+    const before = this.frame;
     if (last) this.frame = this.read(last.text);
-    if (this.held) this.held = 'a picture';
-    else if (this.frozen) this.drawIfReady();
-    else this.draw(this.frame);
+    // A console line above the same picture: there's nothing to finish, and the app may get busy right after it.
+    const isSame = this.visible && !this.isUnfinished && isDeepStrictEqual(this.frame, before);
+    if (!this.finish || isSame) return this.show();
+    // Finishing can bring another picture. If that one asked too, an app that never rests would draw on every turn, and not 30 times a second.
+    if (this.isUnfinished) return;
+    this.isUnfinished = true;
+    this.finish();
   }
 
   /** Takes Ink's last write apart: the rows, and where it wants the cursor. */
@@ -357,9 +363,13 @@ export class LiveArea {
       if (piece?.stream === stream) piece.text += text;
       else pieces.push({stream, text});
     };
-    say(this.terminal, startOfRedraw + hideCursor + (this.rule ? up(shown.above) + '\r' : goHome) + eraseDown);
+    // Not every terminal waits for the end of a redraw before it shows it. So a row goes right before the new one is written, and halfway there's never a hole.
+    // Only history can be longer than a row, and after a new size a row can be in two pieces. Then everything goes first.
+    const isRowByRow = !this.frozen && history.length === 0;
+    say(this.terminal, startOfRedraw + hideCursor + (this.rule ? up(shown.above) + '\r' : goHome) + (isRowByRow ? '' : eraseDown));
     for (const {print} of history) say(print.stream, print.text);
-    say(this.terminal, wrapOff + rows.join('\n') + wrapOn + up(rows.length - 1 - cursor.row));
+    const written = isRowByRow ? rows.map((row, i) => (i < rows.length - 1 ? eraseRow : eraseDown) + row) : rows;
+    say(this.terminal, wrapOff + written.join('\n') + wrapOn + up(rows.length - 1 - cursor.row));
     say(this.terminal, (this.canAsk() ? whereAreWe : '') + toColumn(cursor.column) + (frame?.cursor ? showCursor : '') + endOfRedraw);
     for (const {stream, text} of pieces) stream.write(text);
 

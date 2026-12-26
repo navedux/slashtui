@@ -25,20 +25,36 @@ test('the first picture of an app is the right one', async () => {
   await app.stop();
 });
 
-test('the next question looks right at once, and not one picture later', {retry: 3}, async () => {
-  const term = makeTerm(80, 24);
-  const at: Record<string, number> = {};
-  const {write} = term.stdout;
-  term.stdout.write = ((data: string, ...rest: []) => {
-    for (const text of ['b waits', 'b has the keys']) if (data.includes(text)) at[text] ??= performance.now();
-    return write(data, ...rest);
-  }) as typeof write;
-  const app = startApp(<Two />, {stdout: term.stdout, stderr: term.stdout, stdin: term.stdin, env: {SLASHTUI_THEME: 'dark'}});
-  await wait(100);
-  await term.type(keys.enter);
-  expect(at['b has the keys']! - (at['b waits'] ?? at['b has the keys']!)).toBeLessThan(15);
-  app.unmount();
-  await app.waitUntilExit();
+test('the next question is never shown without the keys, not even for a moment', async () => {
+  const app = await open(<Two />);
+  await app.type(keys.enter);
+  expect(app.rows()).toEqual(['b has the keys']);
+  expect(app.bytes()).not.toContain('b waits');
+  await app.stop();
+});
+
+// Two parts of one change. React draws after the first, and Ink's next picture is 33 ms away.
+function Both({how}: {how: string}) {
+  const [a, setA] = useState(0);
+  const [b, setB] = useState(0);
+  useKeys([{keys: ['x'], command: 'go'}], async () => {
+    setA(1);
+    if (how === 'in an effect') return;
+    await undefined;
+    setB(1);
+  });
+  useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- what this test is about
+    if (how === 'in an effect') setB(a);
+  }, [a, how]);
+  return <Text>{a} and {b}</Text>;
+}
+test.each(['in an effect', 'after an await'])('what changes %s is in the same picture', async how => {
+  const app = await open(<Both how={how} />);
+  await app.type('x');
+  expect(app.rows()).toEqual(['1 and 1']);
+  expect(app.bytes()).not.toContain('1 and 0');
+  await app.stop();
 });
 
 test('an app that ends before its first picture still says what it had to say, and gives the cursor back', async () => {

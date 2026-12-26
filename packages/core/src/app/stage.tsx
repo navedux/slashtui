@@ -46,7 +46,7 @@ function Round({play, live, onExit, onEscape, onEnd, children}: StageProps & {pl
   const around = useSession();
   const latest = useLatest({onExit, onEnd});
   const hasLeft = useRef(false);
-  const [router] = useState(() => new Router(around.drawNow));
+  const [router] = useState(() => new Router());
   const [session] = useState((): Session => {
     const toasts = new Toasts();
     return {

@@ -106,9 +106,6 @@ export class Router {
   /** The last key in the whole app, and what had the focus then. It could still be down when something else takes the keys. */
   last: {name: string; at: number; target?: Target} = {name: '', at: 0};
 
-  /** `onNew` hears of everything new that can take keys. It may look different then, so it has to be drawn again. */
-  constructor(private readonly onNew: () => void = () => {}) {}
-
   /** Handed out while drawing, so it follows the order on screen. */
   nextOrder(): number {
     return ++this.orders;
@@ -118,7 +115,6 @@ export class Router {
     const set = this[kind] as Set<unknown>;
     set.add(item);
     this.changed();
-    this.onNew();
     return () => {
       set.delete(item);
       if (item instanceof Scope && item.parent?.lastPane === item) item.parent.lastPane = undefined;

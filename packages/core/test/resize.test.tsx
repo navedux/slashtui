@@ -1,4 +1,8 @@
+import {Text} from 'ink';
 import {describe, expect, test} from 'vitest';
+import {startApp} from '../src/app/render-app.js';
+import {useScreen} from '../src/app/screen.js';
+import {makeTerm} from '../src/testing/index.js';
 import {clean, problems, start, words, type Look} from './turn.js';
 
 // Columns to visit, and when: after this many characters have streamed in.
@@ -49,4 +53,31 @@ describe.concurrent('dragging the window while an answer streams', () => {
     expect(term.text()).not.toContain('too narrow');
     await stop();
   });
+});
+
+function Tall() {
+  const {width} = useScreen();
+  return Array.from({length: 8}, (_, i) => <Text key={i}>{`row ${i} `.padEnd(width, '.')}</Text>);
+}
+const tall = async (delay: number, before: number, sizes: [columns: number, pause: number][]) => {
+  const term = makeTerm(80, 24, {delay});
+  const shell = Array.from({length: before}, (_, i) => `shell line ${i}`);
+  for (const line of shell) term.stdout.write(line + '\n');
+  const app = startApp(<Tall />, {stdout: term.stdout, stderr: term.stdout, stdin: term.stdin, env: {TERM: 'xterm-256color', TERM_PROGRAM: 'vscode', SLASHTUI_THEME: 'dark'}});
+  await term.settle();
+  for (const [columns, pause] of sizes) { await term.resize(columns, 24); await term.settle(pause); }
+  await term.settle(500);
+  const width = sizes.at(-1)![0] - 2;
+  expect(term.text().trimEnd().split('\n')).toEqual([...shell, ...Array.from({length: 8}, (_, i) => `row ${i} `.padEnd(width, '.'))]);
+  app.unmount();
+  await app.waitUntilExit();
+};
+describe.concurrent('a tall app in a window that has room', () => {
+  // Like a split pane, or a bigger font size. Rows that wrap don't push its first ones out of the window.
+  test.concurrent.each([0, 8, 30].flatMap(delay => [72, 60, 45].map(columns => ({delay, columns}))))('a jump to $columns columns, $delay ms away', ({delay, columns}) => tall(delay, 0, [[columns, 0]]));
+
+  test.concurrent.each([0, 3, 30])('after a drag it is as wide as the window again, with %i lines above it', before => tall(3, before, Array.from({length: 20}, (_, i) => [79 - i, 16])));
+
+  // A redraw for the narrow window arrives in a wider one, where the rows don't wrap any more. It would go up too far, into what the shell printed.
+  test.concurrent.each([3, 8, 15].flatMap(delay => [76, 77].map(columns => ({delay, columns}))))('a hand that turns around at $columns columns, $delay ms away', ({delay, columns}) => tall(delay, 3, [[columns, 8 + delay], [78, 0]]));
 });

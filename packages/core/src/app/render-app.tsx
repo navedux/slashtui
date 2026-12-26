@@ -79,15 +79,15 @@ export function startApp(app: ReactNode, streams: Streams, options: AppOptions =
 
   const target = logs ? nowhere() : stdout;
   const rule = fullScreen ? undefined : cursorRule(capabilities.terminal);
-  const live: LiveArea = new LiveArea(target, stderr, rule, () => screen.get().width);
+  /** Asks Ink to finish the picture it has begun. */
+  let finishPicture = () => {};
+  const live: LiveArea = new LiveArea(target, stderr, rule, () => screen.get().width, () => finishPicture());
   // Core has to hear about a new size before Ink does, so this comes before render().
   const screen = new Screen(target, () => live, fullScreen);
   const keyboard = logs ? undefined : openKeyboard(source, stdout);
   if (keyboard) keyboard.onPosition = (row, column) => live.answer(row, column);
 
-  /** Draws what has changed now, and not in the next picture. */
-  let drawNow = () => {};
-  const router = new Router(() => drawNow());
+  const router = new Router();
   let full: (() => ReactNode) | undefined;
   let suspend: SuspendTerminal | undefined;
   const lines = new Lines(() => screen.get().paused);
@@ -137,7 +137,6 @@ export function startApp(app: ReactNode, streams: Streams, options: AppOptions =
         return logs ? () => {} : toasts.add(toast);
       },
       leave: code => leave(code),
-      drawNow: () => drawNow(),
       claimFull(next) {
         if (full) throw new Error('An app can have one Scrollback. Put all entries in the same list.');
         full = next;
@@ -187,7 +186,6 @@ export function startApp(app: ReactNode, streams: Streams, options: AppOptions =
         <Window>{app}</Window>
       </Keys>
     );
-    live.hold();
     const ink = render(provide(logs ? app : drawn), {
       stdout: live.stdout,
       stderr: live.stderr,
@@ -198,18 +196,9 @@ export function startApp(app: ReactNode, streams: Streams, options: AppOptions =
       alternateScreen: fullScreen,
       isScreenReaderEnabled: false, // Ink's own way repeats everything on every change. Ours is in useLog.
     });
-    // Who has the keys, and what the hints are, is known right after something was drawn for the first time.
-    let drawing: Promise<void> | undefined;
-    drawNow = () => {
-      drawing ??= ink
-        .waitUntilRenderFlush()
-        .catch(() => {}) // an error comes out of waitUntilExit()
-        .finally(() => {
-          drawing = undefined;
-          live.release();
-        });
-    };
-    drawNow();
+    // Ink draws before React's effects run. Who has the keys, what the hints are, and what an app puts right itself is known only after them.
+    finishPicture = () => void ink.waitUntilRenderFlush();
+    finishPicture();
     if (!logs) lines.takeConsole(); // after render(), so it sits on top of Ink's own patch
 
     const finish = async (code?: number) => {

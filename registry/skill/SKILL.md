@@ -20,6 +20,7 @@ For a coding agent's screen, start from `agent-turn`. For a command that asks th
 - Start with `renderApp(<App />)` from `@slashtui/core`, never with `render()` from Ink. To show something once and leave, use `await print(<Table … />)`.
 - Leave with `useExit()`: `exit()` or `exit(1)`. Never `process.exit()`.
 - Don't use `console.log` while the app runs. `useLog()` writes a line.
+- Run other programs with `exec` or `spawn`, never with `execSync` or `spawnSync`. While those run, nothing is drawn and no key works.
 - Take keys with `useKeys()`, never with Ink's `useInput()`. Then a letter someone types never runs a command.
 - Colours are meanings: `<Text tone="danger">`. No colour names or hex values in parts. The theme has them, in `components/slashtui/theme.ts`.
 - Take the width from `useWidth()`. Never assume 80 columns.
