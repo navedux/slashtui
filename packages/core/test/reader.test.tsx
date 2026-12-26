@@ -51,6 +51,10 @@ test('no frames and plain characters, whatever a part asks for', async () => {
   }
   const app = await open(<Look />, {env: reader});
   expect([theme!.reader, theme!.border, theme!.unicode]).toEqual([true, 'none', false]);
+  // Lines between folders would be read out one by one, and "minus" doesn't say that something is open.
+  // And an "x" also stands in a box that's ticked.
+  const {guide, branch, lastBranch, open: opened, closed, error} = theme!.icons;
+  expect([guide, branch, lastBranch, opened, closed, error]).toEqual([' ', ' ', ' ', 'open', 'closed', 'error:']);
   expect([theme!.frame('accent'), theme!.frame('danger', 'rounded'), theme!.frame('danger', 'bar')]).toEqual([{}, {}, {}]);
   await app.stop();
 });

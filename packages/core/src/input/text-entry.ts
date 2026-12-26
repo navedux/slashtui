@@ -36,7 +36,7 @@ type Command = EditCommand | 'submit' | 'cancel' | 'newLine' | 'up' | 'down' | '
 export function useTextEntry(options: TextEntryOptions): TextEntry {
   const {width, value, defaultValue = '', onChange, onCancel, mask, revealToggle = false, multiline = false, maxRows = multiline ? 8 : 3} = options;
   const clean = (text: string) => (multiline ? plainInput(text) : plainInput(text).replaceAll(/\s*\n\s*/g, ' '));
-  const {question, target, isOpen, submit, changed} = useQuestion(options, {inWords: text => (mask ? hiddenText : clean(text))});
+  const {question, target, isOpen, submit, changed} = useQuestion(options, {inWords: text => (mask ? hiddenText : clean(text)), spoken: mask && 'hidden'});
   const [state, store] = useStore((): {draft: Draft; goal?: number; revealed: boolean} => ({draft: draftOf(clean(value ?? defaultValue)), revealed: false}));
   const show = mask && !state.revealed ? () => mask : undefined;
 

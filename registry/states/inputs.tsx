@@ -63,11 +63,11 @@ export const states: States = {
       <TextInput label="Team" defaultValue="Payments" disabled />
       <Status />
     </>
-  ), press: [enter, 'My App', 150, enter], keeps: ['Small letters', 'Folder ~/work']},
+  ), press: [enter, 'My App', 150, enter], keeps: ['Small letters', 'Folder ~/work'], spoken: ['Region: Frankfurt', 'error: Small letters']},
   'several lines': {part: 'text-input', app: <><TextInput label="What changed?" multiline onSubmit={noop} /><Status /></>, press: ['A failed payment is tried again only once,', keys.ctrl('j'), 'so nobody pays twice.']},
   'a long question': {part: 'text-input', foreign: true, app: <TextInput label={`What should we call the folder that ${hard} and everything else goes into from now on, on every computer you use?`} defaultValue={hard} />},
   'being typed': {part: 'password-input', app: <><PasswordInput label="Access token" revealToggle hint="From your account page" onSubmit={noop} /><Status /></>, press: ['atl_4f9c2']},
-  'already sent': {part: 'password-input', app: <><PasswordInput label="Access token" onSubmit={noop} /><TextInput label="Project name" placeholder="my-app" onSubmit={noop} /></>, press: ['atl_4f9c2', enter], keeps: ['Access token ********']},
+  'already sent': {part: 'password-input', app: <><PasswordInput label="Access token" onSubmit={noop} /><TextInput label="Project name" placeholder="my-app" onSubmit={noop} /></>, press: ['atl_4f9c2', enter], keeps: ['Access token ********'], spoken: ['Access token: hidden', 'Project name']},
   'yes or no': {part: 'confirm', app: <><Confirm message="Install packages now?" onConfirm={noop} /><Status /></>},
   'something that can hurt': {part: 'confirm', app: <><Confirm message="Delete atlas-api and its database?" danger yes="Delete" no="Keep it" flag="--force" onConfirm={noop} /><Status /></>, keeps: ['❯ Keep it']},
   'a long yes or no': {part: 'confirm', app: <Confirm message="This branch is 14 commits behind main, and three of them change the same files as yours. Go on without them?" defaultValue={false} onConfirm={noop} />},
@@ -81,8 +81,8 @@ export const states: States = {
   'no result': {part: 'searchable-select', app: <SearchableSelect label="Branch" options={branches} onSubmit={noop} />, press: ['refunds2'], keeps: ['Nothing matches "refunds2"']},
   'still loading': {part: 'searchable-select', app: <SearchableSelect label="Branch" options={[]} loading />},
   'the first question': {part: 'wizard', app: <>{wizard}<Status /></>},
-  'the third question': {part: 'wizard', app: <>{wizard}<Status /></>, press: ['atlas-api', enter, 150, down, enter, 150, ' ', down, ' '], keeps: ['Project name atlas-api', 'Step 3 of 4']},
-  'the last look': {part: 'wizard', app: <>{wizard}<Status /></>, press: ['atlas-api', enter, 150, enter, keys.tab, 'atl_4f9c2', enter], keeps: ['Access token ********', '❯ Yes']},
+  'the third question': {part: 'wizard', app: <>{wizard}<Status /></>, press: ['atlas-api', enter, 150, down, enter, 150, ' ', down, ' '], keeps: ['Project name atlas-api', 'Step 3 of 4'], spoken: ['Project name: atlas-api', 'New project, step 3 of 4']},
+  'the last look': {part: 'wizard', app: <>{wizard}<Status /></>, press: ['atlas-api', enter, 150, enter, keys.tab, 'atl_4f9c2', enter], keeps: ['Access token ********', '❯ Yes'], spoken: ['Access token: hidden', '❯ Yes']},
   'the wizard stops in a log': {part: 'wizard', app: <Wizard<Project> steps={steps} answers={{name: 'atlas-api', template: 'api'}} onComplete={noop} />},
   models: {part: 'model-selector', app: <><ModelSelector models={models} onSubmit={noop} /><Status /></>, press: [right, down]},
 };

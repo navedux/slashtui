@@ -2,6 +2,7 @@
 import {FocusScope, useLog, usePane, useWidth} from '@slashtui/core';
 import type {ReactNode} from 'react';
 import {Box} from './box.js';
+import {Text} from './text.js';
 
 export interface SplitPaneProps {
   left: ReactNode;
@@ -35,11 +36,17 @@ export function SplitPane({left, right, leftTitle, rightTitle, ratio = 0.4, minL
     <Box flexDirection={isLines ? 'column' : 'row'} gap={alone || isLines ? 0 : 1} flexShrink={0}>
       {panes.map(({id, inside, other, ...size}) => (
         <FocusScope key={id} pane autoFocus={id === focusedPane}>
-          {isLines ? inside : <Pane {...size} height={height} alone={alone} other={other}>{inside}</Pane>}
+          {isLines ? <Spoken title={size.title}>{inside}</Spoken> : <Pane {...size} height={height} alone={alone} other={other}>{inside}</Pane>}
         </FocusScope>
       ))}
     </Box>
   );
+}
+
+/** Someone who listens hears the name of the one that has the keys. */
+function Spoken({title, children}: {title?: string; children: ReactNode}) {
+  const {current} = usePane();
+  return <>{current && title && <Text>{title}</Text>}{children}</>;
 }
 
 function Pane({title, other, width, height, alone, children}: {title?: string; other?: string; width: number; height?: number; alone: boolean; children: ReactNode}) {

@@ -59,11 +59,11 @@ export function Table<Row extends object>({columns, rows, onSelect, selectedInde
   const room = useWidth().full - 4;
   const laid = useMemo(() => columns.map((column, i) => measure(column as Column<object>, rows, i)), [columns, rows]);
   const list = useRows({length: rows.length, at: selectedIndex, onMove: onChange, onPick: onSelect && (index => onSelect(rows[index]!, index)), visibleCount, autoFocus});
-  // Someone who listens gets it as lines, unless they can choose something in it.
-  const isOpen = reader && list.focused;
-  const isLines = useLog(loading || isOpen ? undefined : rows.length === 0 ? emptyMessage : {to: logTo, text: asText(laid)});
-  if (isLines && !isOpen) return null;
+  // Someone who listens gets it as lines. When they can choose something in it, they hear it once it has the keys.
+  const isChoice = reader && onSelect;
+  const isLines = useLog(loading ? undefined : rows.length === 0 ? emptyMessage : isChoice ? undefined : {to: logTo, text: asText(laid)});
   if (loading) return <Skeleton rows={4} />;
+  if (isLines && !(isChoice && list.focused)) return null;
   if (rows.length === 0) return <EmptyState title={emptyMessage} />;
 
   const shown = fit(laid, room);

@@ -3,6 +3,7 @@ import {describe, expect, test} from 'vitest';
 import {AgentTurn} from '../blocks/agent-turn.js';
 import {StreamingTurn} from '../ui/streaming-turn.js';
 import {TokenStatusBar} from '../ui/token-status-bar.js';
+import {states} from '../states/around.js';
 import {all, grid} from './grid.js';
 
 process.setMaxListeners(0);
@@ -14,8 +15,9 @@ const wait = (ms: number) =>
   });
 
 // Three of the same in a row is a line someone drew. A screen reader says every one of them.
+// Stars are no line: they stand for the letters of a password, one for each key.
 grid('every state, for a screen reader', {size: [80, 40], ascii: true, env}, text => {
-  expect(text.split('\n').filter(row => /([-=_+*#|~])\1\1/.test(row) || /^\s*\|/.test(row))).toEqual([]);
+  expect(text.split('\n').filter(row => /([-=_+#|~])\1\1/.test(row) || /^\s*\|/.test(row))).toEqual([]);
 });
 
 test.concurrent('nothing repeats by itself', async () => {
@@ -58,6 +60,17 @@ test.concurrent('a whole turn reads from top to bottom, and questions still take
   for (const once of ['You: The payment', "I'll read the test first", '[ok] Read test/charge.test.ts', 'Found it.', 'Fixed.']) {
     expect(flat.split(once).length - 1, once).toBe(1);
   }
+});
+
+test('what someone can choose from is read when it has the keys, and only then', async () => {
+  const {'two panes': panes} = states;
+  const app = await openApp(panes!.app, {env, size: [80, 40]});
+  const count = () => app.text().split('nightly-report').length - 1;
+  expect(count()).toBe(1);
+  await app.press(keys.tab, 100);
+  expect(app.text()).not.toContain('nightly-report');
+  expect(app.text().split('Region: Frankfurt').length - 1).toBe(1);
+  await app.stop();
 });
 
 test('an answer comes without its Markdown marks', async () => {

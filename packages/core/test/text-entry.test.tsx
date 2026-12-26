@@ -208,4 +208,12 @@ describe('a line of text in a log', () => {
     expect(app.rows()).toEqual(['Name: atlas', '❯ City=(empty)']);
     await app.stop();
   });
+
+  test('and that a secret is there, not what it is and not eight stars', async () => {
+    const {say} = listen();
+    const app = await open(<Entry say={say} label="Token" mask="*" />, {env: {SLASHTUI_SCREEN_READER: '1'}});
+    await app.press('atl_4f9c2', enter);
+    expect(app.rows()).toEqual(['Token: hidden']);
+    await app.stop();
+  });
 });

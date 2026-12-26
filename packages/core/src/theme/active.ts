@@ -44,6 +44,9 @@ const looks: Record<Style, TextStyle> = {
   'bold inverse': {bold: true, inverse: true},
 };
 
+/** Marks for someone who listens: no lines, and words where a sign says nothing. */
+const spokenIcons = {guide: ' ', branch: ' ', lastBranch: ' ', open: 'open', closed: 'closed', error: 'error:'};
+
 export function activate(theme: Theme, surface: Surface): ActiveTheme {
   const {appearance, colorLevel, unicode, density, reader} = surface;
   const colors = theme[appearance];
@@ -82,9 +85,10 @@ export function activate(theme: Theme, surface: Surface): ActiveTheme {
     return {borderStyle: bold ? 'bold' : inkBorders[border], ...paint};
   };
 
-  const icons = Object.fromEntries(
-    Object.entries(theme.icons).map(([name, [mark, ascii]]) => [name, unicode ? mark : ascii]),
-  ) as Record<IconName, string>;
+  const icons = {
+    ...Object.fromEntries(Object.entries(theme.icons).map(([name, [mark, ascii]]) => [name, unicode ? mark : ascii])),
+    ...(reader && spokenIcons),
+  } as Record<IconName, string>;
 
   return {
     ...surface,

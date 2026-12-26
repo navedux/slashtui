@@ -13,10 +13,11 @@ export function Tree({logTo = 'stdout', ...options}: TreeProps) {
   const {icons, unicode, reader} = useTheme();
   const {columns} = useWidth();
   const tree = useTree(options);
-  const plain = () => treeRows(options.nodes, () => true).map(({node, follows}) => `${follows.slice(1, -1).map(goes => (goes ? '|  ' : '   ')).join('')}${follows.length > 1 ? '+- ' : ''}${node.label}`);
-  // Someone who listens gets it as lines, unless they can choose something in it.
-  const isOpen = reader && tree.focused;
-  if (useLog(isOpen ? undefined : {to: logTo, text: plain().join('\n')}) && !isOpen) return null;
+  const plain = (line = '|  ', branch = '+- ') =>
+    treeRows(options.nodes, () => true).map(({node, follows}) => `${follows.slice(1, -1).map(goes => (goes ? line : '   ')).join('')}${follows.length > 1 ? branch : ''}${node.label}`).join('\n');
+  // Someone who listens gets it as lines. When they can choose something in it, they hear it once it has the keys.
+  const isChoice = reader && (options.onSelect ?? options.onToggle ?? options.onChange);
+  if (useLog(isChoice ? undefined : {to: logTo, text: plain(), spoken: plain('   ', '   ')}) && !(isChoice && tree.focused)) return null;
   return (
     <Box flexDirection="column" flexShrink={0}>
       {tree.above > 0 && <Text tone="muted">{`  ${tree.above} more`}</Text>}

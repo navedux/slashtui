@@ -46,10 +46,11 @@ export function Field({label, question: {focused, answer, error, hidden}, hint, 
 /** What's wrong is never cut, because it says how to fix it. */
 function Under({text, mark, tone}: {text: string; mark?: string; tone: 'danger' | 'muted'}) {
   const {columns} = useWidth();
-  const rows = wrapText(text, columns - (mark ? 6 : 4));
+  const lead = mark ? `${mark} ` : '';
+  const rows = wrapText(text, columns - 4 - textWidth(lead));
   return (
     <Box flexDirection="column">
-      {rows.map((row, i) => <Text key={i} tone={tone}>{`  ${mark ? `${i === 0 ? mark : ' '} ` : ''}${row.text}`}</Text>)}
+      {rows.map((row, i) => <Text key={i} tone={tone}>{`  ${i === 0 ? lead : ' '.repeat(textWidth(lead))}${row.text}`}</Text>)}
     </Box>
   );
 }

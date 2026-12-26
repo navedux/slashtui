@@ -39,13 +39,15 @@ export interface Question {
 
 interface Extra<Value> {
   inWords(value: Value): string;
+  /** What someone who listens hears instead of the answer, when it's a secret. */
+  spoken?: string;
   /** What to choose from, for a log. */
   choices?: string;
   /** What to choose from isn't there yet. */
   loading?: boolean;
 }
 
-export function useQuestion<Value>(options: InputOptions<Value>, {inWords, choices, loading = false}: Extra<Value>) {
+export function useQuestion<Value>(options: InputOptions<Value>, {inWords, spoken, choices, loading = false}: Extra<Value>) {
   const {label, disabled = false, autoFocus, validate, onSubmit, flag} = options;
   const {logs, write, leave} = useSession();
   const {router} = useScope();
@@ -58,7 +60,11 @@ export function useQuestion<Value>(options: InputOptions<Value>, {inWords, choic
     router.disable(focus.target, true);
     onSubmit?.(value);
   };
-  const isLines = useLog(state.answer !== undefined ? `${label}: ${state.answer}` : logs && !disabled ? choices : undefined);
+  const isLines = useLog(
+    state.answer !== undefined
+      ? {to: 'stderr', text: `${label}: ${state.answer}`, spoken: spoken && `${label}: ${spoken}`}
+      : logs && !disabled ? choices : undefined,
+  );
 
   // A log can't wait for someone. It takes the answer the app has, or stops and says how to give one.
   const given = options.value ?? options.defaultValue;

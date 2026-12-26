@@ -45,7 +45,8 @@ export function grid(name: string, options: OpenOptions & {size: [number, number
       expect(rows.filter(row => textWidth(row) > options.size[0] - 2)).toEqual([]);
       expect(crooked(rows)).toEqual([]);
       const flat = text.replaceAll(/[│|\s]+/g, ' ');
-      for (const words of state.keeps ?? []) expect(flat).toContain((options.ascii ? words.replace('❯', '>') : words).replaceAll(/[│|\s]+/g, ' '));
+      const keeps = (options.env?.SLASHTUI_SCREEN_READER && state.spoken) || state.keeps || [];
+      for (const words of keeps) expect(flat).toContain((options.ascii ? words.replace('❯', '>') : words).replaceAll(/[│|\s]+/g, ' '));
       if (options.ascii && !state.foreign) expect(text.replaceAll(/[\n\x20-\x7e]/g, '')).toBe('');
       if (options.color === 'none') expect(bytes).not.toMatch(/\x1b\[(?:3[0-8]|4[0-8]|9\d|10\d)[\d;]*m/);
       check?.(text, bytes);

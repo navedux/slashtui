@@ -1,5 +1,5 @@
 // slashtui wizard 0.1.0 https://slashui.dev/docs/wizard
-import {useLog, useSteps, useWidth, type StepsOptions} from '@slashtui/core';
+import {useLog, useSteps, useTheme, useWidth, type StepsOptions} from '@slashtui/core';
 import {Fragment} from 'react';
 import {Box} from './box.js';
 import {CardFrame} from './card-frame.js';
@@ -18,13 +18,16 @@ export interface WizardProps<Answers extends object> extends StepsOptions<Answer
 export function Wizard<Answers extends object>({title = '', review = 'Is this right?', ...options}: WizardProps<Answers>) {
   const flow = useSteps(options);
   const {columns} = useWidth();
+  const {reader} = useTheme();
   const isLines = useLog(undefined);
+  const where = flow.review.visible ? 'Last look' : `Step ${flow.at} of ${flow.count}`;
   return (
     <Box flexDirection="column" flexShrink={0}>
+      {reader && <Text>{title ? `${title}, ${where.toLowerCase()}` : where}</Text>}
       {!isLines && (
         <Box width={columns} paddingX={2} justifyContent="space-between">
           <Text bold truncate="end" maxWidth={columns - 20}>{title}</Text>
-          <Text tone="muted">{flow.review.visible ? 'Last look' : `Step ${flow.at} of ${flow.count}`}</Text>
+          <Text tone="muted">{where}</Text>
         </Box>
       )}
       {flow.shown.map(({key, title: label, skipped, content}) => (
