@@ -1,5 +1,6 @@
-// Pictures of every part in every state, from the built code. `pnpm shots [part] [--light] [--width 48] [--look bar]`
-import {execFileSync} from 'node:child_process';
+// Every part in every state on one page per group, from the built code, and as a picture when agent-browser is installed.
+//   pnpm shots [group…] [--light] [--width 48] [--color 16] [--look bar]
+import {execFileSync, spawnSync} from 'node:child_process';
 import {mkdirSync, readdirSync, writeFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
 import {parseArgs} from 'node:util';
@@ -12,7 +13,7 @@ const {openApp} = await import('../packages/core/dist/src/testing/index.js');
 const root = resolve(import.meta.dirname, '..');
 const {values, positionals} = parseArgs({
   allowPositionals: true,
-  options: {light: {type: 'boolean'}, width: {type: 'string', default: '80'}, rows: {type: 'string', default: '40'}, look: {type: 'string', default: 'amber'}, color: {type: 'string'}, ascii: {type: 'boolean'}, out: {type: 'string', default: join(root, '../shots')}, columns: {type: 'string', default: '2'}},
+  options: {light: {type: 'boolean'}, width: {type: 'string', default: '80'}, rows: {type: 'string', default: '40'}, look: {type: 'string', default: 'amber'}, color: {type: 'string'}, ascii: {type: 'boolean'}, out: {type: 'string', default: join(root, 'shots')}, columns: {type: 'string', default: '2'}},
 });
 const looks = {
   amber: undefined,
@@ -23,7 +24,14 @@ const appearance = values.light ? 'light' : 'dark';
 const columns = Number(values.width);
 const folder = join(root, 'registry/dist/states');
 const names = readdirSync(folder).filter(file => file.endsWith('.js') && file !== 'kit.js').map(file => file.slice(0, -3));
+const unknown = positionals.filter(name => !names.includes(name));
+if (unknown.length > 0) {
+  console.error(`No group is called ${unknown.join(' or ')}. There are ${names.join(', ')}.`);
+  process.exit(1);
+}
 mkdirSync(values.out, {recursive: true});
+const browser = (...args) => execFileSync('agent-browser', args, {encoding: 'utf8'});
+const hasBrowser = spawnSync('agent-browser', ['--version']).status === 0;
 
 for (const name of names.filter(part => positionals.length === 0 || positionals.includes(part))) {
   const {states} = await import(join(folder, `${name}.js`));
@@ -45,10 +53,12 @@ for (const name of names.filter(part => positionals.length === 0 || positionals.
   const variant = [appearance, values.width, values.look, values.color, values.ascii && 'ascii'].filter(Boolean).join('-');
   const file = join(values.out, `${name}-${variant}`);
   writeFileSync(`${file}.html`, pageHtml(panels, {columns: Number(values.columns)}));
-  execFileSync('agent-browser', ['open', `file://${file}.html`]);
-  const [width, height] = execFileSync('agent-browser', ['eval', '[document.querySelector("main").scrollWidth, document.querySelector("main").scrollHeight].join()'], {encoding: 'utf8'}).replaceAll('"', '').trim().split(',');
-  execFileSync('agent-browser', ['set', 'viewport', width, height, '2']);
-  execFileSync('agent-browser', ['screenshot', `${file}.png`]);
+  console.log(`${file}.html`);
+  if (!hasBrowser) continue;
+  browser('open', `file://${file}.html`);
+  const [width, height] = browser('eval', '[document.querySelector("main").scrollWidth, document.querySelector("main").scrollHeight].join()').replaceAll('"', '').trim().split(',');
+  browser('set', 'viewport', width, height, '2');
+  browser('screenshot', `${file}.png`);
   console.log(`${file}.png`);
 }
-execFileSync('agent-browser', ['close']);
+if (hasBrowser) browser('close');

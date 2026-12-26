@@ -13,6 +13,7 @@ const forbidden: Record<string, RegExp> = {
   'uses <Static>': /<Static\b|\bStatic\b.*from 'ink'/,
   'has a timer': /\bset(?:Timeout|Interval|Immediate)\b/,
   'reads the environment': /\bprocess\./,
+  'has a colour of its own': /#[\da-f]{3,8}\b|\w*color=/i,
 };
 
 describe.each(files)('%s', file => {

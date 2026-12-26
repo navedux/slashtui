@@ -48,6 +48,8 @@ setTimeout(() => app.unmount(), 100);
     ...guides.flatMap(({name, text}) => samplesIn(text).map((code, i) => [`guide-${name}-${i + 1}`, code])),
     ['skill/app', 'export function App() {\n  return null;\n}\n'],
     ['skill/look', samplesIn(files.get('.well-known/agent-skills/slashtui/SKILL.md'))[0]],
+    ['readme', samplesIn(readFileSync(join(root, 'README.md'), 'utf8'))[0]],
+    ['readme-core', samplesIn(readFileSync(join(root, 'packages/core/README.md'), 'utf8'))[0]],
   ];
   for (const [name, code] of samples) put(`${name}.tsx`, code);
   await run('npm', ['install', '--save-dev', '@types/node', '@xterm/headless', '@xterm/addon-unicode11']);
