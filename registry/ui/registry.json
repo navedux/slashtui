@@ -289,6 +289,58 @@
       }
     },
     {
+      "name": "command-palette",
+      "title": "CommandPalette",
+      "categories": ["layout"],
+      "description": "Everything the app can do, found by typing. Opens with ctrl+k by itself, or with open and onOpenChange. The last ones come first, then groups. Takes the same commands as PromptBox.",
+      "meta": {
+        "keys": [
+          {"keys": ["ctrl+k"], "does": "Opens it. openKey changes that"},
+          {"keys": ["up", "down", "ctrl+p", "ctrl+n"], "does": "Moves the pointer"},
+          {"keys": ["enter"], "does": "Closes it and runs the command"},
+          {"keys": ["esc", "ctrl+c"], "does": "Closes it"}
+        ],
+        "log": "Draws nothing."
+      }
+    },
+    {
+      "name": "tabs",
+      "title": "Tabs",
+      "categories": ["layout"],
+      "description": "Names in a row and a line under the one that shows. You draw what's in it, by activeId. When they don't fit it's one name and 2/5.",
+      "meta": {
+        "keys": [
+          {"keys": ["left", "right", "h", "l"], "does": "Goes to the tab next to it"},
+          {"keys": ["1", "2", "3", "4", "5", "6", "7", "8", "9"], "does": "Goes to that tab"}
+        ],
+        "log": "Draws nothing. What's in the tab writes its own lines."
+      }
+    },
+    {
+      "name": "split-pane",
+      "title": "SplitPane",
+      "categories": ["layout"],
+      "description": "Two things next to each other in a wide window, and one at a time in a narrow one. Keys go to the one with the bright frame.",
+      "meta": {
+        "keys": [{"keys": ["tab", "shift+tab"], "does": "Goes to the other side"}],
+        "log": "Both sides write their own lines, the left one first."
+      }
+    },
+    {
+      "name": "toast",
+      "title": "Toast",
+      "categories": ["layout"],
+      "description": "Short messages that go away by themselves, at most three. Put <Toasts /> once at the very bottom, and show one with useToast() from @slashtui/core. An action like undo has a key that works while someone types.",
+      "meta": {"log": "One line at once, on stderr: [ok] Saved"}
+    },
+    {
+      "name": "app-shell",
+      "title": "AppShell",
+      "categories": ["layout"],
+      "description": "An app that takes the whole window: something at the top, a status row at the bottom, and between them whatever is left. Start it with fullScreen.",
+      "meta": {"log": "Draws nothing. Parts inside it still write their own lines."}
+    },
+    {
       "name": "box",
       "title": "Box",
       "categories": ["basics"],

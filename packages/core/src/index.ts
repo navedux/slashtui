@@ -1,10 +1,12 @@
 // Starting and leaving
 export {renderApp, useExit, type AppOptions, type RunningApp} from './app/render-app.js';
 export {print} from './app/print.js';
+export {useBoxRows} from './app/box-rows.js';
 export {useCapabilities, type Capabilities} from './app/capabilities.js';
 export {useEditor} from './app/editor.js';
 export {useLog, useLogLines} from './app/log.js';
 export type {LogLine} from './app/session.js';
+export {useToast, useToasts, type ToastInput, type ToastItem} from './app/toasts.js';
 export {useWidth, WidthProvider, type Width, type WidthName} from './app/width.js';
 export type {ColorLevel, TerminalCapabilities} from './terminal/capabilities.js';
 
@@ -44,6 +46,8 @@ export {
 } from './keys/hooks.js';
 
 export {useHelp, type Help, type HelpOptions} from './keys/help.js';
+export {usePane, type PaneState} from './keys/panes.js';
+export {useTabs, type Tab, type TabsOptions} from './keys/tabs.js';
 
 // Typing, choosing and deciding
 export {useCaret} from './input/caret.js';
@@ -65,6 +69,7 @@ export {
   type PromptMessage,
   type PromptOptions,
 } from './input/prompt.js';
+export {usePalette, type Palette, type PaletteOptions, type PaletteRow} from './input/palette.js';
 export {useViewport, type Viewport, type ViewportOptions} from './input/viewport.js';
 export {useRows, type Rows, type RowsOptions} from './input/rows.js';
 export {useScroll, type ScrollOptions} from './input/scroll.js';

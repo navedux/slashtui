@@ -35,7 +35,7 @@ export function crooked(rows: string[]): string[] {
 export function grid(name: string, options: OpenOptions & {size: [number, number]}, check?: (text: string, bytes: string) => void): void {
   describe.concurrent(name, () => {
     test.concurrent.each(all)('$part: $name', async ({state}) => {
-      const app = await openApp(state.app, {env: {COLORTERM: 'truecolor'}, ...options});
+      const app = await openApp(state.app, {env: {COLORTERM: 'truecolor'}, ...options, size: [options.size[0], state.rows ?? options.size[1]]});
       await app.press(...(state.press ?? []), 60);
       const [text, bytes] = [app.text(), app.bytes()];
       const rows = text.split('\n');

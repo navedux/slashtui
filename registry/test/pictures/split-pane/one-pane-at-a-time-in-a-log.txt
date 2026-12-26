@@ -1,0 +1,9 @@
+stdout:
+Service         Requests
+atlas-api         128403
+atlas-web          98120
+receipts              14
+nightly-report         0
+Service: atlas-api
+Region: Frankfurt
+Status: live

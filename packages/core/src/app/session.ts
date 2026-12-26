@@ -1,6 +1,7 @@
 import {createContext, useContext, type ReactNode} from 'react';
 import type {Appearance} from '../terminal/appearance.js';
 import type {TerminalCapabilities} from '../terminal/capabilities.js';
+import type {ToastInput, Toasts} from './toasts.js';
 
 /** What takes the place of drawing in a log, and for someone with a screen reader. */
 export interface LogLine {
@@ -23,6 +24,8 @@ export interface Session {
   /** Nothing moves: the person asked for that, or this is a log. */
   still: boolean;
   write(line: LogLine): void;
+  toasts: Toasts;
+  toast(toast: ToastInput): () => void;
   leave(code?: number): void;
   /** Says what Ctrl+O shows. Returns the way to take it back. */
   claimFull(full: () => ReactNode): () => void;

@@ -1,0 +1,23 @@
+  Open 3    In review 12    Closed    Archive
+──━━━━━━──────────────────────────────────────────────────────────────────────
+
+  12:04:33  info   worker picked up receipt 9134
+  12:04:34  error  POST /pay 502: the bank did not answer
+  12:04:35  info   GET /carts/42 200 in 12 ms
+  12:04:36  info   POST /pay 200 in 180 ms
+  12:04:37  warn   POST /pay is slow: 2.4 s
+  12:04:38  info   worker picked up receipt 9134
+  12:04:39  error  POST /pay 502: the bank did not answer
+  12:04:40  info   GET /carts/42 200 in 12 ms
+  12:04:41  info   POST /pay 200 in 180 ms
+  12:04:42  warn   POST /pay is slow: 2.4 s
+  12:04:43  info   worker picked up receipt 9134
+  12:04:44  error  POST /pay 502: the bank did not answer
+  12:04:45  info   GET /carts/42 200 in 12 ms
+  12:04:46  info   POST /pay 200 in 180 ms
+  12:04:47  warn   POST /pay is slow: 2.4 s
+  12:04:48  info   worker picked up receipt 9134
+  12:04:49  error  POST /pay 502: the bank did not answer
+  Following, 40 lines
+
+  ↑↓ scroll   ←→ switch tab

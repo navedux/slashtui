@@ -11,6 +11,8 @@ export interface State {
   keeps?: string[];
   /** Its own text has characters that plain terminals can't show. */
   foreign?: boolean;
+  /** Rows of the window in pictures, for a part that takes all of it. */
+  rows?: number;
 }
 export type States = Record<string, State>;
 

@@ -20,21 +20,25 @@ export interface FocusScopeProps {
   /** Keeps the keys. Nothing under it gets any. */
   modal?: boolean;
   active?: boolean;
-  /** Take the focus when it appears. A modal scope always has the keys. */
+  /** One of the parts next to each other: its keys work only while it has the focus. Tab goes from one to the next. */
+  pane?: boolean;
+  /** Take the focus when it appears, or when this becomes true. A modal scope always has the keys. */
   autoFocus?: boolean;
   onEscape?(): void;
   children: ReactNode;
 }
 
 /** A part of the app with its own keys, like a palette or a pane. */
-export function FocusScope({modal = false, active = true, autoFocus = false, onEscape, children}: FocusScopeProps) {
+export function FocusScope({modal = false, active = true, pane = false, autoFocus = false, onEscape, children}: FocusScopeProps) {
   const parent = useScope();
   const {router} = parent;
-  const [scope] = useState(() => new Scope(router.nextOrder(), router, parent));
+  const [scope] = useState(() => Object.assign(new Scope(router.nextOrder(), router, parent), {pane}));
+  const [itself] = useState((): Target => ({order: router.nextOrder(), scope, disabled: false, isPane: true}));
   useLayoutEffect(() => {
-    router.update(scope, {modal, active, onEscape});
+    router.update(scope, {modal, active, pane, onEscape});
   });
   useLayoutEffect(() => router.add('scopes', scope), [router, scope]);
+  useLayoutEffect(() => (pane ? router.add('targets', itself) : undefined), [itself, pane, router]);
   useEffect(() => {
     if (autoFocus) router.focusFirst(scope);
   }, [autoFocus, router, scope]);
@@ -48,8 +52,9 @@ export interface Focus {
 }
 
 /** One place that can have the focus. Without anything else on screen, it has it. */
-export function useFocusable({autoFocus = false, disabled = false}: {autoFocus?: boolean; disabled?: boolean} = {}): Focus {
-  const scope = useScope();
+export function useFocusable({autoFocus = false, disabled = false, scope: own}: {autoFocus?: boolean; disabled?: boolean; scope?: Scope} = {}): Focus {
+  const around = useScope();
+  const scope = own ?? around;
   const {router} = scope;
   const [target] = useState((): Target => ({order: router.nextOrder(), scope, disabled}));
   const focused = useSyncExternalStore(router.subscribe, () => router.focused() === target);

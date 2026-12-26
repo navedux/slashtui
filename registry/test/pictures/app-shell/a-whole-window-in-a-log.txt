@@ -1,0 +1,41 @@
+stdout:
+12:04:10 info GET /carts/42 200 in 12 ms
+12:04:11 info POST /pay 200 in 180 ms
+12:04:12 warn POST /pay is slow: 2.4 s
+12:04:13 info worker picked up receipt 9134
+12:04:14 error POST /pay 502: the bank did not answer
+12:04:15 info GET /carts/42 200 in 12 ms
+12:04:16 info POST /pay 200 in 180 ms
+12:04:17 warn POST /pay is slow: 2.4 s
+12:04:18 info worker picked up receipt 9134
+12:04:19 error POST /pay 502: the bank did not answer
+12:04:20 info GET /carts/42 200 in 12 ms
+12:04:21 info POST /pay 200 in 180 ms
+12:04:22 warn POST /pay is slow: 2.4 s
+12:04:23 info worker picked up receipt 9134
+12:04:24 error POST /pay 502: the bank did not answer
+12:04:25 info GET /carts/42 200 in 12 ms
+12:04:26 info POST /pay 200 in 180 ms
+12:04:27 warn POST /pay is slow: 2.4 s
+12:04:28 info worker picked up receipt 9134
+12:04:29 error POST /pay 502: the bank did not answer
+12:04:30 info GET /carts/42 200 in 12 ms
+12:04:31 info POST /pay 200 in 180 ms
+12:04:32 warn POST /pay is slow: 2.4 s
+12:04:33 info worker picked up receipt 9134
+12:04:34 error POST /pay 502: the bank did not answer
+12:04:35 info GET /carts/42 200 in 12 ms
+12:04:36 info POST /pay 200 in 180 ms
+12:04:37 warn POST /pay is slow: 2.4 s
+12:04:38 info worker picked up receipt 9134
+12:04:39 error POST /pay 502: the bank did not answer
+12:04:40 info GET /carts/42 200 in 12 ms
+12:04:41 info POST /pay 200 in 180 ms
+12:04:42 warn POST /pay is slow: 2.4 s
+12:04:43 info worker picked up receipt 9134
+12:04:44 error POST /pay 502: the bank did not answer
+12:04:45 info GET /carts/42 200 in 12 ms
+12:04:46 info POST /pay 200 in 180 ms
+12:04:47 warn POST /pay is slow: 2.4 s
+12:04:48 info worker picked up receipt 9134
+12:04:49 error POST /pay 502: the bank did not answer

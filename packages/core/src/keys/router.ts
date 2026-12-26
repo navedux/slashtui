@@ -27,6 +27,10 @@ export interface Hint {
 export class Scope {
   modal = false;
   active = true;
+  /** One of the parts next to each other. Its keys work only while it has the focus, and Tab goes there even if nothing in it takes any. */
+  pane = false;
+  /** The pane inside this one that has the focus, or had it last. */
+  lastPane: Scope | undefined;
   onEscape: (() => void) | undefined;
   /** What had the focus last. */
   chosen: Target | undefined;
@@ -55,6 +59,8 @@ export interface Target {
   order: number;
   scope: Scope;
   disabled: boolean;
+  /** A pane itself. It has the focus only when nothing in it can. */
+  isPane?: boolean;
 }
 
 /** The keys of one component. */
@@ -77,6 +83,7 @@ export interface Layer {
 const repeatMs = 100;
 
 const byOrder = (a: {order: number}, b: {order: number}) => a.order - b.order;
+const isInside = (inner: Scope | undefined, scope: Scope): boolean => inner !== undefined && (inner === scope || isInside(inner.parent, scope));
 
 /** Decides who gets a key. Everything it knows is current the moment a key arrives, whatever React has drawn. */
 export class Router {
@@ -106,6 +113,7 @@ export class Router {
     this.changed();
     return () => {
       set.delete(item);
+      if (item instanceof Scope && item.parent?.lastPane === item) item.parent.lastPane = undefined;
       this.changed();
     };
   }
@@ -116,7 +124,7 @@ export class Router {
     this.changed();
   }
 
-  update(scope: Scope, change: Pick<Scope, 'modal' | 'active' | 'onEscape'>): void {
+  update(scope: Scope, change: Partial<Pick<Scope, 'modal' | 'active' | 'pane' | 'onEscape'>>): void {
     Object.assign(scope, change);
     this.changed();
   }
@@ -128,8 +136,7 @@ export class Router {
 
   /** Gives the focus to the first place inside this scope. */
   focusFirst(scope: Scope): void {
-    const isInside = (inner?: Scope): boolean => inner !== undefined && (inner === scope || isInside(inner.parent));
-    const first = this.targetsIn(scope.region).find(target => isInside(target.scope));
+    const first = this.targetsIn(scope.region).find(target => isInside(target.scope, scope));
     if (first) this.focus(first);
   }
 
@@ -141,6 +148,17 @@ export class Router {
   focused(region = this.region()): Target | undefined {
     const targets = this.targetsIn(region);
     return targets.find(target => target === region.chosen) ?? targets[0];
+  }
+
+  /** Is what has the focus inside this one? */
+  holdsFocus(scope: Scope): boolean {
+    return isInside(this.focused(scope.region)?.scope, scope);
+  }
+
+  /** The pane to show when there's only room for one. */
+  isCurrentPane(scope: Scope): boolean {
+    const last = scope.parent?.lastPane ?? [...this.scopes].filter(({pane, parent}) => pane && parent === scope.parent).toSorted(byOrder)[0];
+    return last === scope;
   }
 
   hints = (): readonly Hint[] => this.shown;
@@ -173,6 +191,7 @@ export class Router {
     // A card may be under what just closed. A key meant for that can't answer it.
     if (region !== this.lastRegion) region.attention.disarm();
     this.lastRegion = region;
+    for (let scope = this.focused(region)?.scope; scope?.parent; scope = scope.parent) if (scope.pane) scope.parent.lastPane = scope;
     const hints = this.list(region, ({description}) => description);
     if (JSON.stringify(hints) !== JSON.stringify(this.shown)) this.shown = hints;
     for (const listener of this.listeners) listener();
@@ -234,7 +253,8 @@ export class Router {
   }
 
   private targetsIn(region: Scope): Target[] {
-    return [...this.targets].filter(({scope, disabled}) => !disabled && scope.works && scope.region === region).toSorted(byOrder);
+    const all = [...this.targets].filter(({scope, disabled}) => !disabled && scope.works && scope.region === region).toSorted(byOrder);
+    return all.filter(({isPane, scope}) => !isPane || !all.some(other => !other.isPane && isInside(other.scope, scope)));
   }
 
   private layersIn(region: Scope): Layer[] {
@@ -243,8 +263,9 @@ export class Router {
 
   /** Who may take a key: first whatever has the focus, then the rest of the region, innermost first. */
   private reachable(region: Scope): Layer[] {
-    const layers = this.layersIn(region);
     const target = this.focused(region);
+    const works = (scope: Scope): boolean => (!scope.pane || isInside(target?.scope, scope)) && (!scope.parent || works(scope.parent));
+    const layers = this.layersIn(region).filter(({scope}) => works(scope));
     return [
       ...layers.filter(layer => layer.target && layer.target === target),
       ...layers.filter(layer => !layer.target).toSorted((a, b) => b.scope.order - a.scope.order || a.order - b.order),

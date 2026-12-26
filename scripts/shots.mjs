@@ -29,9 +29,9 @@ for (const name of names.filter(part => positionals.length === 0 || positionals.
   const {states} = await import(join(folder, `${name}.js`));
   const panels = [];
   // One after the other: a process has only one console.
-  for (const [title, {app, press = []}] of Object.entries(states)) {
+  for (const [title, {app, press = [], rows = Number(values.rows)}] of Object.entries(states)) {
     const term = await openApp(app, {
-      size: [columns, Number(values.rows)],
+      size: [columns, rows],
       theme: looks[values.look],
       appearance,
       color: values.color,

@@ -4,6 +4,7 @@ import {join} from 'node:path';
 import {stripVTControlCharacters} from 'node:util';
 import type {ReactNode} from 'react';
 import {describe, expect, test} from 'vitest';
+import {CommandPalette} from '../ui/command-palette.js';
 import {Confirm} from '../ui/confirm.js';
 import {DiffApproval} from '../ui/diff-approval.js';
 import {HelpOverlay} from '../ui/help-overlay.js';
@@ -14,7 +15,9 @@ import {PermissionCard} from '../ui/permission-card.js';
 import {PromptBox} from '../ui/prompt-box.js';
 import {SearchableSelect} from '../ui/searchable-select.js';
 import {Select} from '../ui/select.js';
+import {SplitPane} from '../ui/split-pane.js';
 import {Table} from '../ui/table.js';
+import {Tabs} from '../ui/tabs.js';
 import {TextInput} from '../ui/text-input.js';
 import {Tree} from '../ui/tree.js';
 import {Wizard} from '../ui/wizard.js';
@@ -60,6 +63,7 @@ const prompt = (say: Say, more = {}) => (
     {...more}
   />
 );
+const choose = (say: Say, name: string) => <Table columns={[{key: 'name'}]} rows={[{name}]} onSelect={row => say(row.name)} />;
 const numbered = Array.from({length: 40}, (_, i) => `Line ${i + 1}`);
 const long = Array.from({length: 40}, (_, i) => `echo line ${i}`).join('\n');
 const command = (say: Say, action = 'pnpm test') => <PermissionCard title="Run this command?" action={action} onDecision={answer => say(answer)} />;
@@ -269,6 +273,36 @@ const parts: Record<string, Part> = {
       h: {press: ['lhh'], hides: 'a.ts'},
       space: {press: [' '], shows: 'a.ts'},
       enter: {press: [enter], says: ['src']},
+    },
+  },
+  'command-palette': {
+    app: say => <CommandPalette commands={['One', 'Two', 'Three'].map(label => ({id: label, label, run: () => say(label)}))} />,
+    checks: {
+      'ctrl+k': {press: [ctrl('k')], shows: '❯ One'},
+      down: {press: [ctrl('k'), down, enter], says: ['Two']},
+      'ctrl+n': {press: [ctrl('k'), ctrl('n'), enter], says: ['Two']},
+      up: {press: [ctrl('k'), down, down, up, enter], says: ['Two']},
+      'ctrl+p': {press: [ctrl('k'), down, down, ctrl('p'), enter], says: ['Two']},
+      enter: {press: [ctrl('k'), enter], says: ['One']},
+      esc: {press: [ctrl('k'), 'tw', esc, 60], hides: 'Two'},
+      'ctrl+c': {press: [ctrl('k'), 'tw', ctrl('c')], hides: 'Two'},
+    },
+  },
+  tabs: {
+    app: say => <Tabs tabs={numbered.slice(0, 9).map(id => ({id, label: id.slice(5)}))} onChange={say} />,
+    checks: {
+      right: {press: [right], says: ['Line 2']},
+      l: {press: ['l'], says: ['Line 2']},
+      left: {press: [left], says: ['Line 9']},
+      h: {press: ['h'], says: ['Line 9']},
+      ...Object.fromEntries(numbered.slice(0, 9).map((id, i) => [String(i + 1), {press: [i === 0 ? '51' : String(i + 1)], says: [...(i === 0 ? ['Line 5'] : []), id]}])),
+    },
+  },
+  'split-pane': {
+    app: say => <SplitPane left={choose(say, 'left')} right={choose(say, 'right')} />,
+    checks: {
+      tab: {press: [tab, enter], says: ['right']},
+      'shift+tab': {press: [tab, keys.shiftTab, enter], says: ['left']},
     },
   },
   'permission-card': {app: command, checks: card('once', 'deny', command, say => command(say, long), 'echo line 0')},

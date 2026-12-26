@@ -1,0 +1,4 @@
+stderr:
+[ok] Saved
+[info] Deleted the branch pay/refunds
+[error] Couldn't send the report: The network is down. It stays here, and goes out when the network is back.

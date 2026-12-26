@@ -1,0 +1,8 @@
+╭────────────────────────────────────────────────────────────────────────────╮
+│ ❯ Ask for a change                                                         │
+╰────────────────────────────────────────────────────────────────────────────╯
+
+✓ Saved
+i Deleted the branch pay/refunds   ctrl+z undo
+✗ Couldn't send the report
+  The network is down. It stays here, and goes out when the network is back.

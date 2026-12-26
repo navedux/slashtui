@@ -14,7 +14,7 @@ export interface OptionRow {
   mark?: Span;
   focused: boolean;
   disabled?: boolean;
-  /** The name of a group. */
+  /** The name of a group. It starts further to the left than what's in it. */
   heading?: boolean;
 }
 
@@ -41,6 +41,7 @@ export function OptionRows({rows, above, below, labelWidth, height}: OptionRowsP
     <Box flexDirection="column" minHeight={height} flexShrink={0}>
       {above > 0 && <Text tone="muted">{`  ${above} more`}</Text>}
       {rows.map(({id, label, hint, mark, focused, disabled, heading, ...row}) => {
+        if (heading) return <Text key={id} tone="muted" wrap="truncate">{cut(label, columns)}</Text>;
         const name = cut(label, longest);
         const tone = focused ? 'accent' : disabled ? 'muted' : 'default';
         const more = hint && hintWidth >= 8 ? `    ${cut(hint, hintWidth)}` : '';
@@ -49,7 +50,7 @@ export function OptionRows({rows, above, below, labelWidth, height}: OptionRowsP
           <Text key={id} wrap="truncate">
             <Text tone={tone} bold={focused}>{focused ? `${icons.pointer} ` : '  '}</Text>
             {mark && <Text tone={mark.tone}>{`${mark.text} `}</Text>}
-            <Text tone={heading ? 'muted' : tone} bold={focused}>{name}</Text>
+            <Text tone={tone} bold={focused}>{name}</Text>
             {' '.repeat(Math.max(0, longest - textWidth(name)))}
             {more && <Text tone="muted">{more}</Text>}
             {row.right && <Text tone="muted">{`${' '.repeat(Math.max(2, columns - used - textWidth(row.right)))}${row.right}`}</Text>}

@@ -1,7 +1,7 @@
 import {useLayoutEffect, useState} from 'react';
 import {useLayer} from '../keys/hooks.js';
 import type {KeyPress} from '../keys/press.js';
-import type {KeyBinding, Target} from '../keys/router.js';
+import type {KeyBinding, Scope, Target} from '../keys/router.js';
 import {useStore} from '../store.js';
 import {textWidth} from '../text/width.js';
 import {edit, editKeys, emptyDraft, insert, plainInput, type Draft, type EditCommand} from './draft.js';
@@ -24,6 +24,8 @@ export interface ListOptions<Row extends ListRow> {
   onPick?(row: Row): void;
   /** Esc. A search is cleared first. */
   onCancel?(): void;
+  /** Esc and ctrl+c close it at once, also in the middle of a search. */
+  closes?: boolean;
   /** Rows to show at once, with "3 more" counted in. At least 3. */
   height: number;
   /** After the last row comes the first. */
@@ -33,6 +35,8 @@ export interface ListOptions<Row extends ListRow> {
   /** What Enter does, for the hints. */
   action?: string;
   target: Target;
+  /** Another scope than the one around it. */
+  scope?: Scope;
   active?: boolean;
   /** Keys of its own, like space to tick. */
   more?: readonly KeyBinding[];
@@ -55,6 +59,8 @@ export interface List<Row extends ListRow> {
   query: {text: string; x: number} | undefined;
   /** Puts the pointer on a row. */
   moveTo(id: string | undefined): void;
+  /** Back to the first row, and nothing searched for. */
+  startOver(): void;
 }
 
 type Command = 'up' | 'down' | 'pageUp' | 'pageDown' | 'first' | 'last' | 'number' | 'pick' | 'clear' | 'cancel';
@@ -81,7 +87,7 @@ export function windowOf(length: number, at: number, height: number, lastTop: nu
 
 /** A list with a pointer, for everything that has one. */
 export function useList<Row extends ListRow>(options: ListOptions<Row>): List<Row> {
-  const {at, loop = false, search, action = 'confirm', target, active = true, more = [], onMove, onPick, onCancel, onMore} = options;
+  const {at, loop = false, search, action = 'confirm', target, active = true, more = [], closes = false, onMove, onPick, onCancel, onMore} = options;
   const height = Math.max(3, options.height);
   const [state, store] = useStore((): {query: Draft; at: string | undefined; index: number} => ({query: emptyDraft, at: at ?? options.start, index: 0}));
 
@@ -158,17 +164,18 @@ export function useList<Row extends ListRow>(options: ListOptions<Row>): List<Ro
     {keys: ['pageup'], command: 'pageUp', help: rows.length > height ? 'move by page' : undefined},
     {keys: ['pagedown'], command: 'pageDown', help: rows.length > height ? 'move by page' : undefined},
     ...(search
-      ? [{keys: ['esc'], command: 'clear', when: isSearching, description: 'clear'}, ...editKeys]
+      ? [...(closes ? [] : [{keys: ['esc'], command: 'clear', when: isSearching, description: 'clear'}]), ...editKeys]
       : [
           {keys: ['home'], command: 'first', help: 'first and last'},
           {keys: ['end'], command: 'last', help: 'first and last'},
           {keys: ['1', '2', '3', '4', '5', '6', '7', '8', '9'], command: 'number'},
         ]),
-    ...(onCancel ? [{keys: ['esc'], command: 'cancel', when: () => !isSearching(), description: 'cancel'}] : []),
+    ...(onCancel ? [{keys: closes ? ['esc', 'ctrl+c'] : ['esc'], command: 'cancel', when: () => closes || !isSearching(), description: closes ? 'close' : 'cancel'}] : []),
   ];
   useLayer({
     active,
     target,
+    scope: options.scope,
     bindings,
     run(command, press) {
       if (more.some(binding => binding.command === command)) onMore?.(command, current && rowsNow()[indexIn(rowsNow())], press);
@@ -200,5 +207,6 @@ export function useList<Row extends ListRow>(options: ListOptions<Row>): List<Ro
       const now = rowsNow();
       point(now, now.findIndex(row => row.id === id));
     },
+    startOver: () => store.set({query: emptyDraft, at: undefined, index: 0}),
   };
 }

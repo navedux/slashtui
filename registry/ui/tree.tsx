@@ -24,13 +24,14 @@ export function Tree({logTo = 'stdout', ...options}: TreeProps) {
         const lines = follows.slice(1).map((goes, i, all) => (i < all.length - 1 ? (goes ? `${icons.guide} ` : '  ') : `${goes ? icons.branch : icons.lastBranch} `)).join('');
         const mark = open === undefined ? '' : `${open ? icons.open : icons.closed} `;
         const icon = node.icon ? `${node.icon} ` : '';
+        const isAt = focused && tree.focused; // elsewhere has the keys: the pointer stays, quietly
         const room = columns - 4 - lines.length - mark.length - icon.length;
         return (
           <Text key={id} wrap="truncate">
-            <Text tone="accent" bold>{focused ? `${icons.pointer} ` : '  '}</Text>
+            <Text tone={isAt ? 'accent' : 'muted'} bold={isAt}>{focused ? `${icons.pointer} ` : '  '}</Text>
             <Text tone="subtle">{lines}</Text>
             <Text tone="muted">{mark}</Text>
-            <Text tone={focused ? 'accent' : node.tone} bold={focused}>{icon + truncateText(safeText(node.label), room, {position: 'middle', ascii: !unicode})}</Text>
+            <Text tone={isAt ? 'accent' : node.tone} bold={isAt}>{icon + truncateText(safeText(node.label), room, {position: 'middle', ascii: !unicode})}</Text>
           </Text>
         );
       })}

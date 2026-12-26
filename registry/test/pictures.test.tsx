@@ -12,7 +12,7 @@ vi.useFakeTimers({toFake: ['setInterval']});
 // Plain text a person can read. When one changes on purpose: pnpm vitest run registry/test/pictures.test.tsx -u
 describe.concurrent('at 80 columns', () => {
   test.concurrent.for(all)('$part: $name', async ({part, name, state}, {expect}) => {
-    const app = await openApp(state.app, {size: [80, 60]});
+    const app = await openApp(state.app, {size: [80, state.rows ?? 60]});
     await app.press(...(state.press ?? []), 60);
     const text = still(app.text());
     await app.stop();

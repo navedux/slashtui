@@ -1,0 +1,8 @@
+╭ Services ───────────────────╮ ╭ atlas-api ─────────────────────────────────╮
+│   Service        Requests   │ │   Service  atlas-api                       │
+│ ❯ atlas-api        128403   │ │   Region   Frankfurt                       │
+│   atlas-web         98120   │ │   Status   live                            │
+│   receipts             14   │ │                                            │
+│   nightly-repo…         0   │ │                                            │
+╰─────────────────────────────╯ ╰────────────────────────────────────────────╯
+  ↑↓ choose   ↵ confirm   tab other side

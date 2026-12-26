@@ -22,6 +22,7 @@ import {slash} from '../theme/slash.js';
 import {Lines} from './logs.js';
 import {minimumColumns, Screen, ScreenContext, useScreen} from './screen.js';
 import {SessionContext, useSession, type Session} from './session.js';
+import {toastLine, Toasts} from './toasts.js';
 
 type SuspendTerminal = AppProps['suspendTerminal'];
 
@@ -87,6 +88,7 @@ export function startApp(app: ReactNode, streams: Streams, options: AppOptions =
   let full: (() => ReactNode) | undefined;
   let suspend: SuspendTerminal | undefined;
   const lines = new Lines(() => screen.get().paused);
+  const toasts = new Toasts();
   /** Writes above the live area. */
   let writeAbove: (text: string) => void = () => {};
   /** Another program that has the terminal right now. */
@@ -124,6 +126,11 @@ export function startApp(app: ReactNode, streams: Streams, options: AppOptions =
       write({to, text, spoken = text}) {
         if (reader) lines.print(() => writeAbove(wrapText(safeText(spoken), screen.get().width).map(row => row.text + '\n').join('')));
         else if (to !== 'reader') (to === 'stdout' ? stdout : stderr).write(safeText(text, {tabs: true}) + '\n');
+      },
+      toasts,
+      toast(toast) {
+        if (logs || reader) session.write(toastLine(toast));
+        return logs ? () => {} : toasts.add(toast);
       },
       leave: code => leave(code),
       claimFull(next) {

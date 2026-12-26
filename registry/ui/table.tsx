@@ -73,7 +73,7 @@ export function Table<Row extends object>({columns, rows, onSelect, selectedInde
     const short = truncateText(text, width, {ascii: !unicode});
     const cut = short === text ? spans : [...sliceSpans(spans, 0, short.length - icons.cut.length), {text: icons.cut, tone: spans.at(-1)?.tone}];
     const space = {text: ' '.repeat(Math.max(0, width - textWidth(short)))};
-    const look = isAt && isFirst ? cut.map(span => ({...span, tone: 'accent' as const, bold: true})) : cut;
+    const look = isAt && isFirst && list.focused ? cut.map(span => ({...span, tone: 'accent' as const, bold: true})) : cut;
     return isRight ? [space, ...look] : [...look, space];
   };
   const hidden = laid.length - shown.length;
@@ -84,7 +84,7 @@ export function Table<Row extends object>({columns, rows, onSelect, selectedInde
       {list.rows.map(({index, focused}) => (
         <Line
           key={index}
-          spans={[{text: focused ? `${icons.pointer} ` : '  ', tone: 'accent', bold: true}, ...shown.flatMap((column, i) => [...(i > 0 ? [{text: ' '.repeat(gap)}] : []), ...cell(column, index, focused, i === 0)])]}
+          spans={[{text: focused ? `${icons.pointer} ` : '  ', tone: list.focused ? 'accent' : 'muted', bold: list.focused}, ...shown.flatMap((column, i) => [...(i > 0 ? [{text: ' '.repeat(gap)}] : []), ...cell(column, index, focused, i === 0)])]}
         />
       ))}
       {list.below > 0 && <Text tone="muted">{`  ${list.below} more`}</Text>}

@@ -1,0 +1,10 @@
+╭ Services ───────────────────╮ ╭ Log ───────────────────────────────────────╮
+│   Service        Requests   │ │   12:04:44  error  POST /pay 502: the b…   │
+│ ❯ atlas-api        128403   │ │   12:04:45  info   GET /carts/42 200 in…   │
+│   atlas-web         98120   │ │   12:04:46  info   POST /pay 200 in 180…   │
+│   receipts             14   │ │   12:04:47  warn   POST /pay is slow: 2…   │
+│   nightly-repo…         0   │ │   12:04:48  info   worker picked up rec…   │
+│                             │ │   12:04:49  error  POST /pay 502: the b…   │
+│                             │ │   Following, 40 lines                      │
+╰─────────────────────────────╯ ╰────────────────────────────────────────────╯
+  ↑↓ scroll   tab other side
