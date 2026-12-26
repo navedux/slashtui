@@ -28,6 +28,7 @@ pnpm demo
 | `packages/demo` | `npx slashtui` |
 | `examples` | Two apps that use the parts like a project would |
 | `apps/docs` | The guides, and the website's styles and script |
+| `films` | Scripts for short films of the demo and the two apps |
 
 [AGENTS.md](AGENTS.md) has the rules for the code. They're the same for people.
 
@@ -42,6 +43,7 @@ That builds everything and runs every check. Then look at it yourself, because a
 - `pnpm shots inputs` puts a group of parts in all their states on one page, and makes a picture of it when `agent-browser` is installed. Add `--width 48`, `--light` or `--color 16`. The groups are the files in `registry/states`.
 - `pnpm demo select` in your own terminal. Drag the window while it plays.
 - `pnpm site` shows the website. The first time it records every part, which takes half a minute.
+- `pnpm film agent` makes a film of the example agent, when `vhs` is installed.
 
 A change in how a part looks changes its pictures in `registry/test`. Look at the difference, then accept it with `pnpm vitest run registry/test/pictures.test.tsx -u`. When the agent screen changes, `pnpm picture` draws the two pictures in the README again.
 
@@ -58,6 +60,16 @@ Its page, its Markdown and its recording are written from those. `pnpm verify` s
 ## Something looks wrong in your terminal
 
 Say which terminal and version, the system, how many columns and rows, and what you did. A picture helps. `node scripts/probe.mjs` takes a minute and writes down how your terminal treats emoji and its cursor, which is usually the reason. [COMPATIBILITY.md](COMPATIBILITY.md) has what we know already.
+
+## A release
+
+Only the owner does this.
+
+1. Raise the version in `packages/core/package.json` or `packages/demo/package.json`, say what changed in [CHANGELOG.md](CHANGELOG.md), and merge it into `main`.
+2. On GitHub, open Actions, then Release, then Run workflow. It runs every check, and sends the versions npm doesn't have yet to npm's waiting area.
+3. On npmjs.com, open Staged Packages, look at what's inside, and approve `@slashtui/core` before `slashtui`. Until then nobody can install them.
+
+`node scripts/release.mjs` shows what would go, and sends nothing.
 
 ## Licence
 

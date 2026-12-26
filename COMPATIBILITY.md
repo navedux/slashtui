@@ -1,6 +1,6 @@
 # Where it was checked
 
-Each cell is a check in the real program: `PASS`, `FAIL` or `NOT RUN`, with nothing filled in that wasn't done. The automatic tests run on xterm.js, the engine inside VS Code and Cursor. They are not in this table.
+Each cell is a check in the real program: `PASS`, `FAIL` or `NOT RUN`, with nothing filled in that wasn't done. The automatic tests run on xterm.js, the engine inside VS Code and Cursor. They are not in this table. On a Mac they all pass with Node 22.23 and with Node 26.15.
 
 | Terminal | Long answer | Resizing | Wide characters | Colour levels | Light background | Ctrl+C | Demo |
 |---|---|---|---|---|---|---|---|

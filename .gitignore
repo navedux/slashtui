@@ -5,3 +5,4 @@ dist/
 *.tgz
 apps/docs/clips/
 shots/
+films/*.mp4

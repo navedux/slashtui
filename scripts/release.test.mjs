@@ -1,0 +1,66 @@
+import {execFileSync, spawnSync} from 'node:child_process';
+import {existsSync, readdirSync, readFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {describe, expect, test} from 'vitest';
+
+const root = join(import.meta.dirname, '..');
+const read = path => readFileSync(join(root, path), 'utf8');
+const workflows = existsSync(join(root, '.github/workflows')) ? readdirSync(join(root, '.github/workflows')).map(file => `.github/workflows/${file}`) : [];
+
+// Macs and GitHub's machines have Ruby, and it can read YAML. We need no library for two files.
+const hasRuby = spawnSync('ruby', ['--version']).status === 0;
+if (!hasRuby) console.warn('Skipped: reading the workflows. It needs ruby.');
+const parse = path => JSON.parse(execFileSync('ruby', ['-ryaml', '-rjson', '-e', 'puts JSON.generate(YAML.load(STDIN.read))'], {input: read(path), encoding: 'utf8'}));
+
+test('there are checks, and a release', () => {
+  expect(workflows).toEqual(['.github/workflows/check.yml', '.github/workflows/release.yml']);
+});
+
+describe.each(workflows)('%s', path => {
+  const text = read(path);
+
+  test('takes every action at one exact commit', () => {
+    const uses = Array.from(text.matchAll(/uses: (.+)/g), ([, what]) => what);
+    expect(uses).not.toHaveLength(0);
+    for (const what of uses) expect(what).toMatch(/^(?:\.\/\.github\/workflows\/[a-z]+\.yml|[\w-]+\/[\w-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+)$/);
+  });
+
+  test('runs commands that exist', () => {
+    const {scripts} = JSON.parse(read('package.json'));
+    for (const [, script] of text.matchAll(/pnpm ([a-z:]+)/g)) if (script !== 'install') expect(scripts).toHaveProperty([script]);
+    for (const [, file] of text.matchAll(/node (scripts\/\S+)/g)) expect(existsSync(join(root, file)), file).toBe(true);
+  });
+
+  test.skipIf(!hasRuby)('is valid, and may only read by itself', () => {
+    const {jobs, permissions} = parse(path);
+    expect(permissions).toEqual({contents: 'read'});
+    expect(Object.keys(jobs)).not.toHaveLength(0);
+  });
+});
+
+describe('a release', () => {
+  test('can only reach the waiting area, and has no key', () => {
+    for (const path of [...workflows, 'scripts/release.mjs']) {
+      expect(read(path), path).not.toMatch(/\b(?:npm|pnpm|yarn) publish|NODE_AUTH_TOKEN|NPM_TOKEN|secrets\./);
+    }
+    expect(read('scripts/release.mjs')).toContain("'stage', 'publish'");
+  });
+
+  test.skipIf(!hasRuby)('waits for every check, starts by hand, and only from main', () => {
+    const {jobs, ...rest} = parse('.github/workflows/release.yml');
+    expect(rest.true).toBe('workflow_dispatch'); // YAML's own idea of the word "on"
+    expect(jobs.check.uses).toBe('./.github/workflows/check.yml');
+    expect(jobs.stage).toMatchObject({needs: 'check', if: "github.ref == 'refs/heads/main'", permissions: {contents: 'read', 'id-token': 'write'}});
+    expect(JSON.stringify(jobs).match(/id-token/g)).toHaveLength(1);
+  });
+
+  test.each(['packages/core', 'packages/demo'])('%s says where it comes from, and is open to everyone', folder => {
+    expect(JSON.parse(read(`${folder}/package.json`))).toMatchObject({
+      license: 'MIT',
+      homepage: 'https://slashui.dev',
+      // npm compares this with the repository that sends the package
+      repository: {type: 'git', url: 'git+https://github.com/navedux/slashtui.git', directory: folder},
+      publishConfig: {access: 'public'},
+    });
+  });
+});

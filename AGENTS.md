@@ -45,6 +45,7 @@ slashtui is a kit of finished terminal parts for AI agents and command line tool
 | `pnpm site` | Builds the website and shows it on this computer |
 | `pnpm clips select` | Records a part for the website |
 | `pnpm picture` | Draws the pictures in the README again |
+| `pnpm film demo` | Makes a film of the demo, when `vhs` is installed |
 | `pnpm registry` | Writes what `shadcn add` and coding agents read |
 | `pnpm test:install` | Installs every part into an empty project. Needs the internet |
 | `pnpm test:locked` | The same from a registry behind a key |

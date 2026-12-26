@@ -3,6 +3,12 @@
   "version": "0.1.0",
   "description": "Behaviour for terminal interfaces built with Ink: history, keys, approvals, typing, widths and colour support.",
   "license": "MIT",
+  "homepage": "https://slashui.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/navedux/slashtui.git",
+    "directory": "packages/core"
+  },
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -20,6 +26,9 @@
   "files": [
     "dist/src"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json"
   },

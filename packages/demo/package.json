@@ -3,6 +3,12 @@
   "version": "0.1.0",
   "description": "See every slashtui part move in your own terminal: npx slashtui",
   "license": "MIT",
+  "homepage": "https://slashui.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/navedux/slashtui.git",
+    "directory": "packages/demo"
+  },
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -14,6 +20,9 @@
     "dist/packages/demo/src",
     "dist/registry"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json"
   },

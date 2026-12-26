@@ -42,13 +42,15 @@ describe.each(documents)('%s', path => {
       if (file) expect(existsSync(join(root, file)), command).toBe(true);
       const [, part] = /^(?:npx slashtui|pnpm demo|pnpm clips) ([a-z-]+)$/.exec(command) ?? [];
       if (part) expect(parts.map(({name}) => name), command).toContain(part);
+      const [, film] = /^pnpm film ([a-z]+)/.exec(command) ?? [];
+      if (film) expect(existsSync(join(root, `films/${film}.tape`)), command).toBe(true);
       const [, group] = /^pnpm shots ([a-z-]+)/.exec(command) ?? [];
       if (group) expect(existsSync(join(root, `registry/states/${group}.tsx`)), command).toBe(true);
     }
   });
 
   test('every folder and file it names is there', () => {
-    for (const [, place] of text.matchAll(/`((?:registry|packages|examples|apps|scripts|tools)\/[^`\s]*)`/g)) expect(existsSync(join(root, place.replace('<name>', 'select'))), place).toBe(true);
+    for (const [, place] of text.matchAll(/`((?:registry|packages|examples|apps|scripts|tools|films)\/[^`\s]*)`/g)) expect(existsSync(join(root, place.replace('<name>', 'select'))), place).toBe(true);
   });
 
   test('says nothing that belongs elsewhere', () => {

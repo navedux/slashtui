@@ -16,6 +16,7 @@
     "test:locked": "pnpm build && node scripts/locked-test.mjs",
     "registry": "node scripts/pages.mjs",
     "clips": "pnpm build && node scripts/clips.mjs",
+    "film": "node scripts/film.mjs",
     "picture": "pnpm build && node scripts/readme-picture.mjs",
     "site": "pnpm build && node scripts/site.mjs --show",
     "site:build": "pnpm build && node scripts/site.mjs",
