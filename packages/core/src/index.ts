@@ -28,6 +28,9 @@ export {ThemeProvider, useTheme, type ThemeProviderProps} from './theme/provider
 export type {ActiveTheme, FrameStyle, TextStyle} from './theme/active.js';
 export type {Ansi16Name, Band, Border, ColorRow, Density, IconName, Role, SpinnerName, Style, Tone} from './theme/roles.js';
 
+// Drawing
+export {amount, columnRows, drawDots, letterDots, resample, shade} from './draw/index.js';
+
 // Time
 export {useElapsed, useFrame} from './motion/clock.js';
 export {useSteady} from './motion/steady.js';
