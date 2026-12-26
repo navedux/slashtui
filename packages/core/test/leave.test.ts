@@ -17,7 +17,8 @@ async function inTerminal(command: string, keys: Keys = [], {background = '', si
   const file = join(tmpdir(), `slashtui-${process.pid}-${Math.random().toString(36).slice(2)}`);
   const script = [join(root, 'tools/run-in-terminal.py'), '80', '24', file, JSON.stringify(keys)];
   // Afterwards the shell says which exit code it got and how the keyboard is set.
-  await promisify(execFile)('python3', [...script, 'sh', '-c', `${command}; echo code=$?; stty -a`], {
+  // The trap keeps it there: ctrl+c in a pager reaches it too, and the sh of Debian and Ubuntu would leave.
+  await promisify(execFile)('python3', [...script, 'sh', '-c', `trap : INT; ${command}; echo code=$?; stty -a`], {
     cwd: join(root, 'packages/core'),
     env: {...process.env, ANSWER_BG: background, SILENT: silent},
   });
