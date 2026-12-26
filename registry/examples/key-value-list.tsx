@@ -1,9 +1,10 @@
 // slashtui key-value-list-demo 0.1.0 https://slashui.dev/docs/key-value-list
-import {KeyValueList} from '../ui/key-value-list.js';
+import {KeyValueList, type KeyValueListProps} from '../ui/key-value-list.js';
 
-export function KeyValueListDemo() {
+export function KeyValueListDemo({alignValues = true}: Partial<KeyValueListProps>) {
   return (
     <KeyValueList
+      alignValues={alignValues}
       items={[
         {key: 'Service', value: 'atlas-api'},
         {key: 'Status', value: 'live', tone: 'success'},

@@ -1,6 +1,6 @@
 // slashtui model-selector-demo 0.1.0 https://slashui.dev/docs/model-selector
 import {useExit} from '@slashtui/core';
-import {ModelSelector, type Model} from '../ui/model-selector.js';
+import {ModelSelector, type ModelSelectorProps, type Model} from '../ui/model-selector.js';
 
 const models: Model[] = [
   {id: 'atlas-2', name: 'Atlas 2', provider: 'Northwind', contextSize: 1_000_000, note: 'best answers'},
@@ -9,10 +9,11 @@ const models: Model[] = [
   {id: 'local', name: 'On this computer', provider: 'Ollama', contextSize: 32_000, note: 'free'},
 ];
 
-export function ModelSelectorDemo() {
+export function ModelSelectorDemo({label = 'Model'}: Partial<ModelSelectorProps>) {
   const exit = useExit();
   return (
     <ModelSelector
+      label={label}
       models={models}
       defaultValue="atlas-2"
       flag="--model"

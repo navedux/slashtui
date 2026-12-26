@@ -1,6 +1,6 @@
 // slashtui log-view-demo 0.1.0 https://slashui.dev/docs/log-view
 import {useEffect, useState} from 'react';
-import {LogView, type LogViewLine} from '../ui/log-view.js';
+import {LogView, type LogViewProps, type LogViewLine} from '../ui/log-view.js';
 
 const messages: [LogViewLine['level'], string][] = [
   ['info', 'GET /carts/42 200 in 12 ms'],
@@ -15,7 +15,7 @@ const lineAt = (i: number): LogViewLine => {
   return {time: `12:04:${String(i % 60).padStart(2, '0')}`, level, text};
 };
 
-export function LogViewDemo() {
+export function LogViewDemo({height = 8, follow = true}: Partial<LogViewProps>) {
   // Your server or a file sends the lines. Here a timer does, up to 24 of them.
   const [lines, setLines] = useState(() => Array.from({length: 8}, (_, i) => lineAt(i)));
   const isOver = lines.length === 24;
@@ -25,5 +25,5 @@ export function LogViewDemo() {
     return () => clearInterval(timer);
   }, [isOver]);
 
-  return <LogView lines={lines} height={8} follow />;
+  return <LogView lines={lines} height={height} follow={follow} />;
 }

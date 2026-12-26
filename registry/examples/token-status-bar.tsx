@@ -2,9 +2,9 @@
 import {useHints} from '@slashtui/core';
 import {useEffect, useState} from 'react';
 import {PromptBox} from '../ui/prompt-box.js';
-import {TokenStatusBar} from '../ui/token-status-bar.js';
+import {TokenStatusBar, type TokenStatusBarProps} from '../ui/token-status-bar.js';
 
-export function TokenStatusBarDemo() {
+export function TokenStatusBarDemo({model = 'atlas-2'}: Partial<TokenStatusBarProps>) {
   const [startedAt, setStartedAt] = useState<number>();
   const [used, setUsed] = useState(36_200);
   const isWorking = startedAt !== undefined;
@@ -30,7 +30,7 @@ export function TokenStatusBarDemo() {
         hints={useHints()} // the keys that work right now
         status={isWorking ? 'working' : 'idle'}
         startedAt={startedAt}
-        model="atlas-2"
+        model={model}
         contextUsed={used}
         contextLimit={200_000}
         costUsd={0.42}

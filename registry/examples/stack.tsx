@@ -1,6 +1,6 @@
 // slashtui stack-demo 0.1.0 https://slashui.dev/docs/stack
 import {Badge} from '../ui/badge.js';
-import {Stack} from '../ui/stack.js';
+import {Stack, type StackProps} from '../ui/stack.js';
 import {Text} from '../ui/text.js';
 
 const services = [
@@ -9,9 +9,9 @@ const services = [
   {name: 'receipts', note: 'Sends receipts by email', isLive: false},
 ];
 
-export function StackDemo() {
+export function StackDemo({gap = 1}: Partial<StackProps>) {
   return (
-    <Stack>
+    <Stack gap={gap}>
       {services.map(({name, note, isLive}) => (
         <Stack key={name} gap={0}>
           <Stack direction="row">

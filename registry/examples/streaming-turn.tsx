@@ -1,7 +1,7 @@
 // slashtui streaming-turn-demo 0.1.0 https://slashui.dev/docs/streaming-turn
 import {useExit} from '@slashtui/core';
 import {useEffect, useState} from 'react';
-import {StreamingTurn} from '../ui/streaming-turn.js';
+import {StreamingTurn, type StreamingTurnProps} from '../ui/streaming-turn.js';
 
 const answer = `## What went wrong
 
@@ -16,7 +16,7 @@ if (!res.ok && tries > 0) return charge(cart, tries - 1);
 \`\`\`
 `;
 
-export function StreamingTurnDemo() {
+export function StreamingTurnDemo({showCaret = true, markdown = true}: Partial<StreamingTurnProps>) {
   const exit = useExit();
   // Your agent sends the words. Here a timer does.
   const [length, setLength] = useState(0);
@@ -27,5 +27,5 @@ export function StreamingTurnDemo() {
     return () => clearTimeout(timer);
   }, [exit, isDone, length]);
 
-  return <StreamingTurn role="assistant" content={answer.slice(0, length)} status={isDone ? 'done' : 'streaming'} />;
+  return <StreamingTurn markdown={markdown} showCaret={showCaret} role="assistant" content={answer.slice(0, length)} status={isDone ? 'done' : 'streaming'} />;
 }

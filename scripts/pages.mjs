@@ -82,6 +82,27 @@ function scriptOf(name) {
 /** The same example for a file next to `components`, which is where people paste it. */
 const pasted = code => code.replace(/^\/\/ slashtui .+\n/, '').replaceAll("from '../", "from './components/slashtui/");
 
+/** Where a part's own piece starts in its example, up to its end. */
+export function useOf(name, title) {
+  const source = read(`registry/examples/${name}.tsx`);
+  const isPart = new RegExp(`<${title}(?=[\\s<>])`, 'g');
+  isPart.lastIndex = source.indexOf(`export function ${title}Demo`);
+  const start = (isPart.exec(source) ?? isPart.exec(source)).index; // some have it in a helper above
+  let depth = 0;
+  let end = source.indexOf(`<${title}`, start) + title.length + 1;
+  if (source[end] === '<') end = source.indexOf('>', end) + 1; // <Wizard<Project>
+  for (; end < source.length; end++) {
+    if (source[end] === '{') depth++;
+    if (source[end] === '}') depth--;
+    if (depth > 0 || source[end] !== '>') continue;
+    const closes = `</${title}>`;
+    end = source[end - 1] === '/' ? end + 1 : source.indexOf(closes, end) + closes.length;
+    break;
+  }
+  const indent = /^ */.exec(source.slice(source.lastIndexOf('\n', start) + 1))[0];
+  return source.slice(start, end).replaceAll(`\n${indent}`, '\n');
+}
+
 const everywhere = new Set(['useTheme', 'useWidth', 'useCapabilities', 'useLog', 'useLogLines', 'useFrame', 'useElapsed', 'useSteady', 'useCaret', 'useBoxRows', 'useExit', 'useHints', 'useOwnHints']);
 
 /** Everything a page about a part says, for Markdown and for the website. */
@@ -104,6 +125,7 @@ function pageOf({name, title, description, categories: [group], meta}) {
     more: more.join(' '),
     words: meta.words,
     use: used,
+    ...(!isBlock && {piece: useOf(name, title)}),
     example: isBlock ? {code: start} : {code: pasted(runnable(name, title)), add: addCommand(`${name}-demo`), run: `npx tsx ${demo}`},
     components,
     types: typesFor(components.flatMap(({props}) => props.map(({type}) => type)), known),

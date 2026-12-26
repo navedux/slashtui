@@ -1,7 +1,7 @@
 // slashtui split-pane-demo 0.1.0 https://slashui.dev/docs/split-pane
 import {useState} from 'react';
 import {KeyValueList} from '../ui/key-value-list.js';
-import {SplitPane} from '../ui/split-pane.js';
+import {SplitPane, type SplitPaneProps} from '../ui/split-pane.js';
 import {Table} from '../ui/table.js';
 
 const services = [
@@ -10,11 +10,12 @@ const services = [
   {name: 'receipts', region: 'Frankfurt', requests: 14},
 ];
 
-export function SplitPaneDemo() {
+export function SplitPaneDemo({ratio = 0.4}: Partial<SplitPaneProps>) {
   const [at, setAt] = useState(0);
   const service = services[at]!;
   return (
     <SplitPane
+      ratio={ratio}
       collapseBelow="standard"
       leftTitle="Services"
       rightTitle={service.name}

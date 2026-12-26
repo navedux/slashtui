@@ -1,6 +1,6 @@
 // slashtui multi-select-demo 0.1.0 https://slashui.dev/docs/multi-select
 import {useExit} from '@slashtui/core';
-import {MultiSelect} from '../ui/multi-select.js';
+import {MultiSelect, type MultiSelectProps} from '../ui/multi-select.js';
 
 const checks = [
   {value: 'types', label: 'Types'},
@@ -9,11 +9,11 @@ const checks = [
   {value: 'browser', label: 'Browser tests', hint: 'Takes about a minute'},
 ];
 
-export function MultiSelectDemo() {
+export function MultiSelectDemo({label = 'Checks before every deploy'}: Partial<MultiSelectProps<string>>) {
   const exit = useExit();
   return (
     <MultiSelect
-      label="Checks before every deploy"
+      label={label}
       options={checks}
       defaultValue={['types', 'lint']}
       min={1}

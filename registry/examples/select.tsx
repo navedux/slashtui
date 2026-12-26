@@ -1,6 +1,6 @@
 // slashtui select-demo 0.1.0 https://slashui.dev/docs/select
 import {useExit} from '@slashtui/core';
-import {Select} from '../ui/select.js';
+import {Select, type SelectProps} from '../ui/select.js';
 
 const templates = [
   {value: 'api', label: 'API', hint: 'Routes, a database and tests'},
@@ -10,11 +10,11 @@ const templates = [
   {value: 'bot', label: 'Chat bot', hint: 'Coming in March', disabled: true},
 ];
 
-export function SelectDemo() {
+export function SelectDemo({label = 'Template'}: Partial<SelectProps<string>>) {
   const exit = useExit();
   return (
     <Select
-      label="Template"
+      label={label}
       options={templates}
       flag="--template"
       onSubmit={() => exit()} // it gets the value, like 'api'

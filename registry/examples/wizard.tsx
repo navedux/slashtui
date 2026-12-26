@@ -19,13 +19,13 @@ const steps: WizardProps<Project>['steps'] = [
   {id: 'checks', title: 'Checks', optional: true, render: field => <MultiSelect {...field} options={listOf('Types', 'Lint', 'Unit tests')} />},
 ];
 
-export function WizardDemo() {
+export function WizardDemo({title = 'New project'}: Partial<WizardProps<Project>>) {
   const exit = useExit();
   const [project, setProject] = useState<Project>();
   return (
     <>
       <Wizard<Project>
-        title="New project"
+        title={title}
         steps={steps}
         answers={{}} // what the command line already said, so it isn't asked
         onComplete={answers => {
