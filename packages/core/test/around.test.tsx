@@ -220,7 +220,9 @@ function Finder({say, ...options}: Partial<PaletteOptions> & {say: Say}) {
   return (
     <Box flexDirection="column">
       <Text>search {palette.query.text}</Text>
+      {palette.above > 0 && <Text>{palette.above} above</Text>}
       {palette.rows.map(({id, command, heading, focused}) => <Text key={id}>{heading ? `[${heading}]` : `${focused ? '❯' : '-'}${command?.label}`}</Text>)}
+      {palette.below > 0 && <Text>{palette.below} below</Text>}
       {palette.total === 0 && <Text>nothing</Text>}
     </Box>
   );
@@ -238,6 +240,16 @@ describe.concurrent('a palette', () => {
     await app.press(down, down, enter);
     expect(said).toEqual(['open', 'close', 'run:branch']);
     expect(rows(app)).toEqual(['keys: commands']);
+    await app.stop();
+  });
+
+  test('what is out of view is counted in commands, and not in rows', async () => {
+    const {say} = listen();
+    const app = await open(<Finder say={say} maxVisible={4} />);
+    await app.press(k);
+    expect(rows(app)).toEqual(['search', '[Commands]', '❯Run the tests', '-Change the theme', '2 below']);
+    await app.press(down, down);
+    expect(rows(app)).toEqual(['search', '2 above', '[Git]', '❯Switch branch', '-Push']);
     await app.stop();
   });
 

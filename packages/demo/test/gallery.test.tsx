@@ -41,6 +41,25 @@ describe.concurrent('the gallery', () => {
     }
   });
 
+  test('says how many parts are out of view, and counts nothing else', async () => {
+    const app = await open({size: [80, 24]});
+    /** The parts on the left or in the finder, and what "39 more" says about the rest. */
+    const counted = () => {
+      const left = app.screen().map(row => row.slice(0, 27));
+      const seen = left.filter(row => parts.some(({title}) => new RegExp(`^[ │]+(❯ )? *${title}( |$)`).test(row))).length;
+      return seen + left.reduce((sum, row) => sum + Number(/(\d+) more/.exec(row)?.[1] ?? 0), 0);
+    };
+    const found = [counted()];
+    await app.press(...Array.from({length: 20}, () => [keys.down, 20]).flat(), 60);
+    found.push(counted());
+    await app.press(keys.end, 60);
+    found.push(counted());
+    await app.press('/', 60);
+    found.push(counted());
+    await app.stop();
+    expect(found).toEqual([parts.length, parts.length, parts.length, parts.length]);
+  });
+
   test.each([[80, 24], [120, 40], [48, 24], [70, 14]])('every part fits in %i by %i', async (columns, rows) => {
     const app = await open({size: [columns, rows]});
     const bad: string[] = [];

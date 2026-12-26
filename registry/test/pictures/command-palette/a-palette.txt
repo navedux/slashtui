@@ -13,6 +13,6 @@
 │   Change the theme                                                         │
 │ Git                                                                        │
 │   Commit what changed    3 files                                           │
-│   5 more                                                                   │
+│   3 more                                                                   │
 ╰────────────────────────────────────────────────────────────────────────────╯
   ↑↓ choose   ↵ run   esc close

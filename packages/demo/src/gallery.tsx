@@ -157,10 +157,14 @@ const options = [...new Set(parts.map(({group}) => group))].flatMap((group, i) =
 
 function List({part, rows, onChange, onOpen}: {part: Part; rows: number; onChange(name: string): void; onOpen(): void}) {
   const list = useSelect({label: 'Part', options, value: part.name, onChange, onSubmit: onOpen, visibleCount: rows});
+  // Only parts are counted, and not the names of groups or the rows between them.
+  const isInView = ({name}: Part) => list.rows.some(({option}) => option.value === name);
+  const above = parts.findIndex(isInView);
+  const below = parts.length - 1 - parts.findLastIndex(isInView);
   return (
     <WidthProvider columns={listWidth - 2}>
       <Box paddingLeft={2}>
-        <OptionRows rows={list.rows.map(({option: {value, label, disabled}, focused}) => ({id: value, label, focused, heading: disabled}))} above={list.above} below={list.below} labelWidth={listWidth} />
+        <OptionRows rows={list.rows.map(({option: {value, label, disabled}, focused}) => ({id: value, label, focused, heading: disabled}))} above={above} below={below} labelWidth={listWidth} />
       </Box>
     </WidthProvider>
   );

@@ -10,6 +10,8 @@ export interface ListRow {
   id: string;
   /** The pointer skips it. */
   disabled?: boolean;
+  /** The name of a group. "3 more" doesn't count it. */
+  heading?: string;
 }
 
 export interface ListOptions<Row extends ListRow> {
@@ -48,7 +50,7 @@ export interface ListOptions<Row extends ListRow> {
 export interface List<Row extends ListRow> {
   /** The ones in view. */
   rows: {row: Row; focused: boolean}[];
-  /** Rows out of view. */
+  /** How many are out of view, without the names of groups. */
   above: number;
   below: number;
   /** How many there are, or how many match. */
@@ -73,7 +75,7 @@ function nearest(rows: readonly ListRow[], index: number): number {
 
 /**
  * A window onto a list that always takes the same rows. Its first and last row turn into "4 more" when there is more,
- * so what's below the list never moves. It never says "1 more", because that row could show the one.
+ * so what's below the list never moves. That row stands for two or more, because it could show a single one.
  */
 export function windowOf(length: number, at: number, height: number, lastTop: number): {top: number; from: number; to: number} {
   if (length <= height) return {top: 0, from: 0, to: length};
@@ -84,6 +86,8 @@ export function windowOf(length: number, at: number, height: number, lastTop: nu
   else if (at > last) top = Math.min(length - height, at - height + 2);
   return {top, from: top > 0 ? top + 1 : 0, to: top + height < length ? top + height - 1 : length};
 }
+
+const countOf = (rows: readonly ListRow[]) => rows.filter(({heading}) => heading === undefined).length;
 
 /** A list with a pointer, for everything that has one. */
 export function useList<Row extends ListRow>(options: ListOptions<Row>): List<Row> {
@@ -199,8 +203,8 @@ export function useList<Row extends ListRow>(options: ListOptions<Row>): List<Ro
   const {query} = state;
   return {
     rows: rows.slice(from, to).map((row, i) => ({row, focused: from + i === index})),
-    above: from,
-    below: rows.length - to,
+    above: countOf(rows.slice(0, from)),
+    below: countOf(rows.slice(to)),
     total: rows.length,
     current,
     query: search && {text: query.text, x: textWidth(query.text.slice(0, query.at))},
