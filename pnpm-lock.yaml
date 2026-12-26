@@ -228,6 +228,18 @@ importers:
         specifier: ^19.3.0
         version: 19.3.1
 
+  packages/demo:
+    dependencies:
+      '@slashtui/core':
+        specifier: workspace:^
+        version: link:../core
+      ink:
+        specifier: ^8.0.0
+        version: 8.0.0(@types/react@19.3.4)(react@19.3.1)
+      react:
+        specifier: ^19.3.0
+        version: 19.3.1
+
   registry:
     dependencies:
       '@slashtui/core':

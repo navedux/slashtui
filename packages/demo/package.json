@@ -1,0 +1,25 @@
+{
+  "name": "slashtui",
+  "version": "0.1.0",
+  "description": "See every slashtui part move in your own terminal: npx slashtui",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "slashtui": "dist/packages/demo/src/main.js"
+  },
+  "files": [
+    "dist/packages/demo/src",
+    "dist/registry"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@slashtui/core": "workspace:^",
+    "ink": "^8.0.0",
+    "react": "^19.3.0"
+  }
+}

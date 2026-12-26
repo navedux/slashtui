@@ -11,7 +11,7 @@ const wordsOf = ({label, badge}: Tab) => oneLine(badge === undefined ? label : `
 /** Names in a row, and a line under the one that shows. When they don't fit: the name of that one, and 2/5. */
 export function Tabs({tabs, ...options}: TabsProps) {
   const {activeId, index} = useTabs({tabs, ...options});
-  const {icons, unicode} = useTheme();
+  const {icons, unicode, style} = useTheme();
   const {full, name} = useWidth();
   const {rows} = useCapabilities();
   const active = tabs[index];
@@ -22,16 +22,16 @@ export function Tabs({tabs, ...options}: TabsProps) {
   const total = widths.reduce((sum, width) => sum + width + gap, -gap);
   if (name === 'compact' || total > full - 4) {
     const count = `${index + 1}/${tabs.length}`;
-    return <Line spans={[{text: `  ${truncateText(wordsOf(active), full - 8 - count.length, {ascii: !unicode})}`, tone: 'accent', bold: true}, {text: `   ${count}`, tone: 'muted'}]} />;
+    return <Line spans={[{text: '  '}, {text: truncateText(wordsOf(active), full - 8 - count.length, {ascii: !unicode}), tone: 'accent', bold: true}, {text: `   ${count}`, tone: 'muted'}]} />;
   }
 
   const isLow = rows < 16;
   const names = tabs.flatMap((tab, i): Span[] => {
     const isActive = tab.id === activeId;
     // In a low window there's no row for the line, so a mark stands in for it. It has its own two cells everywhere.
-    const before = `${i > 0 ? ' '.repeat(gap - 2) : ''}${isLow && isActive ? `${icons.current} ` : '  '}`;
     return [
-      {text: before, tone: 'accent'},
+      {text: ' '.repeat(i > 0 ? gap - 2 : 0)},
+      isLow && isActive ? {text: `${icons.current} `, tone: 'accent'} : {text: '  '},
       {text: oneLine(tab.label), tone: isActive ? 'accent' : tab.disabled ? 'muted' : 'default', bold: isActive},
       ...(tab.badge === undefined ? [] : [{text: ` ${oneLine(String(tab.badge))}`, tone: 'muted'} as const]),
     ];
@@ -42,7 +42,7 @@ export function Tabs({tabs, ...options}: TabsProps) {
   return (
     <Box flexDirection="column" flexShrink={0}>
       <Line spans={names} />
-      <Line spans={[{text: icons.line.repeat(from), tone: 'subtle'}, {text: icons.filled.repeat(width), tone: 'accent'}, {text: icons.line.repeat(full - from - width), tone: 'subtle'}]} />
+      <Line spans={[{text: icons.line.repeat(from), tone: 'subtle'}, {text: icons.filled.repeat(width), tone: style('accent').inverse ? 'default' : 'accent'}, {text: icons.line.repeat(full - from - width), tone: 'subtle'}]} />
     </Box>
   );
 }

@@ -2,6 +2,10 @@ import type {Step} from '@slashtui/core';
 
 /** What each example does by itself in the demo, and how long one that moves by itself takes. One that isn't here is a still picture. */
 export const plays: Record<string, Step[]> = {
+  // Two whole screens. The first one asks twice: an edit, and a command it shouldn't run.
+  'agent-turn': [1500, ':enter', 9500, ':enter', 6500, ':enter', 2600],
+  deploy: [1200, ':enter', 1600, ':enter', 9500],
+
   'prompt-box': [900, 'Fix @cha', 800, ':down', 500, ':enter', 700, ':enter', 1200, '/re', 900, ':enter'],
   transcript: [3500],
   'streaming-turn': [4500],

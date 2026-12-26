@@ -20,4 +20,7 @@ grid('tokyo-night', {size, theme: tokyoNight});
 grid('high-contrast, on a light background', {size, theme: highContrast, appearance: 'light'}, (_text, bytes) => {
   expect(bytes).not.toMatch(full);
   for (const [, index] of bytes.matchAll(of256)) expect(Number(index)).toBeLessThan(16);
+  // The block around what waits for someone ends where the words end. Under them, a line stays a line.
+  const blocks = [...bytes.matchAll(/\x1b\[7m(.*?)\x1b\[27m/gs)].map(([, block = '']) => block.replaceAll(/\x1b\[[\d;]*m/g, ''));
+  expect(blocks.filter(block => /^\s{2}|\s{2}$|━/.test(block))).toEqual([]);
 });

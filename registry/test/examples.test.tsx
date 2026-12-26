@@ -68,7 +68,7 @@ test('every part has an example, and every example is of a part', () => {
   const files = readdirSync(folder).filter(file => file.endsWith('.tsx')).map(file => file.slice(0, -4));
   expect(files.toSorted()).toEqual(parts.map(({name}) => name).toSorted());
   expect(Object.keys(ends).toSorted()).toEqual(files.toSorted());
-  expect(Object.keys(plays).filter(name => !files.includes(name))).toEqual([]);
+  expect(Object.keys(plays).filter(name => !files.includes(name))).toEqual(['agent-turn', 'deploy']); // these are their own examples
 });
 
 describe.each(demos)('$name', ({name, Demo, source}) => {

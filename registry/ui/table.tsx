@@ -86,7 +86,7 @@ export function Table<Row extends object>({columns, rows, rowId, onSelect, selec
       {list.rows.map(({index, focused}) => (
         <Line
           key={index}
-          spans={[{text: focused ? `${icons.pointer} ` : '  ', tone: list.focused ? 'accent' : 'muted', bold: list.focused}, ...shown.flatMap((column, i) => [...(i > 0 ? [{text: ' '.repeat(gap)}] : []), ...cell(column, index, focused, i === 0)])]}
+          spans={[focused ? {text: `${icons.pointer} `, tone: list.focused ? 'accent' : 'muted', bold: list.focused} : {text: '  '}, ...shown.flatMap((column, i) => [...(i > 0 ? [{text: ' '.repeat(gap)}] : []), ...cell(column, index, focused, i === 0)])]}
         />
       ))}
       {list.below > 0 && <Text tone="muted">{`  ${list.below} more`}</Text>}

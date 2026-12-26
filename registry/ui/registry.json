@@ -5,7 +5,7 @@
       "name": "prompt-box",
       "title": "PromptBox",
       "categories": ["agent"],
-      "description": "Where someone types to an agent: several lines, a / menu for commands, an @ menu for files, earlier messages, modes, and a queue for messages sent while the agent works.",
+      "description": "Where someone types to an agent, with a / menu for commands and an @ menu for files. Has several lines, earlier messages, modes, and a queue for messages sent while the agent works.",
       "meta": {
         "keys": [
           {"keys": ["enter"], "does": "Sends the message. While the agent works it waits in the queue"},
@@ -41,7 +41,7 @@
       "name": "streaming-turn",
       "title": "StreamingTurn",
       "categories": ["agent"],
-      "description": "One message while it arrives and after: headings, lists, tables, links and code with colours. For a whole conversation use Transcript, which draws these for you.",
+      "description": "One message, while it arrives and after. Knows headings, lists, tables, links and code with colours. For a whole conversation use Transcript, which draws these for you.",
       "meta": {"log": "The assistant's words on stdout, once, when the message is done. An error goes to stderr."}
     },
     {
@@ -98,14 +98,14 @@
       "name": "thinking-indicator",
       "title": "ThinkingIndicator",
       "categories": ["agent"],
-      "description": "Shows that the agent is busy before its first word arrives, with the seconds and a hint for how to stop it.",
+      "description": "Shows that the agent is busy before its first word arrives. Has the seconds, and a hint for how to stop it.",
       "meta": {"log": "The label once, on stderr: [info] Thinking"}
     },
     {
       "name": "token-status-bar",
       "title": "TokenStatusBar",
       "categories": ["agent"],
-      "description": "One row at the bottom: the keys that work right now on the left; model, branch, tokens, cost and context on the right. What matters least goes first in a narrow window.",
+      "description": "One row at the bottom, with the keys that work right now. On its right: model, branch, tokens, cost and context. What matters least goes first in a narrow window.",
       "meta": {"log": "Nothing, unless you set printInLogs."}
     },
     {
@@ -337,7 +337,7 @@
       "name": "app-shell",
       "title": "AppShell",
       "categories": ["layout"],
-      "description": "An app that takes the whole window: something at the top, a status row at the bottom, and between them whatever is left. Start it with fullScreen.",
+      "description": "An app that takes the whole window. Something at the top, a status row at the bottom, and between them whatever is left. Start it with fullScreen.",
       "meta": {"log": "Draws nothing. Parts inside it still write their own lines."}
     },
     {
@@ -422,7 +422,7 @@
       "name": "choices",
       "title": "Choices",
       "categories": ["support"],
-      "description": "The answers in a card, next to each other or under each other, and the line to say what should happen instead.",
+      "description": "The answers in a card, next to each other or under each other. Also the line to say what should happen instead.",
       "meta": {"log": "Draws nothing. useDecision() writes the answer."}
     },
     {
@@ -436,14 +436,14 @@
       "name": "option-rows",
       "title": "OptionRows",
       "categories": ["support"],
-      "description": "The rows of every list with a pointer, with quieter words beside them and how many more there are.",
+      "description": "The rows of every list with a pointer. Quieter words stand beside them, and how many more there are.",
       "meta": {"log": "Draws nothing. The hook of the input writes the choice."}
     },
     {
       "name": "states",
       "title": "States",
       "categories": ["support"],
-      "description": "What to show when there's nothing to show: Skeleton while something loads, EmptyState when there's nothing yet, and ErrorState when it didn't work.",
+      "description": "What to show when there's nothing to show. Skeleton while something loads, EmptyState when there's nothing yet, and ErrorState when it didn't work.",
       "meta": {"log": "[error] Couldn't load the services: The network is down, on stderr. A Skeleton writes nothing."}
     }
   ]

@@ -6,11 +6,12 @@ import {longestOf, OptionRows, SearchRow} from './option-rows.js';
 import {Text} from './text.js';
 
 export interface CommandPaletteProps extends PaletteOptions {
+  title?: string;
   placeholder?: string;
 }
 
 /** Everything the app can do, found by typing. Opens with ctrl+k. Put it below the prompt. */
-export function CommandPalette({placeholder = 'Type to search', ...options}: CommandPaletteProps) {
+export function CommandPalette({title = 'Commands', placeholder = 'Type to search', ...options}: CommandPaletteProps) {
   const {open, rows, above, below, total, height, query, hints} = usePalette(options);
   const {rows: windowRows} = useCapabilities();
   const {name} = useWidth();
@@ -18,10 +19,10 @@ export function CommandPalette({placeholder = 'Type to search', ...options}: Com
   const hasRoom = name !== 'compact';
   return (
     <Box flexDirection="column" flexShrink={0}>
-      <Box border={windowRows >= 12 || 'none'} focused title="Commands">
+      <Box border={windowRows >= 12 || 'none'} focused title={title}>
         <SearchRow query={query} placeholder={placeholder} />
         {windowRows >= 16 && <Box height={1} />}
-        {total === 0 && <Text tone="muted" wrap="truncate">{`  No command matches "${query.text}"`}</Text>}
+        {total === 0 && <Text tone="muted" wrap="truncate">{`  Nothing matches "${query.text}"`}</Text>}
         <OptionRows
           rows={rows.map(({id, command, heading, focused}) => ({
             id,

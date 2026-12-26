@@ -55,7 +55,7 @@ const {down, tab, right, ctrl} = keys;
 export const states: States = {
   'a palette': {part: 'command-palette', app: <><PromptBox onSubmit={noop} /><CommandPalette commands={commands} recentIds={['tests', 'branch']} /></>, press: [ctrl('k'), down], keeps: ['Recent', '❯ Switch branch', 'New conversation']},
   'a palette, searching': {part: 'command-palette', app: <CommandPalette commands={commands} />, press: [ctrl('k'), 'the', down], keeps: ['❯ Change the model']},
-  'a palette that finds nothing': {part: 'command-palette', app: <CommandPalette commands={commands} />, press: [ctrl('k'), 'lunch'], keeps: ['No command matches "lunch"']},
+  'a palette that finds nothing': {part: 'command-palette', app: <CommandPalette commands={commands} />, press: [ctrl('k'), 'lunch'], keeps: ['Nothing matches "lunch"']},
   'two panes': {part: 'split-pane', app: <><SplitPane collapseBelow="standard" leftTitle="Services" rightTitle="atlas-api" left={list} right={facts} /><Status /></>, keeps: ['Services', '❯ atlas-api']},
   'the other pane': {part: 'split-pane', app: <><SplitPane collapseBelow="standard" leftTitle="Services" rightTitle="Log" height={9} left={list} right={<LogView lines={lines} height={6} follow />} /><Status /></>, press: [tab], keeps: ['Following, 40 lines'], spoken: ['Log', 'POST /pay is slow']},
   'one pane at a time': {part: 'split-pane', app: <SplitPane leftTitle="Services" rightTitle="atlas-api" left={list} right={facts} />, press: [tab]},
