@@ -16,7 +16,7 @@ const {ctrl, enter, tab} = keys;
 const rowWith = (app: {screen(): string[]}, words: string) => app.screen().findIndex(row => row.includes(words));
 function Saved() {
   const show = useToast();
-  useEffect(() => void show({message: 'Saved', durationMs: 250}), [show]);
+  useEffect(() => void show({message: 'Saved', durationMs: 1500}), [show]);
   return null;
 }
 
@@ -33,7 +33,7 @@ describe.concurrent('around the content', () => {
     const app = await openApp(<><PromptBox onSubmit={() => {}} placeholder="Here" /><Toasts /><Saved /></>);
     const before = rowWith(app, 'Here');
     expect(app.text()).toContain('Saved');
-    await app.press(400);
+    await app.press(1800);
     expect(app.text()).not.toContain('Saved');
     expect(rowWith(app, 'Here')).toBe(before);
     await app.stop();

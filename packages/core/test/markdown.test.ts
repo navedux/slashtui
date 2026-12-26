@@ -219,4 +219,11 @@ describe('a model that repeats itself', () => {
     for (const done of [false, true]) expect(markdownLines(text, {width: 76, done}).lines.length).toBeGreaterThan(100);
     expect(performance.now() - start).toBeLessThan(1500);
   });
+
+  test.each(['', '](x.dev)'])('a very long text of "[" with %j at its end', end => {
+    const start = performance.now();
+    const {lines} = markdownLines('[a '.repeat(80_000) + end, {width: 76, done: true});
+    expect(performance.now() - start).toBeLessThan(1500);
+    expect(lines[0]!.spans.map(({text}) => text).join('')).toMatch(/^\[a \[a/);
+  });
 });

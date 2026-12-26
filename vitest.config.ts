@@ -12,7 +12,7 @@ export default defineConfig({
   },
   test: {
     include: ['packages/*/test/**/*.test.{ts,tsx}', 'registry/test/**/*.test.{ts,tsx}', 'examples/test/**/*.test.ts', 'scripts/*.test.mjs'],
-    testTimeout: 20_000,
+    testTimeout: 60_000, // for a computer much slower than ours
     disableConsoleIntercept: true, // Ink patches the real console; vitest's stand-in can't be patched
     maxConcurrency: 40,
     env: {FORCE_COLOR: '3'}, // the tests' own terminals decide how many colours an app uses

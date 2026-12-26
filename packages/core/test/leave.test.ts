@@ -10,7 +10,8 @@ const root = join(import.meta.dirname, '../../..');
 const hasPython = spawnSync('python3', ['--version']).status === 0;
 if (!hasPython) console.warn('Skipped: every way of leaving. tools/run-in-terminal.py needs python3.');
 
-type Keys = [ms: number, keys: string][];
+/** ms after the last keys, or a text that has to be there first. */
+type Keys = [when: number | string, keys: string][];
 
 async function inTerminal(command: string, keys: Keys = [], {background = '', silent = ''} = {}) {
   const file = join(tmpdir(), `slashtui-${process.pid}-${Math.random().toString(36).slice(2)}`);
@@ -49,23 +50,23 @@ describeIf('leaving in a real terminal', () => {
   });
 
   test.concurrent('ctrl+c', async () => {
-    const result = await inTerminal('node dist/spike/leave.js wait', [[900, ctrlC]]);
+    const result = await inTerminal('node dist/spike/leave.js wait', [['typed=[', ctrlC]]);
     expect(result).toMatchObject({code: 130, keyboard: true, cursor: true});
   });
 
   test.concurrent('a terminal that answers no question at all', async () => {
-    const keys: Keys = [[700, 'k'], [900, ctrlC]];
+    const keys: Keys = [['typed=[', 'k'], ['typed=[k]', ctrlC]];
     const result = await inTerminal('node dist/spike/leave.js wait', keys, {silent: '1'});
     expect(result).toMatchObject({code: 130, keyboard: true, cursor: true, typed: 'k'});
   });
 
   test.concurrent('keys pressed before the app is ready are kept', async () => {
-    const result = await inTerminal('node dist/spike/leave.js wait', [[60, 'hel'], [700, 'lo'], [900, ctrlC]]);
+    const result = await inTerminal('node dist/spike/leave.js wait', [[60, 'hel'], ['typed=[hel]', 'lo'], ['typed=[hello]', ctrlC]]);
     expect(result.typed).toBe('hello');
   });
 
   test.concurrent('piped input leaves the keys to the terminal', async () => {
-    const result = await inTerminal('printf "a log" | node dist/spike/leave.js wait', [[700, 'k'], [900, ctrlC]]);
+    const result = await inTerminal('printf "a log" | node dist/spike/leave.js wait', [['typed=[', 'k'], ['typed=[k]', ctrlC]]);
     expect(result).toMatchObject({code: 130, typed: 'k'});
   });
 
@@ -79,15 +80,15 @@ describeIf('leaving in a real terminal', () => {
 
   // Node goes on reading keys after Ink has let go of them. A pager that is slow to start showed it.
   test.concurrent.each(['', 'printf "a log" | '])('%sthe first key in a pager goes to the pager', async piped => {
-    const pager = `PAGER="sh -c 'sleep 0.7; read key </dev/tty; echo got=\\$key'"`;
-    const keys: Keys = [[900, ctrlO], [1300, 'x\\n'], [2600, ctrlC]];
+    const pager = `PAGER="sh -c 'echo slow; sleep 0.7; read key </dev/tty; echo got=\\$key'"`;
+    const keys: Keys = [['esc stop', ctrlO], ['slow', 'x\\n'], ['esc stop', ctrlC]];
     const {output, code} = await inTerminal(`${piped}env ${pager} node dist/spike/main.js`, keys);
     expect(output).toContain('got=x');
     expect(code).toBe(130);
   });
 
   test.concurrent('ctrl+o opens less, ctrl+c in there changes nothing, q comes back, and the console works after leaving', async () => {
-    const keys: Keys = [[900, ctrlO], [1800, ctrlC], [2300, 'q'], [3000, ctrlC]];
+    const keys: Keys = [['esc stop', ctrlO], ['\x1b[?1049h', ctrlC], [500, 'q'], ['esc stop', ctrlC]];
     const {output, code, keyboard} = await inTerminal('LESS= PAGER= node dist/spike/main.js', keys);
     expect(output).toContain('\x1b[?1049h');
     expect(output).toContain('Back in the shell.');

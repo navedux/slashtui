@@ -9,7 +9,7 @@ import {buildPages} from './pages.mjs';
 const root = join(import.meta.dirname, '..');
 const {base, items, project, put, pack, run, env, check} = await emptyProject('install');
 
-/** Runs a command in a real terminal of 100 by 30, with keys at their milliseconds. */
+/** Runs a command in a real terminal of 100 by 30, with keys some ms after the last ones, or when a text is there. */
 async function inTerminal(keys, command, args, cwd = project) {
   const file = join(cwd, 'seen');
   const {stdout} = await run('python3', [join(root, 'tools/run-in-terminal.py'), '100', '30', file, JSON.stringify(keys), command, ...args], {cwd, env: {...env, npm_config_update_notifier: 'false'}});
@@ -97,7 +97,7 @@ setTimeout(() => app.unmount(), 100);
   const says = files.get('docs/logs.md').split('\n').find(line => line.startsWith('[waiting]'));
   if (asked.code !== 1 || !asked.stderr.includes(says) || !answered.stderr.includes('Template: Website')) throw new Error(`Not what the page about logs says:\n${says}\n${asked.stderr}\n${answered.stderr}`);
   // An answer, stopped with Esc in the middle. The app stays, and leaves with the second Ctrl+C.
-  const connect = await inTerminal([[1500, 'hello'], [1700, '\\r'], [1950, '\\x1b'], [2600, '\\x03'], [2900, '\\x03']], 'node', ['out/guide-connect-1.js']);
+  const connect = await inTerminal([['❯', 'hello'], ['hello', '\\r'], [250, '\\x1b'], ['Stopped', '\\x03'], [300, '\\x03']], 'node', ['out/guide-connect-1.js']);
   if (connect.exit !== 130 || !connect.seen.includes('Stopped')) throw new Error(`Esc should stop the answer and nothing else:\n${connect.exit}\n${connect.seen}`);
   say('the samples do what the pages say');
 
@@ -109,7 +109,7 @@ setTimeout(() => app.unmount(), 100);
   const {stdout: list} = await run('npx', ['slashtui'], {cwd});
   for (const {name} of parts) if (!list.includes(name)) throw new Error(`The list of the demo has no ${name}:\n${list}`);
   // In a real terminal: Enter, some letters into the first part, back with ctrl+g, one down, and leave.
-  const keys = [[2500, '\\r'], [3700, 'hello'], [4300, '\\x07'], [4900, '\\x1b[B'], [5400, 'q']];
+  const keys = [['AgentTurn', '\\r'], ['ctrl+g', 'hello'], ['hello', '\\x07'], ['try it', '\\x1b[B'], [500, 'q']];
   const {exit, seen} = await inTerminal(keys, 'npx', ['slashtui'], cwd);
   const [before, during, after] = seen.split(/\x1b\[\?1049[hl]/);
   if (exit !== 0 || !during?.includes('hello') || !after?.includes(`npx shadcn@latest add https://slashui.dev/r/${parts[1].name}.json`)) throw new Error(`The demo should open, take keys and leave a command behind:\n${exit}\n${JSON.stringify([before, after])}`);

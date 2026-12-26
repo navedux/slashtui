@@ -166,10 +166,10 @@ describe.concurrent('toasts', () => {
   });
 
   test('the same words again are one toast, with its whole time', async () => {
-    const app = await open(<><Buttons of={{a: {message: 'Saved', durationMs: 300}}} /><Shown /></>);
-    await app.press('a', 200, 'a', 200);
+    const app = await open(<><Buttons of={{a: {message: 'Saved', durationMs: 1500}}} /><Shown /></>);
+    await app.press('a', 1000, 'a', 1000);
     expect(toasts(app)).toEqual(['Saved']);
-    await app.press(200);
+    await app.press(1000);
     expect(toasts(app)).toEqual([]);
     await app.stop();
   });
@@ -194,14 +194,14 @@ describe.concurrent('toasts', () => {
   test('its time stands still while another program has the terminal', async () => {
     let done = () => {};
     const app = await open(
-      <><Buttons of={{a: {message: 'Saved', durationMs: 200}}} /><Shown /><Pager /></>,
+      <><Buttons of={{a: {message: 'Saved', durationMs: 1000}}} /><Shown /><Pager /></>,
       {pager: () => new Promise<void>(resolve => (done = resolve))},
     );
-    await app.press('a', ctrl('o'), 400);
+    await app.press('a', ctrl('o'), 1500);
     done();
     await app.press(60);
     expect(toasts(app)).toEqual(['Saved']);
-    await app.press(250);
+    await app.press(1200);
     expect(toasts(app)).toEqual([]);
     await app.stop();
   });

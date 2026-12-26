@@ -195,6 +195,8 @@ const clean = (text: string, {tone, bold, italic, underline, strike}: Omit<Span,
 const special = /\\[!-/:-@[-`{-~]|`+|\*{1,3}|_{1,3}|~~|!?\[|https?:\/\/[^\s<>]+|<https?:\/\/[^\s<>]+>|<br\s*\/?>/g;
 const wholeLink = /^!?\[((?:[^[\]]|\[[^\]]*\])*)\]\(\s*([^\s()]*(?:\([^\s()]*\)[^\s()]*)*)(?:\s+"[^"]*")?\s*\)/;
 const startOfLink = /^!?\[[^\]]*(?:\](?:\([^)]*)?)?$/;
+/** Nobody writes a link with more words than this. */
+const longestName = 1000;
 const looks: Record<string, Omit<Span, 'text'>> = {
   '*': {italic: true},
   '_': {italic: true},
@@ -217,6 +219,8 @@ function readWords(text: string, start: number, style: Omit<Span, 'text'>, isGro
   const alone = new Set<string>();
   /** Marks that opened something without an end so far. A second one changes nothing. */
   const open = new Set<string>();
+  /** The next `](`. No link without one, so a `[` far away from it isn't looked at twice. */
+  let nameEnd = 0;
 
   const put = (at: number, to: number, look: Omit<Span, 'text'>, shown = text.slice(at, to)) => {
     if (!shown) return;
@@ -288,7 +292,11 @@ function readWords(text: string, start: number, style: Omit<Span, 'text'>, isGro
         }
       } else if (mark.endsWith('[')) {
         const rest = text.slice(at, limit);
-        const link = wholeLink.exec(rest);
+        if (nameEnd < after) {
+          const next = text.indexOf('](', after);
+          nameEnd = next === -1 ? Infinity : next;
+        }
+        const link = nameEnd - after <= longestName ? wholeLink.exec(rest) : undefined;
         if (link) {
           flush();
           hide(at);
