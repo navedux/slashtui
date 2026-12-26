@@ -15,6 +15,7 @@
     "test:install": "pnpm build && node scripts/install-test.mjs",
     "test:locked": "pnpm build && node scripts/locked-test.mjs",
     "registry": "node scripts/pages.mjs",
+    "clips": "pnpm build && node scripts/clips.mjs",
     "example": "node scripts/example.mjs",
     "spike": "pnpm build && node packages/core/dist/spike/main.js",
     "verify": "node scripts/verify.mjs",
