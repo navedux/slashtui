@@ -2,7 +2,7 @@
 //   pnpm site          build it and show it on this computer
 //   pnpm site:build    only build it
 import {spawnSync} from 'node:child_process';
-import {copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync} from 'node:fs';
+import {copyFileSync, cpSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync} from 'node:fs';
 import {createServer} from 'node:http';
 import {dirname, extname, join, normalize, sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -60,6 +60,8 @@ const copyText = text => `<div class="copy"><code class="prose">${escape(text)}<
 
 // --- the frame around every page ---
 
+const fonts = readdirSync(join(root, 'apps/docs/site/fonts')).filter(file => file.endsWith('.woff2'));
+
 function page({title, description, markdown, here, main, aside = '', wide = false}) {
   const link = (href, text, isHere) => `<a href="${href}"${isHere ? ' aria-current="true"' : ''}>${text}</a>`;
   return `<!doctype html>
@@ -70,6 +72,7 @@ function page({title, description, markdown, here, main, aside = '', wide = fals
 <title>${escape(title)}</title>
 <meta name="description" content="${attribute(plain(description))}">
 <link rel="icon" href="/icon.svg">
+${fonts.map(file => `<link rel="preload" href="/fonts/${file}" as="font" type="font/woff2" crossorigin>`).join('\n')}
 <link rel="stylesheet" href="/style.css">
 ${markdown ? `<link rel="alternate" type="text/markdown" href="${markdown}">\n` : ''}<script>try{const s=localStorage.getItem('scheme');if(s)document.documentElement.style.colorScheme=s}catch{}</script>
 <script type="module" src="/site.js"></script>
@@ -319,6 +322,7 @@ export function buildSite(folder = join(root, 'apps/docs/dist'), read = recorded
   put('404.html', notFound(all));
   put('icon.svg', icon);
   put('style.css', `${readFileSync(join(root, 'apps/docs/site/style.css'), 'utf8')}\n${themeStyles()}\n`);
+  cpSync(join(root, 'apps/docs/site/fonts'), join(folder, 'fonts'), {recursive: true});
   // The pictures are the README's, and npm can only show one that's online.
   for (const file of ['site.js', 'player.js', 'copy.js', 'readme-dark.svg', 'readme-light.svg']) copyFileSync(join(root, 'apps/docs/site', file), join(folder, file));
   for (const {name} of parts) for (const columns of [48, 80, 120]) put(`clips/${name}-${columns}.json`, JSON.stringify(read.clip(name, columns)));
@@ -326,7 +330,7 @@ export function buildSite(folder = join(root, 'apps/docs/dist'), read = recorded
   return all;
 }
 
-const types = {'.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.md': 'text/markdown', '.txt': 'text/plain', '.svg': 'image/svg+xml'};
+const types = {'.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.md': 'text/markdown', '.txt': 'text/plain', '.svg': 'image/svg+xml', '.woff2': 'font/woff2'};
 
 /** The folder the way the real server shows it: `/docs/select` is `docs/select.html`. Only for this computer. */
 export async function serve(folder, port) {

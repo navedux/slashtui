@@ -132,6 +132,16 @@ test('what the script loads is there, and so is the picture on npm', () => {
   for (const file of [...loaded, 'readme-light.svg', 'readme-dark.svg']) expect(existsSync(join(folder, file)), file).toBe(true);
 });
 
+test('the typefaces come from the site itself, start loading with the page, and bring their licence', () => {
+  const asked = Array.from(read('style.css').matchAll(/url\('([^']+)'\)/g), ([, path]) => path);
+  expect(asked).toHaveLength(2);
+  for (const path of asked) {
+    expect(existsSync(join(folder, path)), path).toBe(true);
+    for (const page of pages) expect(read(page)).toContain(`<link rel="preload" href="${path}" as="font" type="font/woff2" crossorigin>`);
+  }
+  expect(read('fonts/LICENSE.txt')).toContain('SIL OPEN FONT LICENSE');
+});
+
 test('one old recording is enough to record again', () => {
   const [clips, source] = ['clips', 'source'].map(name => join(mkdtempSync(join(tmpdir(), 'slashtui-recorded-')), name));
   mkdirSync(clips);

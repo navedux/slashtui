@@ -1,4 +1,11 @@
 /* The site follows the rule of the parts: one frame (the terminal), one accent (where you are), one thing that moves. */
+
+/* Geist, from Vercel. The version is in the name, so a browser can keep a file for good. */
+@font-face { font-family: Geist; src: url('/fonts/geist-1.10.0.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Geist Mono'; src: url('/fonts/geist-mono-1.10.0.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+/* Arial with the measures of Geist, so nothing jumps when Geist arrives. */
+@font-face { font-family: 'Geist until then'; src: local('Arial'), local('Liberation Sans'); size-adjust: 102.7%; ascent-override: 97.8%; descent-override: 28.7%; line-gap-override: 0%; }
+
 :root {
   color-scheme: light dark;
   --paper: light-dark(oklch(0.985 0.002 70), oklch(0.17 0.003 70));
@@ -7,8 +14,9 @@
   --quiet: light-dark(oklch(0.47 0.006 70), oklch(0.73 0.004 70));
   --hair: light-dark(oklch(0 0 0 / 0.13), oklch(1 0 0 / 0.13));
   --tint: light-dark(oklch(0.945 0.002 70), oklch(0.235 0.003 70));
-  --sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --mono: Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace;
+  --sans: Geist, 'Geist until then', system-ui, sans-serif;
+  /* The marks Geist Mono doesn't have, like the spinner, come from the next one. */
+  --mono: 'Geist Mono', Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace;
 }
 
 *, ::before, ::after { box-sizing: border-box; }
