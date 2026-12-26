@@ -223,7 +223,7 @@ Apply this hunk to src/pay/charge.ts [y,n,q,a,d,s,e,p,?]? `).replaceAll(/^(@@|[-
 export function homePage(all, read, fonts) {
   const part = name => all.parts.find(one => one.name === name);
   const toAgent = name => `Read ${site}/llms.txt and add ${name} to this app.`;
-  // The parts that say the most in one look. The first one is full from the start and waits for a visitor to answer:
+  // The parts that say the most in one look. The first one is full from the start and only its choice moves:
   // a session that grows would push everything in it around.
   const looksAround = [2400, ':down', 1100, ':down', 1100, ':up', 1100, ':up'];
   const waiting = {window: 28, settle: 500, play: Array.from({length: 40}, () => looksAround).flat()};
