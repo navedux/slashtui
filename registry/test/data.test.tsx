@@ -60,6 +60,12 @@ describe.concurrent('data', () => {
     await page.stop();
   });
 
+  test('two nodes with the same id are two rows, and no warning lands on the screen', async () => {
+    const app = await openApp(<Tree nodes={[{id: 'a', label: 'index.ts'}, {id: 'a', label: 'index.css'}]} />);
+    expect(app.rows().map(row => row.trim())).toEqual(['index.ts', 'index.css']);
+    await app.stop();
+  });
+
   test('text from outside cannot move the terminal', async () => {
     const bad = '\x1b[2Jgone\nrow \x1b]0;title\x07';
     const app = await openApp(<><Table columns={[{key: 'name', header: 'Name'}]} rows={[{name: bad}]} /><KeyValueList items={[{key: bad, value: bad}]} /><LogView lines={[{text: bad}]} /><Tree nodes={[{id: '1', label: bad}]} /></>);

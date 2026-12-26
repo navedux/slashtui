@@ -53,8 +53,9 @@ try {
   // All themes land in the same file, so one of them stands for the others.
   const wanted = items.filter(({name}) => !name.startsWith('theme-') || name === 'theme-tokyo-night');
   await run('npx', ['--yes', shadcn, 'add', '--yes', ...wanted.map(({name}) => `${base}/r/${name}.json`)], {cwd: project, env, maxBuffer: 1e8});
-  const landed = readdirSync(join(project, 'components/slashtui')).toSorted();
-  say(`${wanted.length} items installed, ${landed.length} files in components/slashtui`);
+  const landed = readdirSync(join(project, 'components/slashtui')).filter(file => /\.tsx?$/.test(file)).toSorted();
+  const demos = readdirSync(join(project, 'components/slashtui/examples')).map(file => file.replace(/\.tsx$/, '')).toSorted();
+  say(`${wanted.length} items installed, ${landed.length} files in components/slashtui and ${demos.length} examples`);
 
   put('all.tsx', landed.map((file, i) => `export * as part${i} from './components/slashtui/${file.replace(/\.tsx?$/, '.js')}';`).join('\n'));
   put('app.tsx', `import {renderApp} from '@slashtui/core';
@@ -84,6 +85,28 @@ setTimeout(() => app.unmount(), 100);
   const {stdout, stderr} = await run('node', ['out/app.js'], {cwd: project});
   if (stdout !== 'It **works**.\n' || stderr !== '[ok] Read src/pay.ts (12ms)\n') throw new Error(`Not what a log should get:\n${JSON.stringify({stdout, stderr})}`);
   say('runs: the answer on stdout, the work on stderr');
+
+  // An agent runs them without a keyboard. Each has to end by itself, a few at a time.
+  const results = new Map();
+  const waiting = [...demos];
+  const runDemos = async () => {
+    for (let demo = waiting.pop(); demo; demo = waiting.pop()) {
+      const {stdout, stderr, code = 0, killed} = await run('node', [`out/components/slashtui/examples/${demo}.js`], {cwd: project, timeout: 20_000}).catch(error => error);
+      if (killed || ![0, 1].includes(code)) throw new Error(`${demo} ended with ${killed ? 'nothing, it was stopped after 20 seconds' : code}:\n${stderr}`);
+      results.set(demo, {stdout, stderr, code});
+    }
+  };
+  await Promise.all(Array.from({length: 6}, runDemos));
+  const table = results.get('table-demo');
+  if (table.code !== 0 || !/^atlas-api +live +128,403/m.test(table.stdout)) throw new Error(`The table has to be on stdout:\n${JSON.stringify(table)}`);
+  const select = results.get('select-demo');
+  if (select.code !== 1 || select.stdout !== '' || !select.stderr.includes('--template')) throw new Error(`Nobody could answer, and it has to say which option does:\n${JSON.stringify(select)}`);
+  say(`all ${demos.length} examples end by themselves in a log`);
+
+  // The command each of them says it can be run with
+  const {stdout: facts} = await run('npx', ['--yes', 'tsx', 'components/slashtui/examples/key-value-list-demo.tsx'], {cwd: project, env});
+  if (!facts.includes('Region: Frankfurt')) throw new Error(`npx tsx should print the facts:\n${facts}`);
+  say('npx tsx runs one as it is');
 } catch (error) {
   failed = true;
   console.error(`FAIL  ${error.message}\n${error.stdout ?? ''}\n${error.stderr ?? ''}\nThe project is still there: ${project}`);

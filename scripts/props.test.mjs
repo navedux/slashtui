@@ -8,7 +8,7 @@ export interface Base<Value> {
   value?: Value;
   onSubmit?(value: Value): void;
 }
-export interface Listed<Item extends string = string> {
+interface Listed<Item extends string = string> {
   options: readonly Item[];
   filter?: boolean | ((option: Item) => boolean);
 }
@@ -22,6 +22,8 @@ export interface CityProps extends Omit<PickProps<string>, 'label' | 'options'> 
   /** Where to. */
   cities: string[];
 }
+export type TownProps = CityProps;
+export type NameProps = Pick<Base<string>, 'label'>;
 `;
 const interfaces = interfacesIn(source);
 const list = name => propsOf(name, interfaces).props.map(({name, required, type}) => `${name}${required ? '' : '?'}: ${type}`);
@@ -35,4 +37,14 @@ test('nothing in it is mistaken for one of Ink', () => {
   expect(propsOf('PickProps', interfaces).ink).toBeUndefined();
   const inked = interfacesIn('export interface BoxProps extends Omit<InkBoxProps, \'padding\'> {\n  tone?: string;\n}\n');
   expect(propsOf('BoxProps', inked)).toEqual({props: [{name: 'tone', required: false, type: 'string', doc: ''}], ink: 'Box'});
+});
+
+test('another name for the same props has them too', () => {
+  expect(list('TownProps')).toEqual(list('CityProps'));
+  expect(list('NameProps')).toEqual(['label: string']);
+});
+
+test('props that come from somewhere it does not know are an error, because nobody would miss them', () => {
+  const lost = interfacesIn('export interface TagProps extends Nowhere {\n  tone?: string;\n}\n');
+  expect(() => propsOf('TagProps', lost)).toThrow('Nowhere');
 });

@@ -83,6 +83,14 @@ describe.concurrent('an app inside an app', () => {
     await app.stop();
   });
 
+  test('leaving is part of the play when it plays by itself', async () => {
+    const {said, say} = listen();
+    const app = await open(<Stage play={[':x', 60]} onExit={() => say('left')}><Leaves /></Stage>);
+    await app.press(400);
+    expect([said, app.ended()]).toEqual([[], false]);
+    await app.stop();
+  });
+
   test('stands still for someone who wants that', async () => {
     const {said, say} = listen();
     const app = await open(<Stage play={play}><Field say={say} /></Stage>, {reducedMotion: true});
@@ -93,11 +101,11 @@ describe.concurrent('an app inside an app', () => {
 });
 
 // On its own: a process has one exit code.
-test('leaving it, or an Esc that nobody in it uses, says so and closes nothing else', async () => {
+test('leaving it, and an Esc that nobody in it uses, are two different things and close nothing else', async () => {
   const {said, say} = listen();
-  const app = await open(<Stage live onLeave={() => say('left')}><Leaves /></Stage>);
+  const app = await open(<Stage live onExit={code => say(`exit ${code}`)} onEscape={() => say('esc')}><Leaves /></Stage>);
   await app.press('x', keys.esc, 60);
-  expect(said).toEqual(['left', 'left']);
+  expect(said).toEqual(['exit 3', 'esc']);
   expect([app.ended(), process.exitCode]).toEqual([false, undefined]);
   await app.press(keys.ctrl('c'), 100);
   expect(app.ended()).toBe(true);

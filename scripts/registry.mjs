@@ -3,6 +3,7 @@
 import {mkdirSync, readdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {plays} from '../registry/examples/plays.ts';
 import {interfacesIn, propsOf} from './props.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -42,37 +43,68 @@ function describe({title, description, categories}) {
   return `${description} Props: ${parts.join('; ')}.`;
 }
 
+/** An example in registry/examples only says what's on screen. Here it gets its imports and the line that starts it. */
+export function runnable(name, title) {
+  const source = read(`registry/examples/${name}.tsx`);
+  // One that does nothing by itself and takes no keys is shown once.
+  const [start, call] = plays[name] ? ['renderApp', 'renderApp'] : ['print', 'await print'];
+  const code = source.replaceAll("from '../ui/", "from '../");
+  const withStart = /^import \{.*\} from '@slashtui\/core';$/m.test(code)
+    ? code.replace(/^import \{(.*)\} from '@slashtui\/core';$/m, (_, names) => `import {${[start, ...names.split(', ')].toSorted(byName).join(', ')}} from '@slashtui/core';`)
+    : code.replace('\n', `\nimport {${start}} from '@slashtui/core';\n`);
+  return `${withStart}\n${call}(<${title}Demo />${source.includes('<AppShell') ? ', {fullScreen: true}' : ''});\n`;
+}
+const plain = name => name.replace('type ', '').toLowerCase();
+const byName = (a, b) => Number(a.startsWith('type ')) - Number(b.startsWith('type ')) || plain(a).localeCompare(plain(b));
+
 export function buildRegistry({base = site} = {}) {
   const core = json('packages/core/package.json');
   const {devDependencies: tools} = json('package.json');
   const peers = ['ink', 'react'].map(name => `${name}@${core.peerDependencies[name]}`);
 
-  const items = folders.flatMap(folder =>
-    json(`registry/${folder}/registry.json`).items.map(item => {
-      const files = filesOf(folder, item.name).map(({path, target}) => ({
-        path,
-        content: read(path).replaceAll("from '../ui/", "from './"), // one flat folder in the project
-        type: 'registry:file',
-        target,
-      }));
-      const own = new Set(files.map(({target}) => target.split('/').at(-1).replace(/\.tsx?$/, '')));
-      const others = new Set(files.flatMap(({content}) => Array.from(content.matchAll(/from '\.\/([a-z-]+)\.js'/g), ([, name]) => name)));
-      const page = folder === 'themes' ? 'themes' : item.name;
-      return {
-        name: item.name,
-        type: 'registry:item',
-        title: item.title,
-        description: describe(item),
-        categories: item.categories,
-        dependencies: [`@slashtui/core@^${core.version}`, ...peers],
-        devDependencies: [`@types/react@${tools['@types/react']}`],
-        registryDependencies: [...others].filter(name => !own.has(name)).toSorted().map(name => `${base}/r/${name}.json`),
-        files,
-        docs: `Read ${site}/docs/${page}.md before you use it. Start your app with renderApp() from @slashtui/core. The copied files are yours to change.`,
-        meta: {version: /^\/\/ slashtui .*?(\d+\.\d+\.\d+) /.exec(files[0].content)[1], ...item.meta},
-      };
-    }),
+  const toItem = ({name, title, description, categories, files, page = name, docs, meta}) => {
+    const own = new Set(files.map(({target}) => target.split('/').at(-1).replace(/\.tsx?$/, '')));
+    const others = new Set(files.flatMap(({content}) => Array.from(content.matchAll(/from '\.\.?\/([a-z-]+)\.js'/g), ([, other]) => other)));
+    return {
+      name,
+      type: 'registry:item',
+      title,
+      description,
+      categories,
+      dependencies: [`@slashtui/core@^${core.version}`, ...peers],
+      devDependencies: [`@types/react@${tools['@types/react']}`],
+      registryDependencies: [...others].filter(other => !own.has(other)).toSorted().map(other => `${base}/r/${other}.json`),
+      files: files.map(file => ({...file, type: 'registry:file'})),
+      docs: `${docs ? `${docs} ` : ''}Read ${site}/docs/${page}.md before you use it.${docs ? '' : ' Start your app with renderApp() from @slashtui/core.'} The copied files are yours to change.`,
+      meta: {version: /^\/\/ slashtui .*?(\d+\.\d+\.\d+) /.exec(files[0].content)[1], ...meta},
+    };
+  };
+
+  const listed = folder => json(`registry/${folder}/registry.json`).items;
+  const parts = folders.flatMap(folder =>
+    listed(folder).map(item =>
+      toItem({
+        ...item,
+        description: describe(item) + (folder === 'ui' ? ` Demo: ${item.name}-demo.` : ''),
+        files: filesOf(folder, item.name).map(({path, target}) => ({path, content: read(path).replaceAll("from '../ui/", "from './"), target})), // one flat folder in the project
+        page: folder === 'themes' ? 'themes' : item.name,
+      }),
+    ),
   );
+  // After the parts, because an agent reads a list from the top.
+  const demos = listed('ui').map(({name, title}) => {
+    const target = `components/slashtui/examples/${name}-demo.tsx`;
+    return toItem({
+      name: `${name}-demo`,
+      title: `${title}Demo`,
+      description: `${title} in a small app that runs as it is, to try it or to start from.`,
+      categories: ['examples'],
+      files: [{path: `registry/examples/${name}.tsx`, content: runnable(name, title), target}],
+      page: name,
+      docs: `Run it with: npx tsx ${target}`,
+    });
+  });
+  const items = [...parts, ...demos];
   const index = {
     $schema: 'https://ui.shadcn.com/schema/registry.json',
     name: 'slashtui',

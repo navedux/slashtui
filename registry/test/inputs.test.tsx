@@ -58,6 +58,12 @@ describe.concurrent('inputs', () => {
     await app.stop();
   });
 
+  test('a long question gets shorter before a short answer does', async () => {
+    const app = await openApp(<Confirm message="Delete the branch pay/charge-twice and all it has?" defaultValue={false} no="Keep it" answered onConfirm={() => {}} />, {size: [48, 24]});
+    expect(app.rows()[0]!.trimEnd()).toBe('✓ Delete the branch pay/charge-twi…  Keep it');
+    await app.stop();
+  });
+
   test('a yes that can hurt needs more than one key', async () => {
     const said: string[] = [];
     const app = await openApp(<Confirm message="Delete it?" danger yes="Delete" onConfirm={() => said.push('deleted')} onCancel={() => said.push('kept')} />);

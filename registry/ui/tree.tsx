@@ -21,14 +21,14 @@ export function Tree({logTo = 'stdout', ...options}: TreeProps) {
   return (
     <Box flexDirection="column" flexShrink={0}>
       {tree.above > 0 && <Text tone="muted">{`  ${tree.above} more`}</Text>}
-      {tree.rows.map(({id, node, open, follows, focused}) => {
+      {tree.rows.map(({node, open, follows, focused}, row) => {
         const lines = follows.slice(1).map((goes, i, all) => (i < all.length - 1 ? (goes ? `${icons.guide} ` : '  ') : `${goes ? icons.branch : icons.lastBranch} `)).join('');
         const mark = open === undefined ? '' : `${open ? icons.open : icons.closed} `;
         const icon = node.icon ? `${node.icon} ` : '';
         const isAt = focused && tree.focused; // elsewhere has the keys: the pointer stays, quietly
         const room = columns - 4 - lines.length - mark.length - icon.length;
         return (
-          <Text key={id} wrap="truncate">
+          <Text key={row} wrap="truncate">
             <Text tone={isAt ? 'accent' : 'muted'} bold={isAt}>{focused ? `${icons.pointer} ` : '  '}</Text>
             <Text tone="subtle">{lines}</Text>
             <Text tone="muted">{mark}</Text>

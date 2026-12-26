@@ -246,7 +246,7 @@
           {"keys": ["home", "end"], "does": "Goes to the first or the last row"},
           {"keys": ["enter"], "does": "Picks the row"}
         ],
-        "log": "Every row and every column as plain text, on stdout."
+        "log": "Every row and every column as plain text, on stdout. When the rows change it writes the whole table again, so give a log only the last ones."
       }
     },
     {

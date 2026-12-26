@@ -4,7 +4,9 @@
 /** Every interface in a file: its name, what stands for a type in it, what it extends, and its members. */
 export function interfacesIn(source) {
   const found = new Map();
-  const heads = /^export interface (\w+)(?:<([^{]*?)>)?(?: extends ([^{]+?))? \{\n([\s\S]*?)^\}/gm;
+  // Another name for the same props, or for some of them.
+  for (const [, name, same] of source.matchAll(/^export type (\w+Props) = ([^;{|&]+(?:'[^;{&]*)?);$/gm)) found.set(name, {takes: [], parents: [same], members: []});
+  const heads = /^(?:export )?interface (\w+)(?:<([^{]*?)>)?(?: extends ([^{]+?))? \{\n([\s\S]*?)^\}/gm;
   for (const [, name, takes = '', parents = '', body] of source.matchAll(heads)) {
     const members = [];
     let doc = '';
@@ -66,10 +68,11 @@ export function propsOf(name, interfaces, types = []) {
   let ink;
   for (const parent of parents) {
     const {how, base, types: given, named} = readParent(parent);
-    if (!interfaces.has(base)) {
+    if (/^Ink\w+Props$/.test(base)) {
       ink = base.replace(/^Ink|Props$/g, '');
       continue;
     }
+    if (!interfaces.has(base)) throw new Error(`${name} takes props from ${base}, and that is nowhere`);
     const own = new Set(props.map(prop => prop.name));
     const taken = propsOf(base, interfaces, given.map(fill)).props;
     props.push(...taken.filter(prop => !own.has(prop.name) && (!how || named.includes(prop.name) === (how === 'Pick'))));

@@ -1,5 +1,5 @@
 // slashtui field 0.1.0 https://slashui.dev/docs/field
-import {oneLine, plainText, safeText, spansWidth, textWidth, useCapabilities, useCaret, useOwnHints, useTheme, useWidth, wrapText, type Question, type Span, type TextEntry} from '@slashtui/core';
+import {oneLine, safeText, spansWidth, textWidth, useCapabilities, useCaret, useOwnHints, useTheme, useWidth, wrapText, type Question, type Span, type TextEntry} from '@slashtui/core';
 import type {ReactNode} from 'react';
 import {Box, useInside} from './box.js';
 import {KeyHints} from './key-hints.js';
@@ -66,14 +66,17 @@ function Row({mark, label, value, tone}: {mark: string; label: string; value: st
   const {columns} = useWidth();
   const {icons} = useTheme();
   const [first = '', ...rest] = safeText(value).split('\n');
-  const spans: Span[] = [{text: `${mark} `, tone}, {text: `${oneLine(label)}  `, tone: 'muted'}];
+  const answer = rest.length > 0 ? `${first} ${icons.cut}` : first;
+  const asked = oneLine(label);
+  const room = columns - 5 - textWidth(mark); // three for the gaps, and two that always stay free
+  // A long question gets shorter before a short answer does.
+  const width = Math.min(textWidth(answer), Math.max(room - textWidth(asked), 12));
   return (
     <Text wrap="truncate">
-      <Text tone={tone}>{spans[0]!.text}</Text>
-      <Text tone="muted">{spans[1]!.text}</Text>
-      <Text tone={tone === 'muted' ? 'muted' : 'default'} truncate="end" maxWidth={Math.max(4, columns - 2 - textWidth(plainText(spans)))}>
-        {rest.length > 0 ? `${first} ${icons.cut}` : first}
-      </Text>
+      <Text tone={tone}>{`${mark} `}</Text>
+      <Text tone="muted" truncate="end" maxWidth={room - width}>{asked}</Text>
+      {'  '}
+      <Text tone={tone === 'muted' ? 'muted' : 'default'} truncate="end" maxWidth={width}>{answer}</Text>
     </Text>
   );
 }

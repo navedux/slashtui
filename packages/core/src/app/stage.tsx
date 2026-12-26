@@ -19,16 +19,18 @@ export interface StageProps {
   play?: readonly Step[];
   /** The person has the keys in it. It starts anew when this changes. */
   live?: boolean;
-  /** Something inside called useExit(), or an Esc came that nothing inside has a use for. */
-  onLeave?(): void;
+  /** While it's live: something inside called useExit(). What it drew stays. */
+  onExit?(code?: number): void;
+  /** While it's live: an Esc that nothing inside has a use for. */
+  onEscape?(): void;
   children: ReactNode;
 }
 
 /** An app inside an app, with its own keys, focus and messages. For a demo, or a preview of what someone builds. */
-export function Stage({play = [], live = false, onLeave, children}: StageProps) {
+export function Stage({play = [], live = false, children, ...leaving}: StageProps) {
   const [round, setRound] = useState(0);
   return (
-    <Round key={`${live} ${round}`} play={play} live={live} onLeave={onLeave} onEnd={() => setRound(round + 1)}>
+    <Round key={`${live} ${round}`} play={play} live={live} {...leaving} onEnd={() => setRound(round + 1)}>
       {children}
     </Round>
   );
@@ -40,9 +42,9 @@ const asPresses = (step: Step): (number | KeyPress)[] => {
   return splitCharacters(step).flatMap(character => [typed(character), letterMs]);
 };
 
-function Round({play, live, onLeave, onEnd, children}: Required<Pick<StageProps, 'play' | 'live' | 'children'>> & Pick<StageProps, 'onLeave'> & {onEnd(): void}) {
+function Round({play, live, onExit, onEscape, onEnd, children}: StageProps & {play: readonly Step[]; live: boolean; onEnd(): void}) {
   const around = useSession();
-  const latest = useLatest({onLeave, onEnd});
+  const latest = useLatest({onExit, onEnd});
   const [router] = useState(() => new Router());
   const [session] = useState((): Session => {
     const toasts = new Toasts();
@@ -52,8 +54,8 @@ function Round({play, live, onLeave, onEnd, children}: Required<Pick<StageProps,
       fullScreen: true,
       toasts,
       toast: toast => (around.logs || around.reader ? around.toast(toast) : toasts.add(toast)),
-      leave: () => latest.current.onLeave?.(),
-      ...(!live && {claimFull: () => () => {}, showFull() {}}),
+      leave: code => latest.current.onExit?.(code),
+      ...(!live && {leave() {}, claimFull: () => () => {}, showFull() {}}),
     };
   });
 
@@ -80,8 +82,8 @@ function Round({play, live, onLeave, onEnd, children}: Required<Pick<StageProps,
     run() {},
     take(press) {
       if (router.press(press)) return true;
-      if (press.name !== 'esc' || !onLeave) return false;
-      onLeave();
+      if (press.name !== 'esc' || !onEscape) return false;
+      onEscape();
       return true;
     },
   });
