@@ -59,24 +59,23 @@ test('leaving prints what had not appeared yet', async () => {
 });
 
 test('with motion, nothing waits', async () => {
-  let shown = '';
+  const pictures: Array<[value: string, shown: string]> = [];
   let change: (value: string) => void = () => {};
   function Value() {
     const [value, set] = useState('a');
     const steady = useSteady(value);
+    pictures.push([value, steady]);
     useEffect(() => {
       change = set;
     }, []);
-    useEffect(() => {
-      shown = steady;
-    }, [steady]);
     return <Text>{steady}</Text>;
   }
   const app = await open(<Value />);
   for (const next of ['b', 'c', 'd']) {
     change(next);
-    await wait(5);
-    expect(shown).toBe(next);
+    while (pictures.at(-1)?.[0] !== next) await wait(1);
   }
   await app.stop();
+  // No picture may ever be behind its value. A stopwatch here would only measure the computer.
+  expect(pictures.filter(([value, shown]) => shown !== value)).toEqual([]);
 });

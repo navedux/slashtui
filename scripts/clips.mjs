@@ -65,16 +65,17 @@ async function record(part, columns) {
     if (app.written() === seen) return;
     seen = app.written();
     const screen = await app.screen();
+    const now = Date.now();
     if (frames.length === 0) {
       if (!screen.some(Boolean)) return;
-      began = Date.now();
+      began = now;
     }
     const changes = screen.flatMap((row, y) => {
       if (row === (last[y] ?? '')) return [];
       if (!known.has(row)) known.set(row, text.push(row) - 1);
       return [y, known.get(row)];
     });
-    if (changes.length > 0 || frames.length === 0) frames.push([Date.now() - began, ...changes]);
+    if (changes.length > 0 || frames.length === 0) frames.push([now - began, ...changes]);
     last = screen;
   };
   const watching = (async () => {
