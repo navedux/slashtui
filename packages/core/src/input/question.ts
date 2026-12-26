@@ -4,7 +4,8 @@ import {useSession} from '../app/session.js';
 import {useFocusable, useScope, type Focus} from '../keys/hooks.js';
 import {useStore} from '../store.js';
 
-/** What every input takes. So any of them fits a step of a Wizard. */
+/** What every input takes. So any of them fits a step of a Wizard.
+ *  Its functions don't decide the type of the answer, the options do: `onSubmit={setCity}` just works. */
 export interface InputOptions<Value> {
   /** What is asked: "Project name". */
   label: string;
@@ -12,13 +13,13 @@ export interface InputOptions<Value> {
   value?: Value;
   /** What it starts with. A log takes this or `value` as the answer, because nobody can type there. */
   defaultValue?: Value;
-  onChange?(value: Value): void;
+  onChange?(value: NoInfer<Value>): void;
   /** Enter. After it the input is one row, and the keys go to whatever comes next. */
-  onSubmit?(value: Value): void;
+  onSubmit?(value: NoInfer<Value>): void;
   /** Esc. Without it, Esc goes to what is around it. */
   onCancel?(): void;
   /** Says what's wrong, or nothing. Asked on Enter, and after that on every change. */
-  validate?(value: Value): string | undefined;
+  validate?(value: NoInfer<Value>): string | undefined;
   /** The command line option that answers it, like `--name`. Logs name it. */
   flag?: string;
   disabled?: boolean;

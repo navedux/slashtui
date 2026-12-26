@@ -23,7 +23,8 @@ export function interfacesIn(source) {
       if (!member) throw new Error(`Can't read this in ${name}: ${open.trim()}`);
       const [, key, optional, kind, rest] = member;
       const type = kind === ':' ? rest.trim() : `(${rest}`.replace(/\): (\w[^()]*)$/, ') => $1');
-      members.push({name: key, required: !optional, type: type.replaceAll(/\s+/g, ' '), doc});
+      // `NoInfer` is a note to TypeScript, and nothing for people who read about a prop.
+      members.push({name: key, required: !optional, type: type.replaceAll(/\s+/g, ' ').replaceAll(/NoInfer<(\w+)>/g, '$1'), doc});
       doc = '';
       open = '';
     }

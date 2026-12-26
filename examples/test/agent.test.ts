@@ -1,18 +1,5 @@
-import {execFile} from 'node:child_process';
-import {join} from 'node:path';
-import {promisify} from 'node:util';
 import {describe, expect, test} from 'vitest';
-
-// These run the built examples, so build first.
-const run = async (example: string, ...args: string[]) => {
-  const main = join(import.meta.dirname, '../dist', example, 'main.js');
-  const env = {...process.env, FORCE_COLOR: undefined};
-  try {
-    return {...(await promisify(execFile)('node', [main, ...args], {env})), code: 0};
-  } catch (error) {
-    return error as {stdout: string; stderr: string; code: number};
-  }
-};
+import {run} from './run.js';
 
 describe.concurrent('the agent, with its output in a file', () => {
   test('--yes: only the answer on stdout', async () => {

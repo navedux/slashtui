@@ -148,3 +148,17 @@ test.each([1, 2])('the current step always shows, also in a plan of %i rows', as
   expect(app.text()).toContain('● step 4');
   await app.stop();
 });
+
+test('what a failed call says is never cut, only counted when it is long', async () => {
+  const output = 'Waited 5 seconds for the button "Pay" on /checkout\nsecond\nthird\nfourth';
+  const app = await openApp(<ToolCallTree calls={[{id: '1', name: 'Run', summary: 'browser tests', status: 'error', output}]} maxOutputLines={3} />, {size: [44, 12]});
+  // The first line takes two rows, so one more fits.
+  expect(app.rows().map(row => row.trimEnd())).toEqual([
+    '✗ Run  browser tests',
+    '    Waited 5 seconds for the button',
+    '    "Pay" on /checkout',
+    '    second',
+    '    2 more lines, ctrl+o',
+  ]);
+  await app.stop();
+});

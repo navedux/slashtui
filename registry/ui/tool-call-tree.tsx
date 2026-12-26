@@ -151,10 +151,13 @@ function outputRows({status, output, children}: ToolCall, {width, column, showOu
   const indent = lead + ' '.repeat(width < 60 ? 4 : Math.max(2, column - textWidth(lead)));
   const lines = safeText(output).trim().split('\n');
   const room = width - 2 - textWidth(indent);
-  if (full) return lines.flatMap(line => wrapText(line, room).map(({text}) => indent + text));
-  if (status === 'running') return [indent + lines.at(-1)!];
-  const more = lines.length - max;
-  return [...lines.slice(0, max).map(line => indent + line), ...(more > 0 ? [`${indent}${more} more ${more === 1 ? 'line' : 'lines'}, ctrl+o`] : [])];
+  if (status === 'running' && !full) return [indent + lines.at(-1)!];
+  // What went wrong is never cut, because it says how to fix it.
+  const rows = lines.slice(0, max).map(line => (full || status === 'error' ? wrapText(line, room).map(({text}) => text) : [line]));
+  while (rows.flat().length > max && rows.length > 1) rows.pop();
+  const shown = rows.flat();
+  const more = lines.length - rows.length + (shown.length > max ? 1 : 0);
+  return [...shown.slice(0, max).map(row => indent + row), ...(more > 0 ? [`${indent}${more} more ${more === 1 ? 'line' : 'lines'}, ctrl+o`] : [])];
 }
 
 const words = {pending: 'waiting', running: 'info', success: 'ok', error: 'error', cancelled: 'warn'} as const;
