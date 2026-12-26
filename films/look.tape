@@ -1,10 +1,9 @@
 # How every film looks, and what its commands start: the programs in this folder.
-# VHS reads settings only at the very top, so a film says where it goes and then takes this file.
-Set Columns 100
-Set Rows 30
+# VHS reads settings only at the very top, so a film says where it goes and how big its window is, and then takes this file.
 Set FontSize 22
-Set Padding 32
-Set Margin 48
+Set LetterSpacing 0
+Set Padding 24
+Set Margin 24
 Set MarginFill "#100F0E"
 Set BorderRadius 12
 Set TypingSpeed 60ms

@@ -19,13 +19,14 @@ test('a film nobody has written is an error that names the others', () => {
   expect(stderr).toBe('[error] There is no film called select. There are agent, demo and deploy.\n');
 });
 
-test('every film has its own file, the same look, and starts something that exists', () => {
+test('every film has its own file and window, the same look, and starts something that exists', () => {
   const tapes = readdirSync(join(root, 'films')).filter(file => file.endsWith('.tape') && file !== 'look.tape');
   for (const file of tapes) {
     const text = readFileSync(join(root, 'films', file), 'utf8');
-    expect(text).toContain(`\nOutput films/${file.replace('.tape', '.mp4')}\nSource films/look.tape\n`);
+    expect(text).toMatch(new RegExp(`\nOutput films/${file.replace('.tape', '')}\\.mp4\nSet Columns \\d+\nSet Rows \\d+\nSource films/look\\.tape\n`));
   }
   const look = readFileSync(join(root, 'films/look.tape'), 'utf8');
+  expect(look).not.toMatch(/^Set (Columns|Rows)/m); // it comes later, so it would win
   const programs = Array.from(look.matchAll(/node (\S+\.js)/g), ([, path]) => path);
   expect(programs).toHaveLength(tapes.length);
   for (const path of programs) expect(existsSync(join(root, path)), path).toBe(true);
