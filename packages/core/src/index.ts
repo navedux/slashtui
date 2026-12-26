@@ -29,7 +29,7 @@ export type {ActiveTheme, FrameStyle, TextStyle} from './theme/active.js';
 export type {Ansi16Name, Band, Border, ColorRow, Density, IconName, Role, SpinnerName, Style, Tone} from './theme/roles.js';
 
 // Drawing
-export {amount, columnRows, drawDots, letterDots, resample, shade} from './draw/index.js';
+export {amount, columnRows, drawDots, letterDots, noise, resample, shade, spreadLabels} from './draw/index.js';
 
 // Time
 export {useElapsed, useFrame} from './motion/clock.js';
@@ -90,5 +90,5 @@ export {diffLines, type Diff, type DiffGap, type DiffLine, type DiffNote, type D
 export {markdownLines, plainMarkdown, type Line, type MarkdownAt} from './text/markdown.js';
 export {formatCost, formatCount, formatDuration} from './text/numbers.js';
 export {oneLine, safeText, type SafeOptions} from './text/safe.js';
-export {plainText, sliceSpans, spansWidth, wrapHanging, wrapSpans, type Span, type SpanRow} from './text/spans.js';
-export {splitCharacters, textWidth, truncateText, wrapText, type Row, type TruncateOptions} from './text/width.js';
+export {joinSpans, plainText, sliceSpans, spansWidth, wrapHanging, wrapSpans, type Span, type SpanRow} from './text/spans.js';
+export {padText, splitCharacters, textWidth, truncateText, wrapText, type Row, type TruncateOptions} from './text/width.js';

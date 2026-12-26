@@ -44,7 +44,7 @@ npx tsx app.tsx
 
 You need Node 22, `"type": "module"` in package.json and `"jsx": "react-jsx"` in tsconfig.json. The command brings Ink 8 and React 19.3. [Getting started](https://slashui.dev/docs/start) goes from an empty folder to a question on screen.
 
-## 43 parts
+## 53 parts
 
 | For | Parts |
 |---|---|

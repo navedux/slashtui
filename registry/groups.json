@@ -3,6 +3,8 @@
   "agent": "Agent",
   "inputs": "Questions",
   "data": "Data",
+  "charts": "Charts",
+  "motion": "Motion",
   "layout": "Layout",
   "basics": "Basics",
   "support": "To build your own"

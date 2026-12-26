@@ -1,0 +1,6 @@
+stderr:
+[ok] Read 1.6s
+[ok] Search 2.1s
+[ok] Edit 2.4s
+[error] Test 4.1s
+[ok] Review 1.2s

@@ -1,0 +1,4 @@
+stdout:
+Support: 96.5% of 200 runs worked, 1.2s
+Research: 100% of 19 runs worked
+Nobody: no runs yet

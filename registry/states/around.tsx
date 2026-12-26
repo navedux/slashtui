@@ -57,7 +57,7 @@ export const states: States = {
   'a palette, searching': {part: 'command-palette', app: <CommandPalette commands={commands} />, press: [ctrl('k'), 'the', down], keeps: ['❯ Change the model']},
   'a palette that finds nothing': {part: 'command-palette', app: <CommandPalette commands={commands} />, press: [ctrl('k'), 'lunch'], keeps: ['Nothing matches "lunch"']},
   'two panes': {part: 'split-pane', app: <><SplitPane collapseBelow="standard" leftTitle="Services" rightTitle="atlas-api" left={list} right={facts} /><Status /></>, keeps: ['Services', '❯ atlas-api']},
-  'the other pane': {part: 'split-pane', app: <><SplitPane collapseBelow="standard" leftTitle="Services" rightTitle="Log" height={9} left={list} right={<LogView lines={lines} height={6} follow />} /><Status /></>, press: [tab], keeps: ['Following, 40 lines'], spoken: ['Log', 'POST /pay is slow']},
+  'the other pane': {part: 'split-pane', app: <><SplitPane collapseBelow="standard" leftTitle="Services" rightTitle="Log" height={10} left={list} right={<LogView lines={lines} height={6} follow />} /><Status /></>, press: [tab], keeps: ['Following, 40 lines'], spoken: ['Log', 'POST /pay is slow']},
   'one pane at a time': {part: 'split-pane', app: <SplitPane leftTitle="Services" rightTitle="atlas-api" left={list} right={facts} />, press: [tab]},
   tabs: {part: 'tabs', app: <><Tabs tabs={tabs} activeId="review" onChange={noop} /><Status /></>, keeps: ['In review']},
   'more tabs than fit': {part: 'tabs', app: <Tabs tabs={['Overview', 'Deployments', 'Logs', 'Metrics', 'Environment', 'Domains', 'Members', 'Billing', 'Settings'].map(label => ({id: label, label}))} onChange={noop} />, press: [right]},

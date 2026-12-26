@@ -20,6 +20,7 @@ import {Table} from '../ui/table.js';
 import {Tabs} from '../ui/tabs.js';
 import {TextInput} from '../ui/text-input.js';
 import {Tree} from '../ui/tree.js';
+import {UpdateCard} from '../ui/update-card.js';
 import {Wizard} from '../ui/wizard.js';
 import {Transcript} from '../ui/transcript.js';
 import {after, before, noop} from '../states/kit.js';
@@ -148,6 +149,15 @@ const parts: Record<string, Part> = {
       y: {press: [ready, 'y'], says: ['yes']},
       n: {press: [ready, 'n'], says: ['no']},
       esc: {press: [ready, esc, 60], says: ['no']},
+    },
+  },
+  'update-card': {
+    app: say => <UpdateCard name="atlas" version="1.4.0" onUpdate={() => say('update')} onLater={() => say('later')} />,
+    checks: {
+      left: {press: [ready, right, left, enter], says: ['update']},
+      right: {press: [ready, right, enter], says: ['later']},
+      enter: {press: [ready, enter], says: ['update']},
+      esc: {press: [ready, esc, 60], says: ['later']},
     },
   },
   select: {

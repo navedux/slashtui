@@ -1,0 +1,4 @@
+stdout:
+9:00: 80 before, 170 after
+10:00: 900 before, 1 after
+11:00: 0 before, 1k after

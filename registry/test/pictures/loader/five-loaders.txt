@@ -1,0 +1,5 @@
+  A shimmer one
+  ╱╱╱╱╱╱╱╱╱╱╱╱  A slashes one
+  ⬢ A hexagon one
+  ▅█▇▄  A bars one
+  ⠋ A spinner one

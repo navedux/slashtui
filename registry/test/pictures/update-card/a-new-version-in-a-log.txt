@@ -1,0 +1,2 @@
+stderr:
+[info] atlas 1.4.0 is available

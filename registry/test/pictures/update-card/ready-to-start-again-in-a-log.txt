@@ -1,0 +1,2 @@
+stderr:
+[ok] atlas 1.4.0 is ready

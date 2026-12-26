@@ -1,0 +1,6 @@
+stderr:
+[info] A shimmer one
+[info] A slashes one
+[info] A hexagon one
+[info] A bars one
+[info] A spinner one

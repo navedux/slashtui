@@ -68,17 +68,20 @@ function farFrom([x, y]: Point, [ax, ay]: Point, [bx, by]: Point): number {
   return Math.hypot(x - ax - at * dx, y - ay - at * dy);
 }
 
-/** Big lettering for `drawDots`, as large as fits: a to z, 0 to 9 and `. - / !`. Anything else leaves a space. */
+const nothing = {width: 0, height: 0, isOn: () => false};
+
+/** Big lettering for `drawDots`, as large as fits: a to z, 0 to 9 and `. - / !`. With any other sign in it there is no drawing: half a word says something else. */
 export function letterDots(text: string, width: number, height: number): {width: number; height: number; isOn(x: number, y: number): boolean} {
   const strokes: Stroke[] = [];
   let x = 0;
   for (const letter of text.toLowerCase().normalize('NFD').replaceAll(/\p{M}/gu, '')) {
     const shape = letters[letter];
+    if (!shape && letter.trim()) return nothing;
     if (shape) strokes.push(...shape.map(stroke => stroke.map(([px, py]): Point => [px + x, py])));
     x += (shape ? Math.max(...shape.flat().map(([px]) => px)) + thick : space) + apart;
   }
   const all = strokes.flat();
-  if (all.length === 0) return {width: 0, height: 0, isOn: () => false};
+  if (all.length === 0) return nothing;
 
   const [left, right] = [Math.min(...all.map(point => point[0])), Math.max(...all.map(point => point[0]))];
   const [top, bottom] = [Math.min(...all.map(point => point[1])), Math.max(...all.map(point => point[1]))];

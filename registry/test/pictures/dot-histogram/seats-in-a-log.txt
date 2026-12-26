@@ -1,0 +1,4 @@
+stdout:
+A: 2 of 3
+B: 4 of 8
+C: 8 of 10

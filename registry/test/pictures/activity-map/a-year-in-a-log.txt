@@ -1,0 +1,2 @@
+stderr:
+[info] This year: 16.2M in 368 days, 88.8k on the busiest

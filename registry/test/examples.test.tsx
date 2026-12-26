@@ -28,6 +28,9 @@ const ends: Record<string, string> = {
   'diff-approval': 'approved',
   'permission-card': '20 of 20 passed',
   'plan-list': '☒ Run the test twenty times',
+  'agent-run': 'Review',
+  'agent-health': 'Billing',
+  'context-meter': 'of 200k tokens',
   'thinking-indicator': 'esc to stop',
   'token-status-bar': '/ commands',
   'text-input': 'Next: cd atlas-api',
@@ -43,6 +46,14 @@ const ends: Record<string, string> = {
   'key-value-list': 'Frankfurt',
   'log-view': 'Following',
   tree: 'src/pay/charge.ts',
+  'usage-chart': 'tokens today',
+  'activity-lanes': 'Models',
+  'activity-map': 'This year',
+  'before-after': 'After',
+  'dot-histogram': 'seats used',
+  loader: 'Thinking',
+  'update-card': 'atlas 1.4.0 is running',
+  'dot-title': '⣿',
   'command-palette': 'The tests are running',
   tabs: 'Nothing is closed yet',
   'split-pane': '14',
@@ -62,6 +73,7 @@ const ends: Record<string, string> = {
   field: 'https://northwind.example.com',
   'option-rows': 'Go back to 4.2.0',
   states: 'No services yet',
+  'chart-title': 'highest 92k',
 };
 
 test('every part has an example, and every example is of a part', () => {

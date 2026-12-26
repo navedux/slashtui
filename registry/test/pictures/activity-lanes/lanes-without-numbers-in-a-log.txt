@@ -1,0 +1,2 @@
+stderr:
+[info] 0: highest 0, Prompts up to 0, Tools up to 0

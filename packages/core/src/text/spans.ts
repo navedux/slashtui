@@ -50,3 +50,16 @@ export function wrapHanging(spans: readonly Span[], width: number): Span[][] {
   const rows = wrapSpans(sliceSpans(spans, indent, text.length), width - indent - 2);
   return rows.map((row, i) => [{text: ' '.repeat(i === 0 ? indent : indent + 2)}, ...row.spans].filter(span => span.text));
 }
+
+/** For a drawing made cell by cell: neighbours that look the same become one piece. */
+export function joinSpans(cells: readonly Span[]): Span[] {
+  const joined: Span[] = [];
+  for (const {text, ...look} of cells) {
+    if (!text) continue;
+    const last = joined.at(-1);
+    const isSame = last && last.tone === look.tone && last.band === look.band && last.bold === look.bold && last.italic === look.italic && last.underline === look.underline && last.strike === look.strike;
+    if (isSame) last.text += text;
+    else joined.push({text, ...look});
+  }
+  return joined;
+}

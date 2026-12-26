@@ -1,3 +1,6 @@
+import {textWidth} from '../text/width.js';
+
+
 /** A number a chart can draw. What's missing, negative or endless counts as nothing. */
 export const amount = (value: number | undefined): number => (Number.isFinite(value) ? Math.max(0, value!) : 0);
 
@@ -26,4 +29,22 @@ export function columnRows(values: readonly number[], rows: number, max: number,
       })
       .join(''),
   );
+}
+
+/** Words under a chart: the first at its start, the last at its end. In a narrow one, those in the middle go. */
+export function spreadLabels(labels: readonly string[], width: number): string {
+  const last = labels.length - 1;
+  const place = (label: string, share: number) => Math.round(share * (width - textWidth(label)));
+  for (let every = 1; every <= Math.max(1, last); every++) {
+    let row = '';
+    const shown = labels.filter((_, i) => i === last || (i % every === 0 && last - i >= every));
+    const fits = shown.every(label => {
+      const at = place(label, last === 0 ? 0 : labels.indexOf(label) / last);
+      if (textWidth(label) > width || (row !== '' && at < textWidth(row) + 2)) return false;
+      row += ' '.repeat(at - textWidth(row)) + label;
+      return true;
+    });
+    if (fits) return row;
+  }
+  return '';
 }

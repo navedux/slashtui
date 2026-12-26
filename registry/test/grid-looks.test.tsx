@@ -2,7 +2,7 @@ import {defineTheme} from '@slashtui/core';
 import {expect} from 'vitest';
 import {theme as highContrast} from '../themes/high-contrast.js';
 import {theme as tokyoNight} from '../themes/tokyo-night.js';
-import {grid} from './grid.js';
+import {grid, spins} from './grid.js';
 
 const size: [number, number] = [80, 60];
 const full = /\x1b\[[34]8;2;/;
@@ -14,7 +14,7 @@ grid('16 colours', {size, color: 'ansi16'}, (_text, bytes) => {
   expect(bytes).not.toMatch(of256);
 });
 grid('compact', {size, density: 'compact'});
-grid('nothing moves', {size, reducedMotion: true}, text => expect(text).not.toMatch(/[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏]/));
+grid('nothing moves', {size, reducedMotion: true}, text => expect(text).not.toMatch(spins));
 grid('a bar instead of a frame', {size, theme: defineTheme({name: 'bar', border: 'bar'})}, text => expect(text).not.toMatch(/[╭╮╰╯]/));
 grid('tokyo-night', {size, theme: tokyoNight});
 grid('high-contrast, on a light background', {size, theme: highContrast, appearance: 'light'}, (_text, bytes) => {

@@ -1,0 +1,2 @@
+stderr:
+[info] 67 runs an hour: highest 89.4k, Prompts up to 89.9k, Tools up to 89.4k, Edits up to 89.2k

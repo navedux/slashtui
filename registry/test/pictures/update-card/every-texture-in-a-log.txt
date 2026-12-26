@@ -1,0 +1,8 @@
+stderr:
+[info] Updating atlas to 1.4.0
+[info] Updating atlas to 1.4.0
+[info] Updating atlas to 1.4.0
+[info] Updating atlas to 1.4.0
+[info] Updating atlas to 1.4.0
+[info] Updating atlas to 1.4.0
+[info] Updating atlas to 1.4.0

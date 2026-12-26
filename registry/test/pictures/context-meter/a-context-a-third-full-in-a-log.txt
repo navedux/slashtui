@@ -1,0 +1,2 @@
+stderr:
+[info] Context: 76k of 200k tokens, 38%. System 12k, Files 38k, Chat 26k, Memory 1

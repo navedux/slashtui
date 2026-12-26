@@ -11,7 +11,7 @@ const wordsOf = ({label, badge}: Tab) => oneLine(badge === undefined ? label : `
 /** Names in a row, and a line under the one that shows. When they don't fit: the name of that one, and 2/5. */
 export function Tabs({tabs, ...options}: TabsProps) {
   const {activeId, index} = useTabs({tabs, ...options});
-  const {icons, unicode, style} = useTheme();
+  const {icons, unicode, draw} = useTheme();
   const {full, name} = useWidth();
   const {rows} = useCapabilities();
   const active = tabs[index];
@@ -42,7 +42,7 @@ export function Tabs({tabs, ...options}: TabsProps) {
   return (
     <Box flexDirection="column" flexShrink={0}>
       <Line spans={names} />
-      <Line spans={[{text: icons.line.repeat(from), tone: 'subtle'}, {text: icons.filled.repeat(width), tone: style('accent').inverse ? 'default' : 'accent'}, {text: icons.line.repeat(full - from - width), tone: 'subtle'}]} />
+      <Line spans={[{text: icons.line.repeat(from), tone: 'subtle'}, {text: icons.filled.repeat(width), tone: draw}, {text: icons.line.repeat(full - from - width), tone: 'subtle'}]} />
     </Box>
   );
 }

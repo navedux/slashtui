@@ -99,6 +99,27 @@
       "meta": {"words": "todo, tasks, checklist, stepper, progress", "log": "One line as each step finishes, on stderr."}
     },
     {
+      "name": "agent-run",
+      "title": "AgentRun",
+      "categories": ["agent"],
+      "description": "Every step of an agent on one clock, so the slow ones stand out. A running step is hatched and grows, and the axis fits itself to the time.",
+      "meta": {"words": "timeline, gantt, trace, spans, waterfall, steps", "log": "One line as each step ends, on stderr: [ok] Test 4.1s"}
+    },
+    {
+      "name": "agent-health",
+      "title": "AgentHealth",
+      "categories": ["agent"],
+      "description": "How each agent is doing: one strip each, with a mark for every run. Slow and failed ones have a colour, and the share that worked stands beside the name.",
+      "meta": {"words": "uptime, status, monitor, reliability, runs", "log": "One line for each agent, on stdout: Support: 99.8% of 412 runs worked"}
+    },
+    {
+      "name": "context-meter",
+      "title": "ContextMeter",
+      "categories": ["agent"],
+      "description": "What fills the context window, one dot at a time. Shows how much is left, and what took the rest.",
+      "meta": {"words": "tokens, usage, memory, window, waffle", "log": "How full it is and with what, on stderr."}
+    },
+    {
       "name": "thinking-indicator",
       "title": "ThinkingIndicator",
       "categories": ["agent"],
@@ -303,6 +324,70 @@
       }
     },
     {
+      "name": "usage-chart",
+      "title": "UsageChart",
+      "categories": ["charts"],
+      "description": "Anything that goes up and down over time, as an area or as bars. Fits any amount of data to the width, and a peak always stays.",
+      "meta": {"words": "graph, area, bar, sparkline, histogram, tokens, cost", "log": "The highest value, each time there is a new one, on stderr."}
+    },
+    {
+      "name": "activity-lanes",
+      "title": "ActivityLanes",
+      "categories": ["charts"],
+      "description": "One line, and lanes for what was going on under it, all on the same clock.",
+      "meta": {"words": "timeline, heatmap, swimlanes, load, monitor", "log": "The highest value of the line and of each lane, on stderr."}
+    },
+    {
+      "name": "activity-map",
+      "title": "ActivityMap",
+      "categories": ["charts"],
+      "description": "A year of work, one square a day and one column a week. A narrow window shows fewer weeks.",
+      "meta": {"words": "heatmap, calendar, contributions, streak", "log": "The total and the busiest day, on stderr."}
+    },
+    {
+      "name": "before-after",
+      "title": "BeforeAfter",
+      "categories": ["charts"],
+      "description": "Two sets of numbers, back to back, so a change is a shape and not a sum.",
+      "meta": {"words": "compare, butterfly, bar, benchmark, difference", "log": "A line for each row, on stdout: 10:00: 900 before, 1k after"}
+    },
+    {
+      "name": "dot-histogram",
+      "title": "DotHistogram",
+      "categories": ["charts"],
+      "description": "Every dot is one thing, and a hollow one is free. One column for each group, and with big numbers a dot stands for several.",
+      "meta": {"words": "seats, capacity, count, dot plot, quota", "log": "A line for each group, on stdout: Team 7: 2 of 5"}
+    },
+    {
+      "name": "loader",
+      "title": "Loader",
+      "categories": ["motion"],
+      "description": "Five ways to say it's working: a shimmer, slashes, a hexagon, bars or a spinner. Stands still for someone who asked for less motion.",
+      "meta": {"words": "loading, spinner, waiting, busy, shimmer", "log": "The label once, on stderr: [info] Thinking"}
+    },
+    {
+      "name": "update-card",
+      "title": "UpdateCard",
+      "categories": ["motion"],
+      "description": "A new version. Its texture turns into the progress bar, and then into the version number. Seven textures to choose from.",
+      "meta": {
+        "words": "upgrade, release, version, download, progress",
+        "keys": [
+          {"keys": ["left", "right"], "does": "Moves between the buttons"},
+          {"keys": ["enter"], "does": "Takes the button in focus"},
+          {"keys": ["esc"], "does": "Later"}
+        ],
+        "log": "A line when a version is available, while it updates and when it's ready, on stderr. It never updates by itself."
+      }
+    },
+    {
+      "name": "dot-title",
+      "title": "DotTitle",
+      "categories": ["motion"],
+      "description": "Big lettering for the first second of your app, drawn from small dots. Fits any width, and becomes normal text where there is no room.",
+      "meta": {"words": "banner, ascii art, figlet, logo, splash, heading", "log": "The words, on stdout."}
+    },
+    {
       "name": "command-palette",
       "title": "CommandPalette",
       "categories": ["layout"],
@@ -463,6 +548,13 @@
       "categories": ["support"],
       "description": "What to show when there's nothing to show. Skeleton while something loads, EmptyState when there's nothing yet, and ErrorState when it didn't work.",
       "meta": {"words": "loading, skeleton, empty, error, placeholder", "log": "[error] Couldn't load the services: The network is down, on stderr. A Skeleton writes nothing."}
+    },
+    {
+      "name": "chart-title",
+      "title": "ChartTitle",
+      "categories": ["support"],
+      "description": "The row above every chart: a number, what it means, and something on the right. Cuts itself in the right order in a narrow window.",
+      "meta": {"words": "heading, stat, kpi, caption", "log": "Draws nothing. The chart writes its own line."}
     }
   ]
 }

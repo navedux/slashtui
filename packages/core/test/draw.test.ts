@@ -1,7 +1,9 @@
 import {describe, expect, test} from 'vitest';
 import {activate} from '../src/theme/active.js';
 import {slash} from '../src/theme/slash.js';
-import {columnRows, drawDots, letterDots, resample, shade} from '../src/draw/index.js';
+import {columnRows, drawDots, letterDots, noise, resample, shade, spreadLabels} from '../src/draw/index.js';
+import {joinSpans} from '../src/text/spans.js';
+import {padText} from '../src/text/width.js';
 
 describe('dots', () => {
   test('each cell has two by four of them', () => {
@@ -76,9 +78,41 @@ describe('letters', () => {
     }
   });
 
-  test('capitals look like small letters, and what has no shape is a space', () => {
+  test('capitals look like small letters, and one sign without a shape means no drawing', () => {
     expect(show('Hi', 40, 24)).toEqual(show('hi', 40, 24));
-    expect(() => show('日本 é', 40, 24)).not.toThrow();
+    expect(show('日本 é', 40, 24)).toEqual([]);
+    expect(show('a b', 40, 24)).not.toEqual([]);
     expect(letterDots('', 40, 24).width).toBe(0);
   });
+});
+
+test.each([
+  [['09:00', '12:00', '15:00'], 20, '09:00   12:00  15:00'],
+  [['09:00', '12:00', '15:00'], 12, '09:00  15:00'],
+  [['only'], 10, 'only'],
+  [[], 10, ''],
+  [['09:00'], 3, ''],
+])('labels under a chart: %j in %i', (labels, width, expected) => {
+  expect(spreadLabels(labels, width)).toBe(expected);
+});
+
+test('noise is smooth, always the same, and between 0 and 1', () => {
+  const values = Array.from({length: 200}, (_, i) => noise(i / 10, i / 7, i / 13));
+  expect(values).toEqual(Array.from({length: 200}, (_, i) => noise(i / 10, i / 7, i / 13)));
+  expect(Math.min(...values)).toBeGreaterThanOrEqual(0);
+  expect(Math.max(...values)).toBeLessThanOrEqual(1);
+  expect(Math.abs(noise(3, 4, 5) - noise(3.01, 4, 5))).toBeLessThan(0.05);
+  expect(new Set(values.map(value => value.toFixed(3))).size).toBeGreaterThan(100);
+});
+
+test('neighbours that look the same become one piece', () => {
+  expect(joinSpans([{text: 'a', tone: 'accent'}, {text: 'b', tone: 'accent'}, {text: 'c'}, {text: ''}, {text: 'd'}, {text: 'e', bold: true}])).toEqual([
+    {text: 'ab', tone: 'accent'},
+    {text: 'cd'},
+    {text: 'e', bold: true},
+  ]);
+});
+
+test.each([['Read', 6, 'Read  '], ['日本語', 5, '日本…'], ['日本語', 4, '日… '], ['', 2, '  '], ['Read', 0, '']])('%j fills exactly %i cells', (text, width, expected) => {
+  expect(padText(text, width)).toBe(expected);
 });

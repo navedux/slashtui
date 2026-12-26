@@ -31,6 +31,8 @@ export interface ActiveTheme extends Surface {
   style(tone: Tone, band?: Band): TextStyle;
   /** The colour of a band as text, for a slanted end next to it. Nothing where a band can't be painted. */
   edge(band: Band): TextStyle | undefined;
+  /** For drawings: the accent, or the normal text colour where a theme turns the accent inside out. */
+  draw: Tone;
   /** Props for Ink's Box. */
   frame(tone: Tone, border?: Border): FrameStyle;
 }
@@ -106,6 +108,7 @@ export function activate(theme: Theme, surface: Surface): ActiveTheme {
     icons,
     spinner: unicode ? theme.spinner.frames : theme.spinner.ascii,
     style,
+    draw: look('accent').style.inverse ? 'default' : 'accent',
     edge,
     frame,
   };

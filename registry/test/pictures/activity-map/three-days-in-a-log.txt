@@ -1,0 +1,4 @@
+stderr:
+[info] New here: 5 in 3 days, 4 on the busiest
+[info] Nobody: 0 in 0 days, 0 on the busiest
+[info] Broken: 0 in 3 days, 0 on the busiest

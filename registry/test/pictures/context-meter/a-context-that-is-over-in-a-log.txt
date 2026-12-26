@@ -1,0 +1,2 @@
+stderr:
+[info] Context: 9k of 1k tokens, 100%. Files 9k

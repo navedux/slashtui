@@ -13,6 +13,7 @@ export const plays: Record<string, Step[]> = {
   'diff-approval': [2200, ':right', 500, ':right', 700, ':left', 400, ':left', 700, ':enter'],
   'permission-card': [2000, ':right', 500, ':right', 700, ':left', 400, ':left', 700, ':enter'],
   'plan-list': [4500],
+  'agent-run': [13_500],
   'thinking-indicator': [6000],
   'token-status-bar': [900, 'Run the test again', 500, ':enter', 4000],
 
@@ -28,6 +29,13 @@ export const plays: Record<string, Step[]> = {
   table: [900, ':down', 400, ':down', 900, ':enter'],
   'log-view': [3500, ':up', 300, ':up', 300, ':up', 1500, 'f', 1500],
   tree: [900, ':right', 500, ':right', 500, ':right', 900, ':enter'],
+
+  'usage-chart': [10_500],
+  'activity-lanes': [10_500],
+
+  loader: [6000],
+  'update-card': [2500, ':enter', 6500, ':enter', 900],
+  'dot-title': [8000],
 
   'command-palette': [900, ':ctrl+k', 1100, 'tes', 900, ':enter'],
   tabs: [1200, ':right', 1200, ':right', 900],

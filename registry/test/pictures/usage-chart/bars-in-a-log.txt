@@ -1,0 +1,2 @@
+stderr:
+[info] tokens an hour: highest 12

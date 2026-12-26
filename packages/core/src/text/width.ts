@@ -64,6 +64,12 @@ function fitting(characters: readonly string[], cells: number): string[] {
   return kept;
 }
 
+/** Cut or filled up with spaces, so it takes exactly this many cells. */
+export function padText(text: string, width: number, options?: TruncateOptions): string {
+  const cut = truncateText(text, width, options);
+  return cut + ' '.repeat(Math.max(0, width - textWidth(cut)));
+}
+
 /** Cut text to a width, with a mark where something is missing. Never splits a character. */
 export function truncateText(text: string, width: number, {position = 'end', ascii = false}: TruncateOptions = {}): string {
   if (textWidth(text) <= width) return text;

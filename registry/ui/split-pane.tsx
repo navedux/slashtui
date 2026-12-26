@@ -18,7 +18,7 @@ export interface SplitPaneProps {
   collapseBelow?: 'standard' | 'wide';
   /** Gives the keys to one of them when it changes. */
   focusedPane?: 'left' | 'right';
-  /** Rows, with the frame. Without it they're as high as what's in them. */
+  /** Rows, with the frame and the title. Without it they're as high as what's in them. */
   height?: number;
 }
 

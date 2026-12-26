@@ -1,0 +1,80 @@
+import {keys, openApp, runAsLog, type OpenApp} from '@slashtui/core/testing';
+import {useState} from 'react';
+import {afterEach, describe, expect, test, vi} from 'vitest';
+import {noop} from '../states/kit.js';
+import {DotTitle} from '../ui/dot-title.js';
+import {Loader} from '../ui/loader.js';
+import {UpdateCard} from '../ui/update-card.js';
+
+let app: OpenApp;
+afterEach(() => app?.stop());
+
+describe('an update', () => {
+  function Example({done}: {done(): void}) {
+    const [share, setShare] = useState<number>();
+    return <UpdateCard name="atlas" version="1.4.0" progress={share} note="1 of 2 MB" onUpdate={() => { setShare(0.5); setTimeout(() => setShare(1), 400); }} onRestart={done} />;
+  }
+
+  test('asks, shows how far it is, and asks to restart', async () => {
+    const done = vi.fn();
+    app = await openApp(<Example done={done} />);
+    expect(app.text()).toContain('atlas 1.4.0 is available');
+    await app.press(800, keys.enter, 100);
+    expect(app.text()).toContain('Updating to 1.4.0');
+    expect(app.text()).toContain('50%');
+    await app.press(500);
+    expect(app.text()).toContain('atlas 1.4.0 is ready');
+    expect(done).not.toHaveBeenCalled();
+    await app.press(800, keys.enter, 60);
+    expect(done).toHaveBeenCalledOnce();
+  });
+
+  test('esc is later, and release notes leave the question open', async () => {
+    const [onLater, onNotes, onUpdate] = [vi.fn(), vi.fn(), vi.fn()];
+    app = await openApp(<UpdateCard name="atlas" version="1.4.0" onUpdate={onUpdate} onNotes={onNotes} onLater={onLater} />);
+    await app.press(800, keys.right, keys.enter, 60);
+    expect(onNotes).toHaveBeenCalledOnce();
+    expect(app.text()).toContain('atlas 1.4.0 is available');
+    await app.press(keys.esc, 60);
+    expect(onLater).toHaveBeenCalledOnce();
+    expect(onUpdate).not.toHaveBeenCalled();
+  });
+
+  test('never updates by itself in a log', async () => {
+    const onUpdate = vi.fn();
+    const {out, err} = await runAsLog(<UpdateCard name="atlas" version="1.4.0" onUpdate={onUpdate} />, {ms: 100});
+    expect(out + err).toContain('[info] atlas 1.4.0 is available');
+    expect(onUpdate).not.toHaveBeenCalled();
+  });
+
+  test('has no picture in a low window, so the question always fits', async () => {
+    app = await openApp(<UpdateCard name="atlas" version="1.4.0" onUpdate={noop} />, {size: [60, 12]});
+    expect(app.text()).not.toMatch(/╱{3}/);
+    expect(app.text()).toContain('Later');
+  });
+});
+
+describe('big lettering', () => {
+  test.each(['日本語テスト', 'café 日本', 'hello?'])('%s has a sign without a drawing, so it stays normal text', async words => {
+    app = await openApp(<DotTitle>{words}</DotTitle>);
+    expect(app.text().trim()).toBe(words);
+  });
+
+  test('accents are fine, they are left out', async () => {
+    app = await openApp(<DotTitle>café</DotTitle>);
+    expect(app.text()).toMatch(/[⣿⡿]/);
+  });
+});
+
+test.each(['shimmer', 'slashes', 'hexagon', 'bars', 'spinner'] as const)('a %s moves, and stands still for someone who asked for that', async kind => {
+  app = await openApp(<Loader kind={kind} label="Working" />);
+  const before = app.bytes().length;
+  await app.press(700);
+  expect(app.bytes().length).toBeGreaterThan(before);
+  await app.stop();
+  app = await openApp(<Loader kind={kind} label="Working" />, {reducedMotion: true});
+  const still = app.bytes().length;
+  await app.press(700);
+  expect(app.bytes().length).toBe(still);
+  expect(app.text()).toContain('Working');
+});
