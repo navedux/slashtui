@@ -7,6 +7,7 @@ import {defineTheme} from '@slashtui/core';
  */
 export const theme = defineTheme({
   name: 'high-contrast',
+  border: 'rounded',
   dark: {
     //              full colour      256             16 colours      no colour
     text:          [null,            null,           null,           'plain'],
@@ -31,6 +32,11 @@ export const theme = defineTheme({
     removeWord:    ['underline',     'underline',    'underline',    'underline'],
     onBand:        [null,            null,           null,           'plain'],
     selectionBand: [null,            null,           null,           'plain'],
+    track:         [null,            null,           null,           'plain'],
+    accentLow:     [null,            null,           null,           'plain'],
+    accentMid:     [null,            null,           null,           'plain'],
+    accentBand:    ['bold inverse',  'bold inverse', 'bold inverse', 'bold inverse'],
+    onAccent:      [null,            null,           null,           'plain'],
   },
   light: {
     text:          [null,            null,           null,           'plain'],
@@ -55,5 +61,10 @@ export const theme = defineTheme({
     removeWord:    ['underline',     'underline',    'underline',    'underline'],
     onBand:        [null,            null,           null,           'plain'],
     selectionBand: [null,            null,           null,           'plain'],
+    track:         [null,            null,           null,           'plain'],
+    accentLow:     [null,            null,           null,           'plain'],
+    accentMid:     [null,            null,           null,           'plain'],
+    accentBand:    ['bold inverse',  'bold inverse', 'bold inverse', 'bold inverse'],
+    onAccent:      [null,            null,           null,           'plain'],
   },
 });

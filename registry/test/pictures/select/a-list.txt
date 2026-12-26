@@ -1,10 +1,9 @@
-╭ Template ──────────────────────────────────────────────────────────────────╮
-│   API                  Routes, a database and tests                        │
-│   Background worker    Runs jobs from a queue                              │
-│   Website              Pages, images and a blog                            │
-│   Command line tool    What you are looking at                             │
-│   Chat bot             Coming in March                                     │
-│ ❯ Scheduled job        Once an hour, or once a year                        │
-│   2 more                                                                   │
-╰────────────────────────────────────────────────────────────────────────────╯
+  Template
+    API                  Routes, a database and tests
+    Background worker    Runs jobs from a queue
+    Website              Pages, images and a blog
+    Command line tool    What you are looking at
+    Chat bot             Coming in March
+  ❯ Scheduled job        Once an hour, or once a year                       
+    2 more
   ↑↓ choose   ↵ confirm   esc cancel

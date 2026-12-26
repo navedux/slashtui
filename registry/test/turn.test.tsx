@@ -1,6 +1,7 @@
 import {keys, openApp, runAsLog, type OpenApp} from '@slashtui/core/testing';
 import {describe, expect, test} from 'vitest';
 import {AgentTurn} from '../blocks/agent-turn.js';
+import {pointed} from './pointed.js';
 
 process.setMaxListeners(0);
 
@@ -23,13 +24,13 @@ describe.concurrent('one whole turn', () => {
     await app.press(keys.enter);
 
     await until(app, 'Approve');
-    expect(frames(app.screen())).toBe(1); // the card has taken the prompt's place
+    expect(frames(app.screen())).toBe(0); // the card has taken the prompt's place
     expect(app.screen().join('\n')).not.toContain('Working'); // it's waiting for you
     await app.press(calm, keys.enter);
 
     await until(app, 'High risk');
-    expect(frames(app.screen())).toBe(1);
-    expect(app.screen().find(row => row.includes('Deny'))).toMatch(/❯ Deny/);
+    expect(frames(app.screen())).toBe(0);
+    expect(pointed(app)).toContain('❯ Deny');
     await app.press(calm, keys.enter); // starts on "no", and asks what to do instead
     await until(app, 'What should it do instead?');
     await app.press(calm, keys.enter);

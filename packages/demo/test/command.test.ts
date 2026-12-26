@@ -55,7 +55,7 @@ describe.concurrent('the command, without a terminal', () => {
     expect(help.stdout).toContain('--theme');
     expect(help.code).toBe(0);
     expect((await run('--version')).stdout).toMatch(/^\d+\.\d+\.\d+\n$/);
-    expect(await run('--theme', 'moon')).toMatchObject({stdout: '', stderr: '[error] --theme is slash, tokyo-night or high-contrast, not "moon"\n', code: 1});
+    expect(await run('--theme', 'moon')).toMatchObject({stdout: '', stderr: '[error] --theme is slash, midnight, paper, tokyo-night, catppuccin, gruvbox, nord, commander, phosphor or high-contrast, not "moon"\n', code: 1});
     expect(await run('--them', 'moon')).toMatchObject({stdout: '', code: 1});
   });
 });

@@ -28,7 +28,7 @@ export function Field({label, question: {focused, answer, error, hidden}, hint, 
   if (answer !== undefined) return <Answered label={label} value={answer} />;
   if (!focused) return <Row mark={disabled ? ' ' : icons.waiting} label={label} value={value} tone="muted" />;
   const framed = rows >= 12;
-  // A question that's too long for the frame's edge goes inside, whole.
+  // A question that's too long for the title goes under it, whole.
   const asked = safeText(label);
   const fits = !asked.includes('\n') && textWidth(asked) + 2 <= inside - (titleRight.length > 0 ? spansWidth(titleRight) + 2 : 0);
   return (
@@ -38,7 +38,7 @@ export function Field({label, question: {focused, answer, error, hidden}, hint, 
         {children}
       </Box>
       {error ? <Under text={error} mark={icons.error} tone="danger" /> : hint && <Under text={hint} tone="muted" />}
-      {framed && border === 'bar' && hints.length > 0 && <Box height={1} />}
+      {framed && (border === 'bar' || border === 'none') && hints.length > 0 && <Box height={1} />}
       {hints.length > 0 && <KeyHints hints={hints} />}
     </Box>
   );

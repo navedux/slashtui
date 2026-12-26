@@ -1,4 +1,5 @@
-╭ Services ───────────────────╮ ╭ atlas-api ─────────────────────────────────╮
+╭─────────────────────────────╮ ╭────────────────────────────────────────────╮
+│ Services                    │ │ atlas-api                                  │
 │   Service        Requests   │ │   Service  atlas-api                       │
 │ ❯ atlas-api        128403   │ │   Region   Frankfurt                       │
 │   atlas-web         98120   │ │   Status   live                            │

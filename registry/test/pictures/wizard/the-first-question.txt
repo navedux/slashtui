@@ -1,6 +1,5 @@
   New project                                                    Step 1 of 4
-╭ Project name ──────────────────────────────────────────────────────────────╮
-│ ❯ my-app                                                                   │
-╰────────────────────────────────────────────────────────────────────────────╯
+  Project name
+  ❯ my-app
   Also the name of the folder
   ↵ confirm   esc cancel

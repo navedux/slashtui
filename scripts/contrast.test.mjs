@@ -11,10 +11,10 @@ const names = rows => rows.filter(row => !row.ok).map(({mode, level, role}) => `
 
 test('every colour of the slash theme can be read', () => {
   // There is no darker orange among the 256.
-  expect(names(measure(slash))).toEqual(['light 256 accent']);
+  expect(names(measure(slash))).toEqual(['light 256 warning']);
 });
 
 test('a weak colour is found, at both colour levels', () => {
   const weak = {...slash, dark: {...slash.dark, accent: ['#5A3A10', 58, 'bold', 'bold']}};
-  expect(names(measure(weak))).toEqual(['dark full accent', 'dark 256 accent', 'light 256 accent']);
+  expect(names(measure(weak))).toEqual(['dark full accent', 'dark 256 accent', 'light 256 warning']);
 });

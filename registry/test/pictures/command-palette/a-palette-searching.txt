@@ -1,15 +1,14 @@
-╭ Commands ──────────────────────────────────────────────────────────────────╮
-│   the                                                                      │
-│                                                                            │
-│   Change the theme                                                         │
-│ ❯ Change the model       Atlas 2                                           │
-│   Run the tests                                                     ctrl+t │
-│   Check the types                                                          │
-│                                                                            │
-│                                                                            │
-│                                                                            │
-│                                                                            │
-│                                                                            │
-│                                                                            │
-╰────────────────────────────────────────────────────────────────────────────╯
+  Commands
+    the 
+
+    Change the theme
+  ❯ Change the model       Atlas 2                                          
+    Run the tests                                                     ctrl+t
+    Check the types
+
+
+
+
+
+
   ↑↓ choose   ↵ run   esc close

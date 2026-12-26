@@ -53,10 +53,10 @@ describe.concurrent('around the content', () => {
 
   test('in a narrow window one pane shows, and Tab shows the other', async () => {
     const app = await openApp(<SplitPane leftTitle="Files" rightTitle="Preview" left={<Text>one file</Text>} right={<Text>its text</Text>} />, {size: [70, 20]});
-    expect(app.text()).toMatch(/╭ Files ─+ tab Preview ╮/);
+    expect(app.text()).toMatch(/│ Files +tab Preview │/);
     expect(app.text()).not.toContain('its text');
     await app.press(tab);
-    expect(app.text()).toMatch(/╭ Preview ─+ tab Files ╮/);
+    expect(app.text()).toMatch(/│ Preview +tab Files │/);
     expect(app.text()).toContain('its text');
     expect(app.text()).not.toContain('one file');
     await app.stop();

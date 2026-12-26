@@ -1,6 +1,7 @@
 import {keys, openApp, type OpenApp} from '@slashtui/core/testing';
 import {afterEach, describe, expect, test} from 'vitest';
 import {Deploy} from '../blocks/deploy.js';
+import {pointed} from './pointed.js';
 
 process.setMaxListeners(0);
 const {down, enter, esc} = keys;
@@ -20,7 +21,7 @@ describe('a deploy in a terminal', () => {
   test('to production: two questions, a yes, every step, and where it is now', async () => {
     const app = await openApp(<Deploy pace={0.1} />, {size: [80, 24]});
     await app.press(down, enter, calm, enter, calm);
-    expect(app.text()).toContain('❯ Not now'); // it starts on the answer that hurts nobody
+    expect(pointed(app)).toContain('❯ Not now'); // it starts on the answer that hurts nobody
     await app.press('y', calm, enter);
     const rows = await ended(app);
     expect(rows.map(row => row.replace(/ {2,}/g, '  '))).toEqual([

@@ -3,7 +3,8 @@
 ✓ Template  API
 ✓ Checks before every deploy  skipped
 ✓ Access token  ********
-╭ Is this right? ────────────────────────────────────────────────────────────╮
-│ ❯ Yes     No, go back                                                      │
-╰────────────────────────────────────────────────────────────────────────────╯
+  Is this right?
+
+  ◢ Yes ◤ ◢ No, go back ◤
+
   ←→ choose   ↵ confirm   esc no, go back

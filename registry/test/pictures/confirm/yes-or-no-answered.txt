@@ -1,7 +1,7 @@
 ✓ Install packages now?  Yes
-╭ Template ──────────────────────────────────────────────────────────────────╮
-│ ❯ API                  Routes, a database and tests                        │
-│   Background worker    Runs jobs from a queue                              │
-│   Website              Pages, images and a blog                            │
-╰────────────────────────────────────────────────────────────────────────────╯
+  Template
+  ❯ API                  Routes, a database and tests                       
+    Background worker    Runs jobs from a queue
+    Website              Pages, images and a blog
+
   ↑↓ choose   ↵ confirm

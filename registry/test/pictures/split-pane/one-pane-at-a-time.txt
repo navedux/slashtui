@@ -1,4 +1,5 @@
-╭ atlas-api ─────────────────────────────────────────────────── tab Services ╮
+╭────────────────────────────────────────────────────────────────────────────╮
+│ atlas-api                                                     tab Services │
 │   Service  atlas-api                                                       │
 │   Region   Frankfurt                                                       │
 │   Status   live                                                            │

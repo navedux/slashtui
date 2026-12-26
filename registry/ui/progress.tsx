@@ -35,14 +35,14 @@ export function Progress({value = 0, max = 100, label, showPercent = true, width
   const bar = (): Span[] => {
     if (!indeterminate) {
       const filled = Math.round(share * cells);
-      return [line(icons.filled, filled, share === 1 ? 'success' : 'default'), line(icons.empty, cells - filled, 'subtle')];
+      return [line(icons.full, filled, share === 1 ? 'success' : 'accent'), line(icons.hatch, cells - filled, 'track')];
     }
     if (still) return [{text: 'working', tone: 'muted'}];
     // A piece goes to the end and comes back.
     const piece = Math.max(2, Math.floor(cells / 5));
     const way = Math.max(1, cells - piece);
     const at = way - Math.abs((frame % (2 * way)) - way);
-    return [line(icons.empty, at, 'subtle'), line(icons.filled, piece), line(icons.empty, cells - piece - at, 'subtle')];
+    return [line(icons.hatch, at, 'track'), line(icons.full, piece, 'accent'), line(icons.hatch, cells - piece - at, 'track')];
   };
   return (
     <Box paddingX={2} flexShrink={0}>

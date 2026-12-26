@@ -11,8 +11,8 @@ const dark: Surface = {appearance: 'dark', colorLevel: 'truecolor', unicode: tru
 
 describe('a role becomes what Ink draws', () => {
   test.each([
-    ['truecolor', {color: '#FC9E47'}],
-    ['ansi256', {color: 'ansi256(215)'}],
+    ['truecolor', {color: '#FFD21F'}],
+    ['ansi256', {color: 'ansi256(220)'}],
     ['ansi16', {bold: true}],
     ['none', {bold: true}],
   ] as const)('accent at %s', (colorLevel, style) => {
@@ -21,7 +21,7 @@ describe('a role becomes what Ink draws', () => {
 
   test('light terminals get the light column, and safe names at 16 colours', () => {
     const light = {...dark, appearance: 'light'} as const;
-    expect(activate(slash, light).style('accent')).toEqual({color: '#A74A04'});
+    expect(activate(slash, light).style('accent')).toEqual({color: '#7A5A00'});
     expect(activate(slash, {...light, colorLevel: 'ansi16'}).style('danger')).toEqual({color: 'red'});
     expect(activate(slash, {...light, colorLevel: 'ansi16'}).style('warning')).toEqual({});
   });
@@ -33,25 +33,25 @@ describe('a role becomes what Ink draws', () => {
   });
 
   test('a painted band brings its own text colour, and is not painted without colours to do it', () => {
-    expect(activate(slash, dark).style('default', 'add')).toEqual({backgroundColor: '#173523', color: '#EDEDED'});
-    expect(activate(slash, dark).style('success', 'add')).toEqual({backgroundColor: '#173523', color: '#63D18F'});
+    expect(activate(slash, dark).style('default', 'add')).toEqual({backgroundColor: '#22301C', color: '#EDEDED'});
+    expect(activate(slash, dark).style('success', 'add')).toEqual({backgroundColor: '#22301C', color: '#8FC46F'});
     expect(activate(slash, {...dark, colorLevel: 'ansi16'}).style('default', 'add')).toEqual({});
     expect(activate(slash, {...dark, colorLevel: 'none'}).style('default', 'addWord')).toEqual({underline: true});
-    expect(activate(slash, dark).style('default', 'selection')).toEqual({});
+    expect(activate(slash, dark).style('default', 'selection')).toEqual({backgroundColor: '#2B2B2B', color: '#EDEDED'});
   });
 });
 
 describe('frames and marks', () => {
   test('your turn is visible without any colour', () => {
     const plain = activate(slash, {...dark, colorLevel: 'none'});
-    expect(plain.frame('subtle')).toMatchObject({borderStyle: 'round', borderDimColor: true});
-    expect(plain.frame('accent')).toEqual({borderStyle: 'bold'});
-    expect(activate(slash, dark).frame('accent')).toEqual({borderStyle: 'round', borderColor: '#FC9E47'});
+    expect(plain.frame('subtle', 'rounded')).toMatchObject({borderStyle: 'round', borderDimColor: true});
+    expect(plain.frame('accent', 'rounded')).toEqual({borderStyle: 'bold'});
+    expect(activate(slash, dark).frame('accent', 'rounded')).toEqual({borderStyle: 'round', borderColor: '#FFD21F'});
   });
 
   test('plain characters', () => {
     const ascii = activate(slash, {...dark, unicode: false});
-    expect(ascii.frame('accent')).toEqual({borderStyle: 'classic', borderColor: '#FC9E47'});
+    expect(ascii.frame('accent', 'rounded')).toEqual({borderStyle: 'classic', borderColor: '#FFD21F'});
     expect([ascii.icons.success, ascii.icons.pointer, ascii.icons.cut]).toEqual(['v', '>', '...']);
     expect(ascii.spinner.join('')).toBe('-\\|/');
     expect([...Object.values(ascii.icons), ...ascii.spinner].join('')).toMatch(/^[\x20-\x7e]*$/);
@@ -59,7 +59,7 @@ describe('frames and marks', () => {
 
   test('the bar look has a line on the left and nothing else', () => {
     const bar = activate(defineTheme({name: 'bar', border: 'bar'}), dark).frame('accent');
-    expect(bar).toMatchObject({borderTop: false, borderRight: false, borderBottom: false, borderStyle: {left: '┃'}, borderColor: '#FC9E47'});
+    expect(bar).toMatchObject({borderTop: false, borderRight: false, borderBottom: false, borderStyle: {left: '┃'}, borderColor: '#FFD21F'});
   });
 });
 
@@ -67,8 +67,8 @@ describe('defineTheme', () => {
   test('whatever is left out comes from slash', () => {
     const acme = defineTheme({name: 'acme', dark: {accent: ['#FF5C00', 202, 'bold', 'bold']}});
     expect(activate(acme, dark).style('accent')).toEqual({color: '#FF5C00'});
-    expect(activate(acme, dark).style('success')).toEqual({color: '#63D18F'});
-    expect(activate(acme, {...dark, appearance: 'light'}).style('accent')).toEqual({color: '#A74A04'});
+    expect(activate(acme, dark).style('success')).toEqual({color: '#8FC46F'});
+    expect(activate(acme, {...dark, appearance: 'light'}).style('accent')).toEqual({color: '#7A5A00'});
   });
 
   test.each([
@@ -83,7 +83,7 @@ describe('defineTheme', () => {
 function Sample() {
   const theme = useTheme();
   return (
-    <Box {...theme.frame('accent')}>
+    <Box {...theme.frame('accent', 'rounded')}>
       <Text {...theme.style('success')}>{theme.icons.success} done</Text>
       <Text {...theme.style('default', 'add')}> added</Text>
     </Box>
@@ -106,10 +106,10 @@ test('what reaches the terminal at each level', async () => {
     await draw({SLASHTUI_THEME: 'dark', SLASHTUI_ASCII: '1'}),
     await draw({}, {appearance: 'light', color: 'ansi256'}),
   ];
-  expect(full.bytes).toContain('38;2;99;209;143');
+  expect(full.bytes).toContain('38;2;143;196;111');
   expect(plain.bytes).not.toMatch(/\x1b\[[\d;]*(?:[34]8;|3[0-7]|4[0-7]|9[0-7])[\d;]*m/);
   expect(plain.text).toContain('┏');
   expect(ascii.text).toMatch(/\+-+\+/);
   expect(ascii.text).not.toMatch(/[^\x00-\x7f]/);
-  expect(light.bytes).toContain('38;5;130');
+  expect(light.bytes).toContain('38;5;22');
 });

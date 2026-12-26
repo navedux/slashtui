@@ -27,7 +27,7 @@ const ends: Record<string, string> = {
   'tool-call-tree': '20 of 20 passed',
   'diff-approval': 'approved',
   'permission-card': '20 of 20 passed',
-  'plan-list': '✓ Run the test twenty times',
+  'plan-list': '☒ Run the test twenty times',
   'thinking-indicator': 'esc to stop',
   'token-status-bar': '/ commands',
   'text-input': 'Next: cd atlas-api',

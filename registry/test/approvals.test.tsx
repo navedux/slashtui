@@ -7,6 +7,7 @@ import {DiffApproval} from '../ui/diff-approval.js';
 import {PermissionCard, type PermissionCardProps} from '../ui/permission-card.js';
 import {PromptBox} from '../ui/prompt-box.js';
 import {TokenStatusBar} from '../ui/token-status-bar.js';
+import {pointed} from './pointed.js';
 
 process.setMaxListeners(0);
 
@@ -39,8 +40,7 @@ async function ask(cards: Card[], options: OpenOptions & {prompt?: boolean} = {}
     );
   }
   const app = await openApp(<App />, open);
-  const screen = () => app.screen().join('\n');
-  return {...app, seen: screen, answers, sent};
+  return {...app, seen: () => pointed(app), answers, sent};
 }
 
 describe.concurrent('rules for approvals, on the real cards', () => {
@@ -152,7 +152,6 @@ describe.concurrent('rules for approvals, on the real cards', () => {
   test.concurrent('9. Several come one at a time, and the title says how many', async () => {
     const app = await ask([{}, {kind: 'edit'}, {risk: 'high'}]);
     expect(app.seen()).toContain('1 of 3');
-    expect(app.rows().filter(row => row.includes('╭'))).toHaveLength(1);
     await app.press(calm, keys.enter);
     expect(app.seen()).toContain('1 of 2');
     expect(app.seen()).toContain('Edit src/pay/charge.ts');
@@ -193,9 +192,9 @@ describe.concurrent('a patch on the card', () => {
 
   test.concurrent('says when it is about more than one file, and names each', async () => {
     const app = await edit(one('a.ts') + one('.github/deploy.yml'));
-    expect(app.seen()).toContain('╭ Edit 2 files ─');
-    expect(app.seen()).toMatch(/│ a\.ts +│/);
-    expect(app.seen()).toMatch(/│ \.github\/deploy\.yml +│/);
+    expect(app.seen()).toContain('  Edit 2 files');
+    expect(app.seen()).toMatch(/^ {2}a\.ts$/m);
+    expect(app.seen()).toMatch(/^ {2}\.github\/deploy\.yml$/m);
     await app.stop();
   });
 
@@ -238,7 +237,7 @@ describe.concurrent('a card that changes under someone\'s hands', () => {
 
   test.concurrent('scopes say which kinds of yes there are. "No" is always one of the answers', async () => {
     const app = await ask([{risk: 'high', scopes: ['once', 'session'], rule: 'pnpm'}, {risk: 'high', scopes: ['session'], rule: 'pnpm'}]);
-    expect(app.seen()).toMatch(/ {2}Allow once {3}❯ Deny/);
+    expect(app.seen()).toMatch(/ {2}Allow once +❯ Deny/);
     await app.press(calm, keys.esc);
     await app.press(calm);
     expect(app.seen()).toContain('❯ Deny');

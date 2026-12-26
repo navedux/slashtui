@@ -15,7 +15,7 @@ const read = path => readFileSync(join(root, path), 'utf8');
 export const addCommand = name => `npx shadcn@latest add ${site}/r/${name}.json`;
 
 // Worked out, because nobody can read `Exclude<Role, …>`.
-const tones = ['default', ...roles.filter(role => role !== 'text' && !/Band$|Word$/.test(role))];
+const tones = ['default', ...roles.filter(role => role !== 'text' && !/Band$|Word$|^onAccent$/.test(role))];
 const special = {Tone: {takes: [], code: `type Tone = ${tones.map(tone => `'${tone}'`).join(' | ')};`}};
 const fromElsewhere = new Set(['ReactNode', 'Ref', 'DOMElement', 'Promise', 'Date', 'Set', 'ReadonlySet', 'Omit', 'Pick', 'Extract', 'Exclude', 'Record', 'Partial', 'Required', 'Readonly', 'Parameters', 'ReturnType', 'NonNullable']);
 

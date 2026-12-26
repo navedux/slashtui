@@ -22,7 +22,7 @@ describe.concurrent('the gallery', () => {
     expect(first).toContain('slashtui');
     expect(text).toMatch(/❯ AgentTurn/);
     expect(text).toContain(add('agent-turn'));
-    for (const hint of ['↑↓ choose', '↵ try it', '/ find', 'q quit', 't theme slash', 'f frame rounded', 'd density comfortable']) expect(text).toContain(hint);
+    for (const hint of ['↑↓ choose', '↵ try it', '/ find', 'q quit', 't theme slash', 'f frame none', 'd density comfortable']) expect(text).toContain(hint);
   });
 
   test('at 80 columns every sentence is there to its end', () => {
@@ -35,8 +35,8 @@ describe.concurrent('the gallery', () => {
       await app.press('/', 60);
       const screen = app.screen();
       expect(crooked(screen)).toEqual([]);
-      expect(screen.some(row => row.startsWith('╰'))).toBe(true);
-      expect(screen.filter(row => row.startsWith('│')).length).toBeLessThanOrEqual(16);
+      expect(app.text()).toContain('Find a part');
+      expect(screen.filter(Boolean).length).toBeLessThanOrEqual(20);
       await app.stop();
     }
   });
@@ -118,12 +118,12 @@ describe.concurrent('the gallery', () => {
   test('changes the theme, the frame and the density of what is on screen', async () => {
     const app = await open();
     await app.press(...find('text-input'), 'f', 60);
-    expect(app.text()).toContain('f frame bar');
-    expect(app.text()).not.toContain('╭');
+    expect(app.text()).toContain('f frame rounded');
+    expect(app.text()).toContain('╭');
     await app.press('f', 60);
     expect(app.text()).toContain('┌');
     await app.press('t', 60, 'd', 60);
-    expect(app.text()).toContain('t theme tokyo-night');
+    expect(app.text()).toContain('t theme midnight');
     expect(app.text()).toContain('d density compact');
     expect(app.text(), 'a frame someone chose stays').toContain('┌');
     await app.stop();
@@ -146,7 +146,7 @@ describe.concurrent('the gallery', () => {
       await app.press('/', 60, words, 80);
       const screen = app.text();
       await app.stop();
-      return parts.map(({title}) => title).filter(title => new RegExp(`[│❯] +${title} `).test(screen));
+      return parts.map(({title}) => title).filter(title => new RegExp(`^ *❯? +${title} `, 'm').test(screen));
     };
     expect(await found('dropdown')).toEqual(['Select', 'SearchableSelect']);
     expect(await found('approve')).toEqual(['DiffApproval', 'PermissionCard']);

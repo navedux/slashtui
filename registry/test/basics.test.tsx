@@ -27,7 +27,7 @@ test('a divider is as wide as its parent, with its words where all words start',
     <Box flexDirection="column">
       <Divider />
       <Divider label="Today" />
-      <Box border width={40}><Divider label="A label that is much longer than the place it has to stand in" char="=" /></Box>
+      <Box border="rounded" width={40}><Divider label="A label that is much longer than the place it has to stand in" char="=" /></Box>
     </Box>,
   );
   const rows = app.rows();
@@ -58,10 +58,10 @@ test('progress fits its row, with the numbers in one column', async () => {
     </Box>,
   );
   const [none, some, all, small] = app.rows();
-  expect(none).toMatch(/^ {2}Uploading {2}─{57} {4}0%$/);
-  expect(some).toMatch(/^ {2}Uploading {2}━{20}─{37} {3}35%$/);
-  expect(all).toMatch(/^ {2}Uploading {2}━{57} {2}100%$/);
-  expect(small).toMatch(/^ {2}━{15}─{15}$/);
+  expect(none).toMatch(/^ {2}Uploading {2}╱{57} {4}0%$/);
+  expect(some).toMatch(/^ {2}Uploading {2}█{20}╱{37} {3}35%$/);
+  expect(all).toMatch(/^ {2}Uploading {2}█{57} {2}100%$/);
+  expect(small).toMatch(/^ {2}█{15}╱{15}$/);
   await app.stop();
 });
 

@@ -1,18 +1,17 @@
 ╭────────────────────────────────────────────────────────────────────────────╮
 │ ❯ Ask for a change                                                         │
 ╰────────────────────────────────────────────────────────────────────────────╯
-╭ Commands ──────────────────────────────────────────────────────────────────╮
-│   Type to search                                                           │
-│                                                                            │
-│ Recent                                                                     │
-│   Run the tests                                                     ctrl+t │
-│ ❯ Switch branch          pay/charge-twice                                  │
-│ Commands                                                                   │
-│   New conversation                                                  ctrl+n │
-│   Change the model       Atlas 2                                           │
-│   Change the theme                                                         │
-│ Git                                                                        │
-│   Commit what changed    3 files                                           │
-│   3 more                                                                   │
-╰────────────────────────────────────────────────────────────────────────────╯
+  Commands
+    Type to search
+
+  Recent
+    Run the tests                                                     ctrl+t
+  ❯ Switch branch          pay/charge-twice                                 
+  Commands
+    New conversation                                                  ctrl+n
+    Change the model       Atlas 2
+    Change the theme
+  Git
+    Commit what changed    3 files
+    3 more
   ↑↓ choose   ↵ run   esc close

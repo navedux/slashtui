@@ -43,6 +43,13 @@
   "agent-turn",
   "deploy",
   "theme-slash",
+  "theme-midnight",
+  "theme-paper",
   "theme-tokyo-night",
+  "theme-catppuccin",
+  "theme-gruvbox",
+  "theme-nord",
+  "theme-commander",
+  "theme-phosphor",
   "theme-high-contrast"
 ]

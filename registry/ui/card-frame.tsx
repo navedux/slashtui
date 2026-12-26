@@ -8,8 +8,9 @@ import {Line, Text} from './text.js';
 /** How many rows a card can give to what it's about. In a low window it also has to go without a frame. */
 export function useCardRoom(choices: number): {rows: number; framed: boolean} {
   const {rows} = useCapabilities();
-  // Around it: the frame, "3 more lines", an empty row, the choices, the status row, and one row the terminal needs.
-  const inFrame = rows - 6 - choices;
+  const {border, gap} = useTheme();
+  // Around it: the frame or an empty row, the title, "3 more lines", an empty row, the choices, the status row, and one row the terminal needs.
+  const inFrame = rows - (border === 'none' || border === 'bar' ? 1 : 2) - gap - 5 - choices;
   if (rows >= 10 && inFrame >= 3) return {rows: inFrame, framed: true};
   return {rows: Math.max(1, rows - 3 - choices - (rows < 10 ? 0 : 1)), framed: false};
 }
@@ -27,7 +28,8 @@ export interface CardFrameProps {
 
 /** Around everything that asks for a yes. While someone is typing it waits in one row, and leaves the keys alone. */
 export function CardFrame({decision: {visible, active, waiting}, title, titleRight = [], tone = 'accent', framed = true, children}: CardFrameProps) {
-  const {icons, border} = useTheme();
+  const {icons, border, gap} = useTheme();
+  const isOpen = border === 'none' || border === 'bar';
   const {columns} = useWidth();
   const hints = useOwnHints();
   if (!visible) return null;
@@ -46,7 +48,9 @@ export function CardFrame({decision: {visible, active, waiting}, title, titleRig
   const count: Span[] = waiting > 1 ? [{text: `1 of ${waiting}${titleRight.length > 0 ? '  ' : ''}`, tone: 'muted'}] : [];
   return (
     <Box flexDirection="column" flexShrink={0}>
-      <Box border={framed || 'none'} tone={tone} title={title} titleRight={[...count, ...titleRight]} marginBottom={framed && border === 'bar' ? 1 : 0}>{children}</Box>
+      <Box border={framed || 'none'} tone={tone} title={title} titleRight={[...count, ...titleRight]} marginBottom={framed && isOpen ? 1 : 0}>
+        <Box flexDirection="column" marginTop={framed ? gap : 0}>{children}</Box>
+      </Box>
       {framed && hints.length > 0 && <KeyHints hints={hints} />}
     </Box>
   );

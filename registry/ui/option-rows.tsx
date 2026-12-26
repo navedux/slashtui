@@ -30,7 +30,7 @@ export interface OptionRowsProps {
 
 /** A list with a pointer. The first and the last row say how much more there is. */
 export function OptionRows({rows, above, below, labelWidth, height}: OptionRowsProps) {
-  const {icons, unicode} = useTheme();
+  const {icons, unicode, edge, style} = useTheme();
   const {columns} = useWidth();
   const cut = (text: string, width: number) => truncateText(oneLine(text), width, {ascii: !unicode});
   const marks = Math.max(0, ...rows.map(({mark}) => (mark ? textWidth(mark.text) + 1 : 0)));
@@ -47,13 +47,14 @@ export function OptionRows({rows, above, below, labelWidth, height}: OptionRowsP
         const more = hint && hintWidth >= 8 ? `    ${cut(hint, hintWidth)}` : '';
         const used = 2 + marks + longest + textWidth(more);
         return (
-          <Text key={i} wrap="truncate">
+          <Text key={i} wrap="truncate" {...(focused && edge('selection') && style('default', 'selection'))}>
             <Text tone={tone} bold={focused}>{focused ? `${icons.pointer} ` : '  '}</Text>
             {mark && <Text tone={mark.tone}>{`${mark.text} `}</Text>}
             <Text tone={tone} bold={focused}>{name}</Text>
             {' '.repeat(Math.max(0, longest - textWidth(name)))}
             {more && <Text tone="muted">{more}</Text>}
             {row.right && <Text tone="muted">{`${' '.repeat(Math.max(2, columns - used - textWidth(row.right)))}${row.right}`}</Text>}
+            {!row.right && focused && edge('selection') && ' '.repeat(Math.max(0, columns - used))}
           </Text>
         );
       })}

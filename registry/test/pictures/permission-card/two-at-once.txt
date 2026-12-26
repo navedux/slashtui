@@ -1,11 +1,12 @@
-╭ Run this command? ───────────────────────────────────────────────── 1 of 2 ╮
-│ pnpm test charge --repeat 20                                               │
-│                                                                            │
-│ Runs in ~/shop                                                             │
-│                                                                            │
-│ ❯ Allow once                                                               │
-│   Allow pnpm test for this session                                         │
-│   Always allow pnpm test                                                   │
-│   Deny                                                                     │
-╰────────────────────────────────────────────────────────────────────────────╯
+  Run this command?                                                   1 of 2
+
+  pnpm test charge --repeat 20
+
+  Runs in ~/shop
+
+  ❯ Allow once
+    Allow pnpm test for this session
+    Always allow pnpm test
+    Deny
+
   ↑↓ choose   ↵ confirm   esc deny                     atlas-2 · 18% context

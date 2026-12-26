@@ -4,6 +4,7 @@ import {readdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {describe, expect, test} from 'vitest';
 import type {States} from '../states/kit.js';
+import {pointed} from './pointed.js';
 
 process.setMaxListeners(0);
 
@@ -39,12 +40,13 @@ export function grid(name: string, options: OpenOptions & {size: [number, number
       await app.press(...(state.press ?? []), 60);
       const [text, bytes] = [app.text(), app.bytes()];
       const rows = text.split('\n');
+      const now = pointed(app);
       await app.stop();
       expect(rows.some(row => row.trim()), 'something is drawn').toBe(true);
       // Two cells on the right always stay free.
       expect(rows.filter(row => textWidth(row) > options.size[0] - 2)).toEqual([]);
       expect(crooked(rows)).toEqual([]);
-      const flat = text.replaceAll(/[│|\s]+/g, ' ');
+      const flat = `${text}\n${now}`.replaceAll(/[│┃|\s]+/g, ' ');
       const keeps = (options.env?.SLASHTUI_SCREEN_READER && state.spoken) || state.keeps || [];
       for (const words of keeps) expect(flat).toContain((options.ascii ? words.replace('❯', '>') : words).replaceAll(/[│|\s]+/g, ' '));
       if (options.ascii && !state.foreign) expect(text.replaceAll(/[\n\x20-\x7e]/g, '')).toBe('');

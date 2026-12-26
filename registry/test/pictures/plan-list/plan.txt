@@ -2,8 +2,8 @@
 
   I'll read the test first, then the code it calls.
 
-  Fix the payment test
-✓ Read the test and the code
-✓ Find out why it fails
-● Stop after one retry
-○ Run the test twenty times
+  Fix the payment test  2 left
+☒ Read the test and the code
+☒ Find out why it fails
+▣ Stop after one retry
+☐ Run the test twenty times

@@ -22,10 +22,11 @@ export {
 
 // Theme
 export {defineTheme, type Room, type Theme, type ThemeInput} from './theme/define.js';
-export {slash} from './theme/slash.js';
+export type {ThemeColors} from './theme/palette.js';
+export {slash, spinners} from './theme/slash.js';
 export {ThemeProvider, useTheme, type ThemeProviderProps} from './theme/provider.js';
 export type {ActiveTheme, FrameStyle, TextStyle} from './theme/active.js';
-export type {Ansi16Name, Band, Border, ColorRow, Density, IconName, Role, Style, Tone} from './theme/roles.js';
+export type {Ansi16Name, Band, Border, ColorRow, Density, IconName, Role, SpinnerName, Style, Tone} from './theme/roles.js';
 
 // Time
 export {useElapsed, useFrame} from './motion/clock.js';

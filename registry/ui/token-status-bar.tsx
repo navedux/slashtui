@@ -47,8 +47,8 @@ export function TokenStatusBar(props: TokenStatusBarProps) {
   ];
   const filled = share === undefined ? 0 : Math.max(share > 0 ? 1 : 0, Math.round(share * barWidth));
   const meter: Span[] = share === undefined || columns < meterFrom ? [] : [
-    {text: icons.filled.repeat(filled), tone: isFull ? 'warning' : 'muted'},
-    {text: `${icons.empty.repeat(barWidth - filled)} `, tone: 'subtle'},
+    {text: icons.full.repeat(filled), tone: isFull ? 'warning' : 'muted'},
+    {text: `${icons.hatch.repeat(barWidth - filled)} `, tone: 'track'},
   ];
   const tokens = [inputTokens, outputTokens].some(count => count !== undefined) && `${formatCount((inputTokens ?? 0) + (outputTokens ?? 0))} tokens`;
   // From left to right, and in which order they go when there's no room.

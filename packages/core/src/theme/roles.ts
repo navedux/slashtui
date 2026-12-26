@@ -22,6 +22,11 @@ export const roles = [
   'removeWord',
   'onBand',
   'selectionBand',
+  'track',
+  'accentLow',
+  'accentMid',
+  'accentBand',
+  'onAccent',
 ] as const;
 export type Role = (typeof roles)[number];
 
@@ -42,9 +47,9 @@ type FullColor = `#${string}` | number | Style | null;
 export type ColorRow = readonly [full: FullColor, ansi256: number | Style | null, ansi16: Ansi16Name | Style | null, none: Style];
 
 /** What a piece of text can ask for. */
-export type Tone = 'default' | Exclude<Role, 'text' | `${string}Band` | `${string}Word`>;
+export type Tone = 'default' | Exclude<Role, 'text' | 'onAccent' | `${string}Band` | `${string}Word`>;
 /** What can be painted behind it. */
-export type Band = 'add' | 'remove' | 'addWord' | 'removeWord' | 'selection';
+export type Band = 'add' | 'remove' | 'addWord' | 'removeWord' | 'selection' | 'accent';
 
 export const bandRoles: Record<Band, Role> = {
   add: 'addBand',
@@ -52,6 +57,7 @@ export const bandRoles: Record<Band, Role> = {
   addWord: 'addWord',
   removeWord: 'removeWord',
   selection: 'selectionBand',
+  accent: 'accentBand',
 };
 
 /** `bar` is one line down the left side, and nothing else. */
@@ -79,9 +85,13 @@ export type IconName =
   | 'line'
   | 'filled'
   | 'empty'
+  | 'full'
+  | 'hatch'
   | 'checked'
   | 'unchecked'
   | 'open'
   | 'closed'
   | 'mask'
   | 'dot';
+
+export type SpinnerName = 'dots' | 'bars' | 'corner' | 'pulse';

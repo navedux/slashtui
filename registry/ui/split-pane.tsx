@@ -1,5 +1,5 @@
 // slashtui split-pane 0.1.0 https://slashui.dev/docs/split-pane
-import {FocusScope, useLog, usePane, useWidth} from '@slashtui/core';
+import {FocusScope, useLog, usePane, useTheme, useWidth} from '@slashtui/core';
 import type {ReactNode} from 'react';
 import {Box} from './box.js';
 import {Text} from './text.js';
@@ -51,9 +51,10 @@ function Spoken({title, children}: {title?: string; children: ReactNode}) {
 
 function Pane({title, other, width, height, alone, children}: {title?: string; other?: string; width: number; height?: number; alone: boolean; children: ReactNode}) {
   const {focused, current} = usePane();
+  const {border} = useTheme();
   return (
     <Box
-      border
+      border={border === 'none' ? 'rounded' : border} // the frame says which pane has the keys
       focused={focused}
       title={title}
       titleRight={alone && other ? [{text: `tab ${other}`, tone: 'muted'}] : undefined}

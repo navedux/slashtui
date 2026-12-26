@@ -26,6 +26,8 @@ const backgrounds = {
 };
 /** Lines and small marks. Everything else is read as words. */
 const lines = ['subtle'];
+/** Never words: what's empty in a bar, and the quiet shades of a chart. */
+const shades = new Set(['track', 'accentLow', 'accentMid', 'accentBand', 'onAccent', 'onBand', 'selectionBand']);
 const painted = {addBand: 'the added lines', removeBand: 'the removed lines', addWord: 'the added words', removeWord: 'the removed words'};
 
 const steps = [0, 95, 135, 175, 215, 255];
@@ -62,7 +64,7 @@ export function measure(theme) {
       const colors = Object.entries(theme[mode]).map(([role, row]) => [role, hexOf(row[index])]);
       const onBand = Object.fromEntries(colors).onBand;
       for (const [role, color] of colors) {
-        if (!color || role === 'onBand' || role === 'selectionBand') continue;
+        if (!color || shades.has(role)) continue;
         const need = lines.includes(role) ? 3 : 4.5;
         const behind = painted[role] ? {[painted[role]]: onBand} : backgrounds[mode];
         const [where, ratio] = Object.entries(behind)

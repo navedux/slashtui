@@ -7,6 +7,7 @@ import {PasswordInput} from '../ui/password-input.js';
 import {Select} from '../ui/select.js';
 import {TextInput} from '../ui/text-input.js';
 import {Wizard} from '../ui/wizard.js';
+import {pointed} from './pointed.js';
 
 process.setMaxListeners(0);
 
@@ -54,7 +55,7 @@ describe.concurrent('inputs', () => {
     }
     const app = await openApp(<Setup />);
     await app.press('atlas', enter, down);
-    expect(app.rows().slice(0, 4).map(row => row.trimEnd())).toEqual(['✓ Name  atlas', expect.stringMatching(/^╭ Region ─+╮$/), expect.stringContaining('  Frankfurt'), expect.stringContaining('❯ Virginia')]);
+    expect(app.rows().slice(0, 4).map(row => row.trimEnd())).toEqual(['✓ Name  atlas', '  Region', expect.stringContaining('  Frankfurt'), expect.stringContaining('❯ Virginia')]);
     await app.stop();
   });
 
@@ -69,7 +70,7 @@ describe.concurrent('inputs', () => {
     const app = await openApp(<Confirm message="Delete it?" danger yes="Delete" onConfirm={() => said.push('deleted')} onCancel={() => said.push('kept')} />);
     await app.press(400, 'y');
     expect(said).toEqual([]);
-    expect(app.text()).toContain('❯ Delete');
+    expect(pointed(app)).toContain('❯ Delete');
     await app.press(enter);
     expect(said).toEqual(['deleted']);
     expect(app.rows()[0]).toBe('✓ Delete it?  Delete');

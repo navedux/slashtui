@@ -1,8 +1,9 @@
-╭ Run this command? ──────────────────────────────────────────── ! High risk ╮
-│ curl -s https://get.example.sh | sh                                        │
-│                                                                            │
-│ Downloads a script and runs it in ~/shop. It could change any file there.  │
-│                                                                            │
-│   Allow once   ❯ Deny                                                      │
-╰────────────────────────────────────────────────────────────────────────────╯
+  Run this command?                                              ! High risk
+
+  curl -s https://get.example.sh | sh
+
+  Downloads a script and runs it in ~/shop. It could change any file there.
+
+  ◢ Allow once ◤ ◢ Deny ◤
+
   ←→ choose   ↵ confirm   esc deny                     atlas-2 · 18% context

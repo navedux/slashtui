@@ -1,5 +1,4 @@
-╭ What changed? ─────────────────────────────────────────────────────────────╮
-│ ❯ A failed payment is tried again only once,                               │
-│   so nobody pays twice.                                                    │
-╰────────────────────────────────────────────────────────────────────────────╯
+  What changed?
+  ❯ A failed payment is tried again only once,
+    so nobody pays twice. 
   ↵ confirm   ctrl+j new line

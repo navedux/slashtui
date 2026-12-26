@@ -29,6 +29,8 @@ export interface ActiveTheme extends Surface {
   gap: 0 | 1;
   /** Props for Ink's Text. */
   style(tone: Tone, band?: Band): TextStyle;
+  /** The colour of a band as text, for a slanted end next to it. Nothing where a band can't be painted. */
+  edge(band: Band): TextStyle | undefined;
   /** Props for Ink's Box. */
   frame(tone: Tone, border?: Border): FrameStyle;
 }
@@ -67,8 +69,13 @@ export function activate(theme: Theme, surface: Surface): ActiveTheme {
     const behind = look(bandRoles[band]);
     if (!behind.color) return {...own, ...behind.style};
     // We don't know what is behind a band, so it brings its own text colour.
-    const onBand = look('onBand').color;
+    const onBand = look(band === 'accent' ? 'onAccent' : 'onBand').color;
     return {backgroundColor: behind.color, ...(onBand && {color: onBand}), ...own};
+  };
+
+  const edge = (band: Band): TextStyle | undefined => {
+    const {color} = look(bandRoles[band]);
+    return color && unicode ? {color} : undefined;
   };
 
   const frame = (tone: Tone, border: Border = theme.border): FrameStyle => {
@@ -99,6 +106,7 @@ export function activate(theme: Theme, surface: Surface): ActiveTheme {
     icons,
     spinner: unicode ? theme.spinner.frames : theme.spinner.ascii,
     style,
+    edge,
     frame,
   };
 }

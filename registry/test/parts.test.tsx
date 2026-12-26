@@ -73,10 +73,10 @@ describe('the status row', () => {
 
   test('has a meter only when there is room for all of it', async () => {
     expect(await status(80, {contextUsed: 60})).toMatch(/ atlas-2 · 30% context$/);
-    expect(await status(94, {contextUsed: 60})).toMatch(/ atlas-2 · ━━─{6} 30% context$/);
+    expect(await status(94, {contextUsed: 60})).toMatch(/ atlas-2 · ██╱{6} 30% context$/);
   });
 
-  test.each([[64, ''], [80, 'atlas-2 · 18% context'], [94, 'atlas-2 · ━─────── 18% context']])('at %i columns the facts stay while the keys change', async (size, facts) => {
+  test.each([[64, ''], [80, 'atlas-2 · 18% context'], [94, 'atlas-2 · █╱╱╱╱╱╱╱ 18% context']])('at %i columns the facts stay while the keys change', async (size, facts) => {
     const seen = new Set<string>();
     for (const {app: card, press = []} of [approvals['an edit']!, approvals['after no']!, approvals['while someone types']!, approvals['a risky command']!]) {
       const app = await openApp(card, {size: [size, 30]});
@@ -92,13 +92,17 @@ describe('the status row', () => {
 /** The colour codes right before a piece of text. */
 const codesBefore = (bytes: string, text: string) => /((?:\x1b\[[\d;]*m)+)$/.exec(bytes.slice(0, bytes.lastIndexOf(text)))?.[1];
 
-test('a risky command has a red frame, and the command itself is bold', async () => {
-  const app = await openApp(approvals['a risky command']!.app, {env: {COLORTERM: 'truecolor'}});
+test('a risky command has a red title or a red frame, and the command itself is bold', async () => {
+  const open = await openApp(approvals['a risky command']!.app, {env: {COLORTERM: 'truecolor'}});
+  expect(codesBefore(open.bytes(), 'Run this command?')).toContain(codesBefore(open.bytes(), '! High risk'));
+  await open.stop();
+  const theme = defineTheme({name: 'framed', border: 'rounded'});
+  const app = await openApp(approvals['a risky command']!.app, {theme, env: {COLORTERM: 'truecolor'}});
   const frame = codesBefore(app.bytes(), '╰');
   expect(frame).toBe(codesBefore(app.bytes(), '! High risk'));
   expect(codesBefore(app.bytes(), 'curl -s')).toContain('\x1b[1m');
   await app.stop();
-  const safe = await openApp(approvals['a command']!.app, {env: {COLORTERM: 'truecolor'}});
+  const safe = await openApp(approvals['a command']!.app, {theme, env: {COLORTERM: 'truecolor'}});
   expect(codesBefore(safe.bytes(), '╰')).not.toBe(frame);
   await safe.stop();
 });
@@ -145,7 +149,7 @@ test('numbers nobody has yet never show as NaN', async () => {
 test.each([1, 2])('the current step always shows, also in a plan of %i rows', async maxVisible => {
   const items = Array.from({length: 5}, (_, i) => ({id: String(i), label: `step ${i + 1}`, status: i < 3 ? 'done' as const : i === 3 ? 'active' as const : 'todo' as const}));
   const app = await openApp(<PlanList items={items} maxVisible={maxVisible} />);
-  expect(app.text()).toContain('● step 4');
+  expect(app.text()).toContain('▣ step 4');
   await app.stop();
 });
 
