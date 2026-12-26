@@ -1,59 +1,18 @@
-// Installs every part into an empty project with the command people use, and compiles it. Needs the internet, for Ink and React.
+// Installs every part into an empty project with the command people use, and compiles it. Then the demo, as npm would get it.
+// Needs the internet, for Ink and React.
 //   pnpm test:install
-import {execFile} from 'node:child_process';
-import {createHash} from 'node:crypto';
-import {mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
-import {createServer} from 'node:http';
-import {tmpdir} from 'node:os';
+import {readdirSync, readFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {promisify} from 'node:util';
+import {emptyProject, shadcn} from './empty-project.mjs';
 import {buildPages} from './pages.mjs';
-import {buildRegistry} from './registry.mjs';
 
-const shadcn = 'shadcn@4.24.1';
 const root = join(import.meta.dirname, '..');
-const work = mkdtempSync(join(tmpdir(), 'slashtui-install-'));
-const project = join(work, 'empty');
-const run = promisify(execFile);
-const began = performance.now();
-const say = text => console.log(`${((performance.now() - began) / 1000).toFixed(1).padStart(5)}s  ${text}`);
+const {base, items, project, put, pack, run, env, check} = await emptyProject('install');
 
-// Core, packed the way npm would get it
-await run('pnpm', ['pack', '--pack-destination', work], {cwd: join(root, 'packages/core')});
-const tarball = readFileSync(join(work, readdirSync(work).find(file => file.endsWith('.tgz'))));
-const manifest = JSON.parse(readFileSync(join(root, 'packages/core/package.json'), 'utf8'));
-
-// One small server for both: the parts, and an npm that only knows core
-const server = createServer(({url}, response) => {
-  const path = decodeURIComponent(url);
-  const item = items.find(({name}) => path === `/r/${name}.json`);
-  if (item) response.end(JSON.stringify(item));
-  else if (path === '/npm/core.tgz') response.end(tarball);
-  else if (path === '/npm/@slashtui/core') {
-    const dist = {tarball: `${base}/npm/core.tgz`, integrity: `sha512-${createHash('sha512').update(tarball).digest('base64')}`};
-    const {name, version, devDependencies: _, ...rest} = manifest;
-    response.end(JSON.stringify({name, 'dist-tags': {latest: version}, versions: {[version]: {name, version, ...rest, dist}}}));
-  } else {
-    response.statusCode = 404;
-    response.end('{}');
-  }
-});
-await new Promise(done => server.listen(0, '127.0.0.1', done));
-const base = `http://127.0.0.1:${server.address().port}`;
-const {items} = buildRegistry({base});
-
-let failed = false;
-try {
-  mkdirSync(project);
-  const put = (name, content) => writeFileSync(join(project, name), typeof content === 'string' ? content : JSON.stringify(content, null, 2));
-  put('package.json', {name: 'empty', private: true, type: 'module'});
-  put('.npmrc', `@slashtui:registry=${base}/npm/\n`);
-  put('../no-npmrc', ''); // nobody's own npm settings, and no keys
-  const env = {...process.env, npm_config_userconfig: join(work, 'no-npmrc')};
-
+await check(async say => {
   // All themes land in the same file, so one of them stands for the others.
   const wanted = items.filter(({name}) => !name.startsWith('theme-') || name === 'theme-tokyo-night');
-  await run('npx', ['--yes', shadcn, 'add', '--yes', ...wanted.map(({name}) => `${base}/r/${name}.json`)], {cwd: project, env, maxBuffer: 1e8});
+  await run('npx', ['--yes', shadcn, 'add', '--yes', ...wanted.map(({name}) => `${base}/r/${name}.json`)]);
   const landed = readdirSync(join(project, 'components/slashtui')).filter(file => /\.tsx?$/.test(file)).toSorted();
   const demos = readdirSync(join(project, 'components/slashtui/examples')).map(file => file.replace(/\.tsx$/, '')).toSorted();
   say(`${wanted.length} items installed, ${landed.length} files in components/slashtui and ${demos.length} examples`);
@@ -73,35 +32,29 @@ const app = renderApp(
 );
 setTimeout(() => app.unmount(), 100);
 `);
+
   // Everything the docs show, where a reader would paste it
-  const {parts, files} = buildPages();
+  const {parts, guides, files} = buildPages();
   const samplesIn = text => Array.from(text.matchAll(/```tsx\n([^]*?)```/g), ([, code]) => code);
-  for (const {name, example} of parts) put(`page-${name}.tsx`, example.code);
-  let samples = parts.length;
-  for (const name of ['start', 'connect', 'coding-agents', 'keys', 'logs', 'themes', 'testing']) {
-    for (const [i, code] of samplesIn(files.get(`docs/${name}.md`)).entries()) {
-      put(`guide-${name}-${i + 1}.tsx`, code);
-      samples++;
-    }
-  }
-  mkdirSync(join(project, 'skill'));
-  put('skill/app.tsx', 'export function App() {\n  return null;\n}\n');
-  put('skill/look.tsx', samplesIn(files.get('.well-known/agent-skills/slashtui/SKILL.md'))[0]);
-  await run('npm', ['install', '--save-dev', '@types/node', '@xterm/headless', '@xterm/addon-unicode11'], {cwd: project, env});
+  const samples = [
+    ...parts.map(({name, example}) => [`page-${name}`, example.code]),
+    ...guides.flatMap(({name, text}) => samplesIn(text).map((code, i) => [`guide-${name}-${i + 1}`, code])),
+    ['skill/app', 'export function App() {\n  return null;\n}\n'],
+    ['skill/look', samplesIn(files.get('.well-known/agent-skills/slashtui/SKILL.md'))[0]],
+  ];
+  for (const [name, code] of samples) put(`${name}.tsx`, code);
+  await run('npm', ['install', '--save-dev', '@types/node', '@xterm/headless', '@xterm/addon-unicode11']);
 
   // The settings the first guide gives
   const {compilerOptions} = JSON.parse(/```json\n([^]*?)```/.exec(files.get('docs/start.md'))[1]);
-  const settings = (module, more) => ({
-    compilerOptions: {...compilerOptions, rootDir: '.', ...module, ...more},
-    include: ['*.tsx', 'components', 'skill'],
-  });
-  put('tsconfig.json', settings({}, {outDir: 'out'}));
-  put('tsconfig.bundler.json', settings({module: 'esnext', moduleResolution: 'bundler'}, {noEmit: true}));
+  const settings = more => ({compilerOptions: {...compilerOptions, rootDir: '.', ...more}, include: ['*.tsx', 'components', 'skill']});
+  put('tsconfig.json', settings({outDir: 'out'}));
+  put('tsconfig.bundler.json', settings({module: 'esnext', moduleResolution: 'bundler', noEmit: true}));
   const tsc = join(root, 'node_modules/typescript/bin/tsc');
-  await Promise.all(['tsconfig.json', 'tsconfig.bundler.json'].map(file => run('node', [tsc, '-p', file], {cwd: project})));
-  say(`compiles with nodenext and with bundler, and so do ${samples + 1} samples from the docs`);
+  await Promise.all(['tsconfig.json', 'tsconfig.bundler.json'].map(file => run('node', [tsc, '-p', file])));
+  say(`compiles with nodenext and with bundler, and so do ${samples.length - 1} samples from the docs`);
 
-  const {stdout, stderr} = await run('node', ['out/app.js'], {cwd: project});
+  const {stdout, stderr} = await run('node', ['out/app.js']);
   if (stdout !== 'It **works**.\n' || stderr !== '[ok] Read src/pay.ts (12ms)\n') throw new Error(`Not what a log should get:\n${JSON.stringify({stdout, stderr})}`);
   say('runs: the answer on stdout, the work on stderr');
 
@@ -110,7 +63,7 @@ setTimeout(() => app.unmount(), 100);
   const waiting = [...demos];
   const runDemos = async () => {
     for (let demo = waiting.pop(); demo; demo = waiting.pop()) {
-      const {stdout, stderr, code = 0, killed} = await run('node', [`out/components/slashtui/examples/${demo}.js`], {cwd: project, timeout: 20_000}).catch(error => error);
+      const {stdout, stderr, code = 0, killed} = await run('node', [`out/components/slashtui/examples/${demo}.js`], {timeout: 20_000}).catch(error => error);
       if (killed || ![0, 1].includes(code)) throw new Error(`${demo} ended with ${killed ? 'nothing, it was stopped after 20 seconds' : code}:\n${stderr}`);
       results.set(demo, {stdout, stderr, code});
     }
@@ -123,22 +76,31 @@ setTimeout(() => app.unmount(), 100);
   say(`all ${demos.length} examples end by themselves in a log`);
 
   // The command each of them says it can be run with
-  const {stdout: facts} = await run('npx', ['--yes', 'tsx', 'components/slashtui/examples/key-value-list-demo.tsx'], {cwd: project, env});
+  const {stdout: facts} = await run('npx', ['--yes', 'tsx', 'components/slashtui/examples/key-value-list-demo.tsx']);
   if (!facts.includes('Region: Frankfurt')) throw new Error(`npx tsx should print the facts:\n${facts}`);
   say('npx tsx runs one as it is');
 
   // What the docs tell a coding agent to do: open the app in a small terminal and read the screen.
-  const {stdout: screen} = await run('npx', ['--yes', 'tsx', 'guide-testing-1.tsx'], {cwd: project, env});
+  const {stdout: screen} = await run('npx', ['--yes', 'tsx', 'guide-testing-1.tsx']);
   if (!/Template/.test(screen) || !/❯ Website/.test(screen)) throw new Error(`An agent should see the screen:\n${screen}`);
-  const asked = await run('node', ['out/guide-logs-1.js'], {cwd: project}).catch(error => error);
-  const answered = await run('node', ['out/guide-logs-1.js', '--template', 'site'], {cwd: project});
+  const asked = await run('node', ['out/guide-logs-1.js']).catch(error => error);
+  const answered = await run('node', ['out/guide-logs-1.js', '--template', 'site']);
   const says = files.get('docs/logs.md').split('\n').find(line => line.startsWith('[waiting]'));
   if (asked.code !== 1 || !asked.stderr.includes(says) || !answered.stderr.includes('Template: Website')) throw new Error(`Not what the page about logs says:\n${says}\n${asked.stderr}\n${answered.stderr}`);
   say('the samples do what the pages say');
-} catch (error) {
-  failed = true;
-  console.error(`FAIL  ${error.message}\n${error.stdout ?? ''}\n${error.stderr ?? ''}\nThe project is still there: ${project}`);
-}
-server.close();
-if (!failed) rmSync(work, {recursive: true});
-process.exitCode = failed ? 1 : 0;
+
+  // npx slashtui, in a folder that has nothing else
+  put('demo/package.json', {name: 'demo', private: true});
+  put('demo/.npmrc', `@slashtui:registry=${base}/npm/\n`);
+  const cwd = join(project, 'demo');
+  await run('npm', ['install', await pack('packages/demo')], {cwd});
+  const {stdout: list} = await run('npx', ['slashtui'], {cwd});
+  for (const {name} of parts) if (!list.includes(name)) throw new Error(`The list of the demo has no ${name}:\n${list}`);
+  // In a real terminal: Enter, some letters into the first part, back with ctrl+g, one down, and leave.
+  const keys = [[2500, '\\r'], [3700, 'hello'], [4300, '\\x07'], [4900, '\\x1b[B'], [5400, 'q']];
+  const terminal = await run('python3', [join(root, 'tools/run-in-terminal.py'), '100', '30', join(cwd, 'seen'), JSON.stringify(keys), 'npx', 'slashtui'], {cwd, env: {...env, npm_config_update_notifier: 'false'}});
+  const seen = readFileSync(join(cwd, 'seen'), 'utf8');
+  const [before, during, after] = seen.split(/\x1b\[\?1049[hl]/);
+  if (JSON.parse(terminal.stdout).exit !== 0 || !during?.includes('hello') || !after?.includes(`npx shadcn@latest add https://slashui.dev/r/${parts[1].name}.json`)) throw new Error(`The demo should open, take keys and leave a command behind:\n${terminal.stdout}\n${JSON.stringify([before, after])}`);
+  say(`npx slashtui prints ${parts.length} parts into a pipe, and opens and closes in a terminal`);
+});

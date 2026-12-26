@@ -84,7 +84,8 @@ export function buildRegistry({base = site} = {}) {
       devDependencies: [`@types/react@${tools['@types/react']}`],
       registryDependencies: [...others].filter(other => !own.has(other)).toSorted().map(other => `${base}/r/${other}.json`),
       files: files.map(file => ({...file, type: 'registry:file'})),
-      docs: `${docs ? `${docs} ` : ''}Read ${site}/docs/${page}.md before you use it.${docs ? '' : ' Start your app with renderApp() from @slashtui/core.'} The copied files are yours to change.`,
+      // Printed after an install, once for every part that came along.
+      docs: docs ?? `How to use ${title}: ${site}/docs/${page}.md`,
       meta: {version: /^\/\/ slashtui .*?(\d+\.\d+\.\d+) /.exec(files[0].content)[1], ...meta},
     };
   };
@@ -110,7 +111,7 @@ export function buildRegistry({base = site} = {}) {
       categories: ['examples'],
       files: [{path: `registry/examples/${name}.tsx`, content: runnable(name, title), target}],
       page: name,
-      docs: `Run it with: npx tsx ${target}`,
+      docs: `Run ${title} with: npx tsx ${target}`,
     });
   });
   const items = [...parts, ...demos];
