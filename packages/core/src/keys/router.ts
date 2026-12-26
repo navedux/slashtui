@@ -73,6 +73,8 @@ export interface Layer {
   run(command: string, press: KeyPress): void;
   /** Takes typed and pasted text. */
   type?(press: KeyPress): void;
+  /** Gets every key before anyone else, for an app inside this one. False when it had no use for it. */
+  take?(press: KeyPress): boolean;
   /** Nothing has been typed yet, so ? can still mean help. */
   isEmpty?(): boolean;
   /** Hints for what isn't a key, like typing a slash. */
@@ -205,15 +207,17 @@ export class Router {
     for (const listener of this.listeners) listener();
   }
 
-  press(press: KeyPress): void {
+  /** False when nobody had a use for it. */
+  press(press: KeyPress): boolean {
     const region = this.region();
     const target = this.focused(region);
     region.attention.beforePress(press);
     const isDown = this.isDown(press.name, target);
     this.last = {name: press.name, at: Date.now(), target};
-    if (isDown) return;
-    this.dispatch(press, region);
+    if (isDown) return true;
+    const isUsed = this.dispatch(press, region);
     this.changed();
+    return isUsed;
   }
 
   /** An Enter that closed a palette or answered a question isn't meant for what has the keys now. Pressed again, it is. */
@@ -222,12 +226,14 @@ export class Router {
     return once.has(name) && name === last.name && Date.now() - last.at < (target === last.target ? repeatMs : holdMs);
   }
 
-  private dispatch(press: KeyPress, region: Scope): void {
+  private dispatch(press: KeyPress, region: Scope): boolean {
     const layers = this.reachable(region);
+    if (layers.find(layer => layer.take)?.take!(press)) return true;
     const field = layers.find(layer => layer.type);
     if (press.text && !press.name && !press.pasted && !field) {
-      for (const character of splitCharacters(press.text)) this.dispatch(typed(character), this.region());
-      return;
+      let isUsed = false;
+      for (const character of splitCharacters(press.text)) isUsed = this.dispatch(typed(character), this.region()) || isUsed;
+      return isUsed;
     }
     const isKey = this.isKey(press, region, field);
     for (const layer of layers) {
@@ -236,15 +242,16 @@ export class Router {
       );
       if (binding) {
         layer.run(binding.command, press);
-        return;
+        return true;
       }
     }
     if (press.text) field?.type!(press);
-    else if (press.name === 'tab' && region.attention.answer()) return;
-    else if (press.name === 'tab') this.move(region, 1);
-    else if (press.name === 'shift+tab') this.move(region, -1);
-    else if (press.name === 'esc' && this.escape(region)) return;
-    else this.globals[press.name]?.();
+    if (press.text) return field !== undefined;
+    if (press.name === 'tab') return region.attention.answer() || this.move(region, 1);
+    if (press.name === 'shift+tab') return this.move(region, -1);
+    if (press.name === 'esc' && this.escape(region)) return true;
+    this.globals[press.name]?.();
+    return press.name in this.globals;
   }
 
   /** Letters and numbers are keys only where nobody can type. */
@@ -255,10 +262,11 @@ export class Router {
     return press.name === 'space' || !this.layersIn(region).some(layer => layer.type);
   }
 
-  private move(region: Scope, by: 1 | -1): void {
+  private move(region: Scope, by: 1 | -1): boolean {
     const targets = this.targetsIn(region);
-    const at = targets.indexOf(this.focused(region)!);
-    if (targets.length > 1) this.focus(targets[(at + by + targets.length) % targets.length]!);
+    if (targets.length < 2) return false;
+    this.focus(targets[(targets.indexOf(this.focused(region)!) + by + targets.length) % targets.length]!);
+    return true;
   }
 
   private escape(region: Scope): boolean {

@@ -47,7 +47,7 @@ export interface AppOptions {
   ascii?: boolean;
   /** Nothing moves. People can also ask for it with SLASHTUI_REDUCED_MOTION=1. */
   reducedMotion?: boolean;
-  /** Take the whole window, and give back what was there on leaving. */
+  /** Take the whole window, and give back what was there on leaving. Not for someone who listens: it would be read again and again. */
   fullScreen?: boolean;
 }
 
@@ -75,12 +75,13 @@ export function startApp(app: ReactNode, streams: Streams, options: AppOptions =
   });
   const logs = !capabilities.interactive || !source;
   const reader = !logs && (env.SLASHTUI_SCREEN_READER === '1' || env.INK_SCREEN_READER === 'true');
+  const fullScreen = options.fullScreen === true && !logs && !reader;
 
   const target = logs ? nowhere() : stdout;
-  const rule = options.fullScreen ? undefined : cursorRule(capabilities.terminal);
+  const rule = fullScreen ? undefined : cursorRule(capabilities.terminal);
   const live: LiveArea = new LiveArea(target, stderr, rule, () => screen.get().width);
   // Core has to hear about a new size before Ink does, so this comes before render().
-  const screen = new Screen(target, () => live, options.fullScreen === true);
+  const screen = new Screen(target, () => live, fullScreen);
   const keyboard = logs ? undefined : openKeyboard(source, stdout);
   if (keyboard) keyboard.onPosition = (row, column) => live.answer(row, column);
 
@@ -121,6 +122,7 @@ export function startApp(app: ReactNode, streams: Streams, options: AppOptions =
       capabilities,
       env,
       reader,
+      fullScreen,
       still: logs || reader || options.reducedMotion === true || env.SLASHTUI_REDUCED_MOTION === '1',
       // Every line goes through here, so none of them can carry a code into someone's terminal.
       write({to, text, spoken = text}) {
@@ -189,7 +191,7 @@ export function startApp(app: ReactNode, streams: Streams, options: AppOptions =
       exitOnCtrlC: false,
       interactive: !logs,
       patchConsole: !logs,
-      alternateScreen: options.fullScreen,
+      alternateScreen: fullScreen,
       isScreenReaderEnabled: false, // Ink's own way repeats everything on every change. Ours is in useLog.
     });
     if (!logs) lines.takeConsole(); // after render(), so it sits on top of Ink's own patch

@@ -2,6 +2,7 @@ import type {TerminalCapabilities} from '../terminal/capabilities.js';
 import type {Appearance} from '../terminal/appearance.js';
 import {useScreen} from './screen.js';
 import {useSession} from './session.js';
+import {useWindowRows} from './width.js';
 
 export interface Capabilities extends TerminalCapabilities {
   appearance: Appearance;
@@ -12,6 +13,7 @@ export interface Capabilities extends TerminalCapabilities {
 /** What this terminal can do. Parts rarely need it, because the theme and the width already follow it. */
 export function useCapabilities(): Capabilities {
   const {capabilities, appearance, still} = useSession();
-  const {columns, rows} = useScreen();
+  const {columns} = useScreen();
+  const rows = useWindowRows();
   return {...capabilities, appearance, still, columns, rows};
 }

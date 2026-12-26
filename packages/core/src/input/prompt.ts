@@ -1,6 +1,6 @@
 import {useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore} from 'react';
-import {useScreen} from '../app/screen.js';
 import {useSession} from '../app/session.js';
+import {useWindowRows} from '../app/width.js';
 import {useFocusable, useLayer, useScope} from '../keys/hooks.js';
 import type {KeyPress} from '../keys/press.js';
 import type {Hint, KeyBinding} from '../keys/router.js';
@@ -131,7 +131,7 @@ export const matchCommands = (commands: readonly Command[], query: string): Comm
   bestMatches(commands.filter(({disabled}) => !disabled), query, ({id, label, keywords}) => ({names: [id, label], others: keywords}));
 
 export function usePrompt(options: PromptOptions): Prompt {
-  const {rows: windowRows} = useScreen();
+  const windowRows = useWindowRows();
   // In a low window the prompt and its menu take less, so all of it stays in view.
   const menuRows = Math.min(6, Math.max(1, windowRows - 8));
   const {width, value, commands = [], mentions, modes = [], busy = false, disabled = false} = options;

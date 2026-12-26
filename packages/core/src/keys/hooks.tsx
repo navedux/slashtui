@@ -81,16 +81,16 @@ export function useKeys<Command extends string>(
   useLayer({bindings, run: run as Layer['run'], active, target: focus?.target});
 }
 
-type LayerInput = Pick<Layer, 'bindings' | 'run' | 'type' | 'isEmpty' | 'extraHints'> & {active?: boolean; target?: Target; scope?: Scope};
+type LayerInput = Pick<Layer, 'bindings' | 'run' | 'type' | 'take' | 'isEmpty' | 'extraHints'> & {active?: boolean; target?: Target; scope?: Scope};
 
-export function useLayer({active = true, type, isEmpty, extraHints, target, scope: own, ...rest}: LayerInput): void {
+export function useLayer({active = true, type, take, isEmpty, extraHints, target, scope: own, ...rest}: LayerInput): void {
   const around = useScope();
   const scope = own ?? around;
   const {router} = scope;
   const [layer] = useState((): Layer => ({order: router.nextOrder(), scope, active, ...rest}));
   // Changed after every draw. Its place in the order stays.
   useLayoutEffect(() => {
-    Object.assign(layer, {active, type, isEmpty, extraHints, target, ...rest});
+    Object.assign(layer, {active, type, take, isEmpty, extraHints, target, ...rest});
     router.changed();
   });
   useLayoutEffect(() => router.add('layers', layer), [router, layer]);

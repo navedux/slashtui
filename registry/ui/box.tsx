@@ -41,6 +41,8 @@ export function Box({border = false, tone = 'subtle', focused = false, padding, 
   const hasLine = kind !== 'bar' && kind !== 'none';
   const padRight = kind === 'bar' ? pad + 1 : pad;
   const hasTitle = Boolean(title) || titleRight.length > 0;
+  // With a height of its own, what's inside has those rows and not the ones of the window.
+  const rows = typeof props.height === 'number' ? props.height - (hasLine ? 2 : hasTitle ? 1 : 0) + 1 : undefined;
   const right = titleRight.length > 0 ? spansWidth(titleRight) + 2 : 0;
   return (
     <InkBox
@@ -59,7 +61,7 @@ export function Box({border = false, tone = 'subtle', focused = false, padding, 
           {right > 0 && <Line spans={hasLine ? [{text: ' '}, ...titleRight, {text: ' '}] : titleRight} />}
         </InkBox>
       )}
-      <WidthProvider columns={inside}>{children}</WidthProvider>
+      <WidthProvider columns={inside} rows={rows}>{children}</WidthProvider>
     </InkBox>
   );
 }

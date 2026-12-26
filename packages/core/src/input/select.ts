@@ -1,4 +1,4 @@
-import {useScreen} from '../app/screen.js';
+import {useWindowRows} from '../app/width.js';
 import {useStore} from '../store.js';
 import {useList} from './list.js';
 import {bestMatches} from './match.js';
@@ -57,7 +57,7 @@ const labelsOf = <Value extends string>(options: readonly Option<Value>[], value
 /** One answer from a list. The pointer is the value, so an app can show what each one would do. */
 export function useSelect<Value extends string>(input: SelectOptions<Value>): Select<Value> {
   const {options, value, defaultValue, onChange, onCancel, validate, visibleCount = defaultCount, loop, filter = false, loading = false, label, flag} = input;
-  const {rows: windowRows} = useScreen();
+  const windowRows = useWindowRows();
   const numbered = options.map((option, i) => `  ${i + 1}. ${option.label}${flag && option.value !== option.label ? ` (${option.value})` : ''}`);
   const {question, target, isOpen, submit, changed} = useQuestion<Value>(
     {...input, validate: next => (canBe(options, next) ? validate?.(next) : notThere(next))},
@@ -109,7 +109,7 @@ export interface MultiSelect<Value extends string> extends Omit<Select<Value>, '
 /** Several answers from a list. */
 export function useMultiSelect<Value extends string>(input: MultiSelectOptions<Value>): MultiSelect<Value> {
   const {options, value, defaultValue, onChange, onCancel, validate, visibleCount = defaultCount, loop, min = 0, max = Infinity} = input;
-  const {rows: windowRows} = useScreen();
+  const windowRows = useWindowRows();
   const [ticked, store] = useStore((): readonly Value[] => value ?? defaultValue ?? []);
   useKept(value, () => [...store.get()], next => store.set(next));
   /** In the order of the list, whatever the order they were ticked in. */

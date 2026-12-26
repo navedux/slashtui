@@ -2,6 +2,7 @@ import {Box, Static} from 'ink';
 import {useEffect, useRef, useState, type ReactNode} from 'react';
 import {useScreen} from '../app/screen.js';
 import {useSession, type LogLine} from '../app/session.js';
+import {useWidth, useWindowRows} from '../app/width.js';
 import {useSteady} from '../motion/steady.js';
 import {useFullView} from './full-view.js';
 import {giveWay} from './give-way.js';
@@ -42,9 +43,10 @@ export interface ScrollbackProps<Entry extends {id: string}> {
 
 /** The conversation so far. Rows that can't change any more go into the terminal's own history, once. */
 export function Scrollback<Entry extends {id: string}>(props: ScrollbackProps<Entry>): ReactNode {
-  const {logs, reader} = useSession();
+  const {logs, reader, fullScreen} = useSession();
   if (logs) return <TextHistory {...props} />;
-  return reader ? <ReadHistory {...props} /> : <DrawnHistory {...props} />;
+  if (reader) return <ReadHistory {...props} />;
+  return fullScreen ? <KeptHistory {...props} /> : <DrawnHistory {...props} />;
 }
 
 function DrawnHistory<Entry extends {id: string}>(props: ScrollbackProps<Entry>) {
@@ -62,18 +64,39 @@ function DrawnHistory<Entry extends {id: string}>(props: ScrollbackProps<Entry>)
           </Box>
         )}
       </Static>
-      <Box ref={giveWay} flexDirection="column" flexShrink={1} overflowY="hidden" justifyContent="flex-end">
-        {live.map(({key, node}) => (
-          <Box key={key} flexShrink={0} flexDirection="column">
-            {node}
-          </Box>
-        ))}
-        <Box flexShrink={0} flexDirection="column">
-          {props.children}
-        </Box>
-      </Box>
+      <End blocks={live}>{props.children}</End>
     </>
   );
+}
+
+/** The last rows of a conversation. When there's no room, the rows at the top go first. */
+function End({blocks, children}: {blocks: readonly Pick<Block, 'key' | 'node'>[]; children: ReactNode}) {
+  return (
+    <Box ref={giveWay} flexDirection="column" flexShrink={1} overflowY="hidden" justifyContent="flex-end">
+      {blocks.map(({key, node}) => (
+        <Box key={key} flexShrink={0} flexDirection="column">
+          {node}
+        </Box>
+      ))}
+      <Box flexShrink={0} flexDirection="column">
+        {children}
+      </Box>
+    </Box>
+  );
+}
+
+/** An app with the whole window has no history of the terminal to print into. So as much of the end stays as there are rows. */
+function KeptHistory<Entry extends {id: string}>(props: ScrollbackProps<Entry>) {
+  const {full: width} = useWidth();
+  const rows = useWindowRows();
+  const entries = useSteady(props.entries);
+  let blocks: Pick<Block, 'key' | 'node'>[] = [];
+  for (const entry of entries.toReversed()) {
+    if (blocks.length >= rows) break;
+    blocks = [...props.draw(entry, {width, from: 0}).blocks.slice(-rows).map(({key, node}) => ({key: `${entry.id} ${key}`, node})), ...blocks];
+  }
+  useFullView(() => <FullHistory {...props} />, props.entries.length > 0);
+  return <End blocks={blocks}>{props.children}</End>;
 }
 
 function FullHistory<Entry extends {id: string}>({entries, draw}: ScrollbackProps<Entry>) {

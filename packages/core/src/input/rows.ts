@@ -1,4 +1,4 @@
-import {useScreen} from '../app/screen.js';
+import {useWindowRows} from '../app/width.js';
 import {useFocusable} from '../keys/hooks.js';
 import {useList} from './list.js';
 
@@ -33,7 +33,7 @@ function nameOf(row: object): string {
 
 /** A pointer over rows without names of their own, like those of a table. */
 export function useRows<Row extends object>({rows, rowId = nameOf, at, onMove, onPick, visibleCount = 15, autoFocus}: RowsOptions<Row>): Rows {
-  const {rows: windowRows} = useScreen();
+  const windowRows = useWindowRows();
   const isStill = !onPick;
   const {focused, target} = useFocusable({disabled: isStill || rows.length === 0, autoFocus});
   const list = useList({

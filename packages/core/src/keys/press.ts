@@ -25,7 +25,7 @@ const flags = {
   delete: 'delete',
 } as const;
 
-const named = (name: string): KeyPress => ({name, text: '', pasted: false});
+export const named = (name: string): KeyPress => ({name, text: '', pasted: false});
 
 /** A single character is a key too, for lists and choices. */
 export const typed = (text: string): KeyPress => ({

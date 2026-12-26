@@ -13,6 +13,7 @@ export interface Width {
 }
 
 const WidthContext = createContext<number | undefined>(undefined);
+const RowsContext = createContext<number | undefined>(undefined);
 
 /** The width this part really has. */
 export function useWidth(): Width {
@@ -22,7 +23,21 @@ export function useWidth(): Width {
   return {columns: Math.min(full, maxWidth), full, name: full < 60 ? 'compact' : full <= 100 ? 'standard' : 'wide'};
 }
 
-/** A frame or a pane tells what's inside how much room is left. */
-export function WidthProvider({columns, children}: {columns: number; children: ReactNode}) {
-  return <WidthContext value={Math.max(1, columns)}>{children}</WidthContext>;
+/** The rows this part can count on: those of the window, or of the box it's in. */
+export function useWindowRows(): number {
+  const {rows} = useScreen();
+  return useContext(RowsContext) ?? rows;
+}
+
+/**
+ * A frame or a pane tells what's inside how much room is left.
+ * `rows` is for a box with a height of its own. Like in a window, one of them stays free, so give one more than there are.
+ */
+export function WidthProvider({columns, rows, children}: {columns: number; rows?: number; children: ReactNode}) {
+  const around = useContext(RowsContext);
+  return (
+    <WidthContext value={Math.max(1, columns)}>
+      <RowsContext value={rows ?? around}>{children}</RowsContext>
+    </WidthContext>
+  );
 }

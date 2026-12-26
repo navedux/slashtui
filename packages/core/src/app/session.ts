@@ -18,6 +18,8 @@ export interface Session {
   logs: boolean;
   /** Someone listens with a screen reader: only what has the keys is drawn, the rest is lines above it. */
   reader: boolean;
+  /** The app has the whole window. Then nothing goes into the terminal's own history. */
+  fullScreen: boolean;
   appearance: Appearance;
   capabilities: TerminalCapabilities;
   env: Record<string, string | undefined>;

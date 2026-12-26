@@ -1,4 +1,4 @@
-import {useScreen} from '../app/screen.js';
+import {useWindowRows} from '../app/width.js';
 import {useFocusable} from '../keys/hooks.js';
 import {useStore} from '../store.js';
 import type {Tone} from '../theme/roles.js';
@@ -77,7 +77,7 @@ function parentsOf(nodes: readonly TreeNode[], id: string, parents: readonly str
 /** Folders inside folders. Without `onSelect`, `onToggle` or `onChange` it's a picture: all of it open, and no keys. */
 export function useTree(options: TreeOptions): Tree {
   const {nodes, expandedIds, defaultExpandedIds = [], onToggle, selectedId, onChange, onSelect, visibleCount = 12, disabled = false, autoFocus} = options;
-  const {rows: windowRows} = useScreen();
+  const windowRows = useWindowRows();
   const isStill = !onSelect && !onToggle && !onChange;
   const {focused, target} = useFocusable({disabled: disabled || isStill, autoFocus});
   const [, store] = useStore((): readonly string[] => expandedIds ?? defaultExpandedIds);

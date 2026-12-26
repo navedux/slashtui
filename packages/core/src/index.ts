@@ -2,6 +2,7 @@
 export {renderApp, useExit, type AppOptions, type RunningApp} from './app/render-app.js';
 export {print} from './app/print.js';
 export {useBoxRows} from './app/box-rows.js';
+export {Stage, type StageProps, type Step} from './app/stage.js';
 export {useCapabilities, type Capabilities} from './app/capabilities.js';
 export {useEditor} from './app/editor.js';
 export {useLog, useLogLines} from './app/log.js';

@@ -1,5 +1,5 @@
 import {useEffect, useLayoutEffect, useState} from 'react';
-import {useScreen} from '../app/screen.js';
+import {useWindowRows} from '../app/width.js';
 import {useFocusable, useHintsIn, useKeys, useScope} from '../keys/hooks.js';
 import {Scope, type Hint} from '../keys/router.js';
 import {useStore} from '../store.js';
@@ -68,7 +68,7 @@ function inGroups(commands: readonly Command[], recentIds: readonly string[]): R
 export function usePalette({commands, open: kept, onOpenChange, openKey = 'ctrl+k', recentIds, onRun, maxVisible = 10}: PaletteOptions): Palette {
   const around = useScope();
   const {router} = around;
-  const {rows: windowRows} = useScreen();
+  const windowRows = useWindowRows();
   const [scope] = useState(() => Object.assign(new Scope(router.nextOrder(), router, around), {modal: true, active: false}));
   useLayoutEffect(() => router.add('scopes', scope), [router, scope]);
   const {target} = useFocusable({scope});
