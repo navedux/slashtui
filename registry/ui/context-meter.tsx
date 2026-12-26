@@ -24,14 +24,14 @@ const tones: Tone[] = ['subtle', 'accent', 'info', 'success', 'keyword'];
 const signs = ['●', '◆', '■', '▲', '◇'];
 const plain = ['#', '*', '+', '%', '='];
 
-/** What fills the context window, one dot at a time. Log: how full it is, and with what. */
+/** What fills the context window, one dot at a time. Log: how full it is and with what, at every quarter. */
 export function ContextMeter({parts, limit, height = 5}: ContextMeterProps) {
   const {edge, draw, unicode, gap} = useTheme();
   const width = useWidth().columns - 4;
   const used = parts.reduce((sum, {tokens}) => sum + amount(tokens), 0);
   const share = amount(limit) > 0 ? Math.min(1, used / limit) : 0;
   const percent = `${Math.round(share * 100)}%`;
-  if (useLog(`[info] Context: ${formatCount(used)} of ${formatCount(limit)} tokens, ${percent}. ${parts.map(({label, tokens}) => `${label} ${formatCount(amount(tokens))}`).join(', ')}`)) return null;
+  if (useLog(`[info] Context: ${formatCount(used)} of ${formatCount(limit)} tokens, ${percent}. ${parts.map(({label, tokens}) => `${label} ${formatCount(amount(tokens))}`).join(', ')}`, {about: Math.floor(share * 4)})) return null;
 
   const sign = (i: number) => (!unicode ? plain[i % plain.length]! : edge('accent') ? '●' : signs[i % signs.length]!);
   const toneOf = ({tone}: ContextPart, i: number) => tone ?? (i % tones.length === 1 ? draw : tones[i % tones.length]!);

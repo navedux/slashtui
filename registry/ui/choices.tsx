@@ -37,7 +37,8 @@ export function Choices({decision: {options, why}, stacked = false}: ChoicesProp
     return (
       <Box columnGap={rowWidth(labels) <= columns ? 1 : 0} flexShrink={0}>
         {options.map(({option, focused, blocked}) => {
-          const band = focused ? 'accent' : 'selection';
+          // Nothing lights up while it has to wait. Grey words on the accent can't be read.
+          const band = focused && !blocked ? 'accent' : 'selection';
           return (
             <Text key={option.value} wrap="truncate">
               <Text {...edge(band)}>◢</Text>

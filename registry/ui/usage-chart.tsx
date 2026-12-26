@@ -1,5 +1,5 @@
 // slashui usage-chart 0.1.0 https://slashui.dev/docs/usage-chart
-import {amount, columnRows, formatCount, resample, spreadLabels, useLog, useTheme, useWidth} from '@slashtui/core';
+import {columnRows, formatCount, highest, resample, spreadLabels, useLog, useTheme, useWidth} from '@slashtui/core';
 import {Box} from './box.js';
 import {ChartTitle} from './chart-title.js';
 import {Text} from './text.js';
@@ -23,9 +23,9 @@ export interface UsageChartProps {
 export function UsageChart({data, shape = 'area', title, note, height = 8, max, labels = [], format = formatCount}: UsageChartProps) {
   const {unicode, draw} = useTheme();
   const width = useWidth().columns - 4;
-  const peak = Math.max(0, ...data.map(amount));
+  const peak = highest(data);
   const name = [title, note].filter(Boolean).join(' ') || 'Usage';
-  if (useLog(`[info] ${name}: ${data.length === 0 ? 'nothing yet' : `highest ${format(peak)}`}`)) return null;
+  if (useLog(`[info] ${name}: ${data.length === 0 ? 'nothing yet' : `highest ${format(peak)}`}`, {about: note, high: peak})) return null;
 
   const bars = Math.max(1, Math.min(data.length, Math.floor((width + 1) / 3)));
   const each = Math.floor((width + 1) / bars); // a bar, and a cell of air

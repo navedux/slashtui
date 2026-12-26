@@ -247,3 +247,16 @@ describe.concurrent('a card that changes under someone\'s hands', () => {
     await app.stop();
   });
 });
+
+test.each(['slash', 'midnight', 'catppuccin', 'nord'])('in %s an answer that has to wait is still easy to read, also where the pointer is', async name => {
+  const {theme} = await import(`../themes/${name}.ts`);
+  const action = Array.from({length: 40}, (_, i) => `echo ${i}`).join('\n');
+  const app = await openApp(<PermissionCard title="Run this command?" action={action} onDecision={noop} />, {color: 'truecolor', theme});
+  const row = app.screen().findIndex(line => line.includes('Allow once'));
+  const cell = app.emulator.buffer.active.getLine(row)!.getCell(app.screen()[row]!.indexOf('Allow once'))!;
+  /** How bright a colour is, the way WCAG counts it. */
+  const light = (color: number) => [16, 8, 0].map(shift => ((color >> shift) & 255) / 255).map(part => (part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4)).reduce((sum, part, i) => sum + part * [0.2126, 0.7152, 0.0722][i]!, 0.05);
+  const [low, high] = [light(cell.getFgColor()), light(cell.getBgColor())].toSorted((a, b) => a - b);
+  await app.stop();
+  expect(high! / low!).toBeGreaterThan(3);
+});

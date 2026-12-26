@@ -1,5 +1,5 @@
 // slashui activity-map 0.1.0 https://slashui.dev/docs/activity-map
-import {amount, formatCount, joinSpans, shade, useLog, useTheme, useWidth} from '@slashtui/core';
+import {amount, formatCount, highest, joinSpans, shade, useLog, useTheme, useWidth} from '@slashtui/core';
 import {Box} from './box.js';
 import {ChartTitle} from './chart-title.js';
 import {Line} from './text.js';
@@ -20,7 +20,7 @@ export function ActivityMap({days, weekday = 6, title, note, max}: ActivityMapPr
   const theme = useTheme();
   const width = useWidth().columns - 4;
   const total = days.reduce((sum, day) => sum + amount(day), 0);
-  const most = Math.max(0, ...days.map(amount));
+  const most = highest(days);
   if (useLog(`[info] ${title ?? 'Activity'}: ${formatCount(total)} in ${days.length} days, ${formatCount(most)} on the busiest`)) return null;
 
   const today = Math.max(0, Math.min(6, Math.round(amount(weekday))));

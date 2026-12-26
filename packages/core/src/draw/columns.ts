@@ -1,15 +1,17 @@
 import {textWidth} from '../text/width.js';
 
-
 /** A number a chart can draw. What's missing, negative or endless counts as nothing. */
 export const amount = (value: number | undefined): number => (Number.isFinite(value) ? Math.max(0, value!) : 0);
+
+/** The highest of any number of them, and 0 when there are none. */
+export const highest = (values: readonly number[]): number => values.reduce((most, value) => Math.max(most, amount(value)), 0);
 
 /** As many numbers as there are columns. Each keeps the highest of what it stands for, so a peak never disappears. */
 export function resample(values: readonly number[], count: number): number[] {
   return Array.from({length: Math.max(0, count)}, (_, i) => {
     const from = Math.floor((i * values.length) / count);
     const to = Math.max(from + 1, Math.floor(((i + 1) * values.length) / count));
-    return Math.max(0, ...values.slice(from, to).map(amount));
+    return highest(values.slice(from, to));
   });
 }
 

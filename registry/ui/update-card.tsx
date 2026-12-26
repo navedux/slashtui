@@ -1,5 +1,5 @@
 // slashui update-card 0.1.0 https://slashui.dev/docs/update-card
-import {drawDots, joinSpans, letterDots, noise, useCapabilities, useDecision, useFrame, useTheme, useWidth, type DecisionOption, type Span, type Tone} from '@slashtui/core';
+import {amount, drawDots, joinSpans, letterDots, noise, useCapabilities, useDecision, useFrame, useTheme, useWidth, type DecisionOption, type Span, type Tone} from '@slashtui/core';
 import {Box} from './box.js';
 import {CardFrame} from './card-frame.js';
 import {Choices} from './choices.js';
@@ -31,8 +31,9 @@ const height = 5;
 
 /** A new version. Its texture turns into the progress bar, and then into the number. Log: a line at each of the three. */
 export function UpdateCard({name, version, texture = 'slashes', progress, note, onUpdate, onNotes, onRestart, onLater}: UpdateCardProps) {
-  const isDone = progress !== undefined && progress >= 1;
-  const isMoving = progress !== undefined && !isDone;
+  const share = progress === undefined ? undefined : Math.min(1, amount(progress));
+  const isDone = share === 1;
+  const isMoving = share !== undefined && !isDone;
   const options: DecisionOption<Answer>[] = [
     isDone ? {value: 'restart', label: 'Restart'} : {value: 'update', label: 'Update'},
     ...(onNotes ? [{value: 'notes', label: "What's new", stays: true} as const] : []),
@@ -50,12 +51,12 @@ export function UpdateCard({name, version, texture = 'slashes', progress, note, 
   });
   const {reader, gap} = useTheme();
   const {rows} = useCapabilities();
-  const art = !reader && rows >= 16 && <Box flexDirection="column" marginBottom={1}><Art texture={texture} version={version} share={progress} /></Box>;
+  const art = !reader && rows >= 16 && <Box flexDirection="column" marginBottom={1}><Art texture={texture} version={version} share={share} /></Box>;
   const title = isDone ? `${name} ${version} is ready` : `${name} ${version} is available`;
   if (isMoving || !decision.visible) {
-    if (progress === undefined) return null; // another question comes first
+    if (share === undefined) return null; // another question comes first
     return (
-      <Box border="none" title={isDone ? title : `Updating to ${version}`} titleRight={isDone ? [] : [{text: `${Math.floor(progress * 100)}%`}]}>
+      <Box border="none" title={isDone ? title : `Updating to ${version}`} titleRight={isDone ? [] : [{text: `${Math.floor(share * 100)}%`}]}>
         <Box flexDirection="column" marginTop={gap}>{art}{isMoving && <Text tone="muted">{note ?? ' '}</Text>}</Box>
       </Box>
     );

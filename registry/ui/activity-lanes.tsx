@@ -1,5 +1,5 @@
 // slashui activity-lanes 0.1.0 https://slashui.dev/docs/activity-lanes
-import {amount, drawDots, formatCount, joinSpans, oneLine, padText, resample, spreadLabels, textWidth, useLog, useTheme, useWidth, type Tone} from '@slashtui/core';
+import {drawDots, formatCount, highest, joinSpans, oneLine, padText, resample, spreadLabels, textWidth, useLog, useTheme, useWidth, type Tone} from '@slashtui/core';
 import {Box} from './box.js';
 import {ChartTitle} from './chart-title.js';
 import {Line, Text} from './text.js';
@@ -27,16 +27,16 @@ const tones: Tone[] = ['info', 'warning', 'success', 'keyword'];
 const thickness = [' ', '▏', '▎', '▍', '▌', '▋', '▊', '▉', '█'];
 const plain = [' ', '.', '.', ':', ':', '+', '+', '#', '#'];
 
-/** One line, and what was going on under it, all on the same clock. Log: the busiest moment of each lane. */
+/** One line, and what was going on under it, all on the same clock. Log: the busiest moment of each lane, each time the line has a new high. */
 export function ActivityLanes({line, lanes, title, note, height = 5, labels = []}: ActivityLanesProps) {
   const {icons, unicode, gap, draw} = useTheme();
   const width = useWidth().columns - 4;
-  const most = (values: readonly number[]) => Math.max(0, ...values.map(amount));
-  if (useLog(`[info] ${[title, note].filter(Boolean).join(' ') || 'Activity'}: ${[`highest ${formatCount(most(line))}`, ...lanes.map(({label, values}) => `${label} up to ${formatCount(most(values))}`)].join(', ')}`)) return null;
+  const peak = highest(line);
+  if (useLog(`[info] ${[title, note].filter(Boolean).join(' ') || 'Activity'}: ${[`highest ${formatCount(peak)}`, ...lanes.map(({label, values}) => `${label} up to ${formatCount(highest(values))}`)].join(', ')}`, {about: note, high: peak})) return null;
 
   const names = Math.min(Math.floor(width / 3), Math.max(0, ...lanes.map(({label}) => textWidth(oneLine(label)))) + 2);
   const room = Math.max(1, width - names);
-  const top = most(line) || 1;
+  const top = peak || 1;
   const points = resample(line, room * 2 + 1).map(value => Math.round((1 - value / top) * (height * 4 - 1)));
   const isOn = (x: number, y: number) => {
     const [a, b] = [points[x]!, points[x + 1]!];
@@ -52,8 +52,8 @@ export function ActivityLanes({line, lanes, title, note, height = 5, labels = []
         <Line key={y} spans={joinSpans([{text: ' '.repeat(names)}, ...Array.from(row, (sign, x) => (sign !== ' ' ? {text: sign, tone: draw} : under(x, y) ? {text: icons.hatch, tone: 'accentLow' as const} : {text: ' '}))])} />
       ))}
       {lanes.map(({label, values, tone}, i) => {
-        const highest = most(values) || 1;
-        const cells = resample(values, room).map(value => signs[value === 0 ? 0 : Math.max(1, Math.round((value / highest) * 8))]!);
+        const most = highest(values) || 1;
+        const cells = resample(values, room).map(value => signs[value === 0 ? 0 : Math.max(1, Math.round((value / most) * 8))]!);
         return (
           <Box key={i} marginTop={gap}>
             <Line spans={[{text: `${padText(oneLine(label), names - 2, {ascii: !unicode})}  `, tone: 'muted'}, {text: cells.join(''), tone: tone ?? tones[i % tones.length]}]} />

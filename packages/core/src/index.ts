@@ -29,7 +29,7 @@ export type {ActiveTheme, FrameStyle, TextStyle} from './theme/active.js';
 export type {Ansi16Name, Band, Border, ColorRow, Density, IconName, Role, SpinnerName, Style, Tone} from './theme/roles.js';
 
 // Drawing
-export {amount, columnRows, drawDots, letterDots, noise, resample, shade, spreadLabels} from './draw/index.js';
+export {amount, columnRows, drawDots, highest, letterDots, noise, resample, shade, spreadLabels} from './draw/index.js';
 
 // Time
 export {useElapsed, useFrame} from './motion/clock.js';

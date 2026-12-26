@@ -1,7 +1,7 @@
 import {describe, expect, test} from 'vitest';
 import {activate} from '../src/theme/active.js';
 import {slash} from '../src/theme/slash.js';
-import {columnRows, drawDots, letterDots, noise, resample, shade, spreadLabels} from '../src/draw/index.js';
+import {columnRows, drawDots, highest, letterDots, noise, resample, shade, spreadLabels} from '../src/draw/index.js';
 import {joinSpans} from '../src/text/spans.js';
 import {padText} from '../src/text/width.js';
 
@@ -30,6 +30,14 @@ describe('fitting numbers into columns', () => {
   ])('%j in %i', (values, count, expected) => {
     expect(resample(values, count)).toEqual(expected);
   });
+});
+
+test('the highest of any number of them, and nothing below zero', () => {
+  expect(highest([1, Number.NaN, 7, -9, Infinity])).toBe(7);
+  expect(highest([])).toBe(0);
+  const many = Array<number>(300_000).fill(2);
+  expect(highest(many)).toBe(2);
+  expect(resample(many, 1)).toEqual([2]);
 });
 
 describe('columns', () => {

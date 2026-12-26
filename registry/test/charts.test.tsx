@@ -1,5 +1,6 @@
 import {textWidth} from '@slashtui/core';
 import {openApp, runAsLog, type OpenApp} from '@slashtui/core/testing';
+import {useEffect, useState, type ReactNode} from 'react';
 import {afterEach, describe, expect, test} from 'vitest';
 import {hard} from '../states/kit.js';
 import {theme as highContrast} from '../themes/high-contrast.js';
@@ -25,7 +26,7 @@ describe('numbers that are none', () => {
     'usage-chart as bars': <UsageChart data={bad} shape="bars" max={0} />,
     'activity-lanes': <ActivityLanes line={bad} lanes={[{label: 'A', values: bad}]} />,
     'activity-map': <ActivityMap days={bad} weekday={99} />,
-    'before-after': <BeforeAfter rows={[{label: 'A', before: Number.NaN, after: -3}]} showValues />,
+    'before-after': <BeforeAfter rows={[{label: 'A', before: Number.NaN, after: Infinity}]} showValues />,
     'dot-histogram': <DotHistogram groups={[{label: 'A', value: Number.NaN, total: -1}]} />,
     'context-meter': <ContextMeter parts={[{label: 'A', tokens: Number.NaN}]} limit={0} />,
     'agent-run': <AgentRun steps={[{label: 'A', startedAt: start, endedAt: start - 5000}]} />,
@@ -93,4 +94,69 @@ test('health shows the newest runs when there are more than fit', async () => {
   app = await openApp(<AgentHealth agents={[{name: 'Support', runs: [...Array<'failed'>(300).fill('failed'), ...Array<'ok'>(100).fill('ok')]}]} />, {env: {SLASHTUI_ASCII: '1'}, size: [48, 20]});
   expect(app.text()).toContain('25%');
   expect(app.rows().at(-1)!.trim()).toMatch(/^-+$/);
+});
+
+describe('a chart that keeps moving', () => {
+  /** Draws once for every step, like an app that gets a number a few times a second. */
+  function Live({draw, steps}: {draw(step: number): ReactNode; steps: number}) {
+    const [step, setStep] = useState(0);
+    useEffect(() => {
+      if (step >= steps) return;
+      const timer = setTimeout(() => setStep(step + 1), 5);
+      return () => clearTimeout(timer);
+    }, [step, steps]);
+    return draw(step);
+  }
+  const spoken = async (steps: number, draw: (step: number) => ReactNode) => {
+    const {out, err} = await runAsLog(<Live draw={draw} steps={steps} />, {ms: 500});
+    return (out + err).trim().split('\n');
+  };
+  /** Goes down again after every peak. */
+  const data = [4, 2, 9, 3, 8, 2, 7, 1, 6];
+
+  test('a usage chart has a line for a new high, and for nothing else', async () => {
+    const lines = await spoken(data.length - 1, step => <UsageChart data={[data[step]!]} title={`${step} so far`} />);
+    expect(lines.map(line => line.split('highest ')[1])).toEqual(['4', '9']);
+  });
+
+  test('a usage chart about something else starts again', async () => {
+    const lines = await spoken(1, step => <UsageChart data={[step === 0 ? 9 : 2]} note={step === 0 ? 'tokens' : 'files'} />);
+    expect(lines).toEqual(['[info] tokens: highest 9', '[info] files: highest 2']);
+  });
+
+  test('so do lanes', async () => {
+    const lines = await spoken(data.length - 1, step => <ActivityLanes line={[data[step]!]} lanes={[{label: 'Tools', values: [step]}]} />);
+    expect(lines).toEqual(['[info] Activity: highest 4, Tools up to 0', '[info] Activity: highest 9, Tools up to 2']);
+  });
+
+  test('a context has a line for each quarter it fills', async () => {
+    const lines = await spoken(20, step => <ContextMeter parts={[{label: 'Chat', tokens: step * 5}]} limit={100} />);
+    expect(lines.map(line => /(\d+%)/.exec(line)![1])).toEqual(['0%', '25%', '50%', '75%', '100%']);
+  });
+});
+
+test.each([
+  [0.12, 0.4, '0.12 before, 0.4 after'],
+  [-3, 2, '-3 before, 2 after'],
+  [12.5, 1200, '12.5 before, 1.2k after'],
+  [-2500, 0, '-2.5k before, 0 after'],
+])('%d and %d are said as they are', async (before, after, words) => {
+  const rows = [{label: 'A', before, after}];
+  expect((await runAsLog(<BeforeAfter rows={rows} />, {ms: 40})).out.trim()).toBe(`A: ${words}`);
+  app = await openApp(<BeforeAfter rows={rows} showValues />);
+  expect(app.rows().at(-1)!.trim().split(/ +/).at(-1)).toBe(words.split(', ')[1]!.split(' ')[0]);
+});
+
+test('its own format gets the real number', async () => {
+  const {out} = await runAsLog(<BeforeAfter rows={[{label: 'A', before: -0.5, after: 0.25}]} format={value => `${value * 100}%`} />, {ms: 40});
+  expect(out.trim()).toBe('A: -50% before, 25% after');
+});
+
+test.each(Object.entries({
+  'usage-chart': (many: number[]) => <UsageChart data={many} height={2} />,
+  'activity-lanes': (many: number[]) => <ActivityLanes line={many} lanes={[{label: 'A', values: many}]} />,
+  'activity-map': (many: number[]) => <ActivityMap days={many} />,
+}))('%s takes a very long history', async (_name, chart) => {
+  app = await openApp(chart(Array<number>(200_000).fill(3)));
+  expect(app.text()).toMatch(/[█■]/);
 });

@@ -47,6 +47,15 @@ describe('an update', () => {
     expect(onUpdate).not.toHaveBeenCalled();
   });
 
+  test.each([[Number.NaN, 0], [Infinity, 0], [-Infinity, 0], [-0.2, 0], [0.42, 42]])('a progress of %d is %d%%, and never ready', async (progress, percent) => {
+    const card = <UpdateCard name="atlas" version="1.4.0" progress={progress} onUpdate={noop} onRestart={noop} />;
+    app = await openApp(card);
+    expect(app.text()).toContain('Updating to 1.4.0');
+    expect(app.text()).toMatch(new RegExp(`(^|[^-\\d])${percent}%`));
+    const {out, err} = await runAsLog(card, {ms: 60});
+    expect(out + err).toContain('[info] Updating atlas to 1.4.0');
+  });
+
   test('has no picture in a low window, so the question always fits', async () => {
     app = await openApp(<UpdateCard name="atlas" version="1.4.0" onUpdate={noop} />, {size: [60, 12]});
     expect(app.text()).not.toMatch(/╱{3}/);

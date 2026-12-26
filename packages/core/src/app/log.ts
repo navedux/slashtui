@@ -1,18 +1,28 @@
 import {useEffect, useRef} from 'react';
 import {useSession, type LogLine} from './session.js';
 
+export interface LogWhen {
+  /** What the line is about, or how far it is. A new one is news. */
+  about?: string | number;
+  /** For numbers that go up and down. Only a new high is news. */
+  high?: number;
+}
+
 /**
  * What this part says in a log: a line whenever the text changes. Someone with a screen reader gets the same lines.
+ * Text with numbers that keep changing needs `when`, or it's a line for each of them.
  * It returns true when lines take the place of drawing. On any other screen it does nothing.
  */
-export function useLog(line: string | LogLine | null | undefined): boolean {
+export function useLog(line: string | LogLine | null | undefined, when?: LogWhen): boolean {
   const {logs, reader, write} = useSession();
   const isLines = logs || reader;
-  const last = useRef<string>(undefined);
+  const last = useRef<LogWhen & {text: string}>(undefined);
   useEffect(() => {
     const next: LogLine | null | undefined = typeof line === 'string' ? {to: 'stderr', text: line} : line;
-    if (!isLines || !next?.text || next.text === last.current) return;
-    last.current = next.text;
+    if (!isLines || !next?.text || next.text === last.current?.text) return;
+    const {about, high = 0} = last.current ?? {};
+    if (when && last.current && when.about === about && !(when.high !== undefined && when.high > high)) return;
+    last.current = {text: next.text, ...when};
     write(next);
   });
   return isLines;

@@ -67,7 +67,7 @@ function Address({url}: {url: string}) {
 renderApp(<Address url="https://atlas.example.com" />);
 ```
 
-`useLog('text')` writes to stderr. It writes again when the text changes, so keep numbers that count out of it. Don't use `console.log` while an app runs.
+`useLog('text')` writes to stderr. It writes again when the text changes, so keep numbers that count out of it, or say when they are news: `useLog(text, {high: peak})` writes only at a new high, and `useLog(text, {about: step})` only at a new step. Don't use `console.log` while an app runs.
 
 ## Exit codes
 
