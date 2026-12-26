@@ -1,4 +1,4 @@
-// slashtui model-selector-demo 0.1.0 https://slashui.dev/docs/model-selector
+// slashui model-selector-demo 0.1.0 https://slashui.dev/docs/model-selector
 import {useExit} from '@slashtui/core';
 import {ModelSelector, type ModelSelectorProps, type Model} from '../ui/model-selector.js';
 

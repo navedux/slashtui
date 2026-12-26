@@ -1,4 +1,4 @@
-// slashtui activity-lanes 0.1.0 https://slashui.dev/docs/activity-lanes
+// slashui activity-lanes 0.1.0 https://slashui.dev/docs/activity-lanes
 import {amount, drawDots, formatCount, joinSpans, oneLine, padText, resample, spreadLabels, textWidth, useLog, useTheme, useWidth, type Tone} from '@slashtui/core';
 import {Box} from './box.js';
 import {ChartTitle} from './chart-title.js';

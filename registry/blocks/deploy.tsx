@@ -1,4 +1,4 @@
-// slashtui deploy 0.1.0 https://slashui.dev/docs/deploy
+// slashui deploy 0.1.0 https://slashui.dev/docs/deploy
 import {formatDuration, useCapabilities, useExit, useLog, useTheme} from '@slashtui/core';
 import {useEffect, useState} from 'react';
 import {Box} from '../ui/box.js';

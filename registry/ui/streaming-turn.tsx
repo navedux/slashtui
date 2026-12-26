@@ -1,4 +1,4 @@
-// slashtui streaming-turn 0.1.0 https://slashui.dev/docs/streaming-turn
+// slashui streaming-turn 0.1.0 https://slashui.dev/docs/streaming-turn
 import {markdownLines, plainMarkdown, safeText, useLog, useSteady, useTheme, useWidth, wrapSpans, type ActiveTheme, type Block, type DrawAt, type Drawing, type LogLine, type Span} from '@slashtui/core';
 import {Fragment, useEffect, useRef} from 'react';
 import {Line} from './text.js';

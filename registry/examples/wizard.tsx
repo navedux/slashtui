@@ -1,4 +1,4 @@
-// slashtui wizard-demo 0.1.0 https://slashui.dev/docs/wizard
+// slashui wizard-demo 0.1.0 https://slashui.dev/docs/wizard
 import {useExit} from '@slashtui/core';
 import {useState} from 'react';
 import {MultiSelect} from '../ui/multi-select.js';

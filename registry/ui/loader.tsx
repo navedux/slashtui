@@ -1,4 +1,4 @@
-// slashtui loader 0.1.0 https://slashui.dev/docs/loader
+// slashui loader 0.1.0 https://slashui.dev/docs/loader
 import {useCapabilities, useFrame, useLog, useTheme, type Span} from '@slashtui/core';
 import {Box} from './box.js';
 import {Line} from './text.js';

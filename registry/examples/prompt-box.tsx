@@ -1,4 +1,4 @@
-// slashtui prompt-box-demo 0.1.0 https://slashui.dev/docs/prompt-box
+// slashui prompt-box-demo 0.1.0 https://slashui.dev/docs/prompt-box
 import {useExit, type Command} from '@slashtui/core';
 import {useState} from 'react';
 import {PromptBox, type PromptBoxProps} from '../ui/prompt-box.js';

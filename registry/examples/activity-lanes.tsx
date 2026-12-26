@@ -1,4 +1,4 @@
-// slashtui activity-lanes-demo 0.1.0 https://slashui.dev/docs/activity-lanes
+// slashui activity-lanes-demo 0.1.0 https://slashui.dev/docs/activity-lanes
 import {noise, useExit} from '@slashtui/core';
 import {useEffect, useState} from 'react';
 import {ActivityLanes, type ActivityLanesProps} from '../ui/activity-lanes.js';

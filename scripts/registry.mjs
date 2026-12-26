@@ -36,12 +36,12 @@ for (const [name, {defaults}] of namesIn(source => [...defaultsIn(source)].map((
 
 /** Which files an item copies, and where they land. */
 function filesOf(folder, name) {
-  if (folder === 'themes') return [{path: `registry/themes/${name.replace(/^theme-/, '')}.ts`, target: 'components/slashtui/theme.ts'}];
+  if (folder === 'themes') return [{path: `registry/themes/${name.replace(/^theme-/, '')}.ts`, target: 'components/slashui/theme.ts'}];
   const isOwn = file => file.replace(/\.tsx?$/, '') === name || (folder === 'blocks' && file.startsWith(`${name}-`));
   return readdirSync(join(root, 'registry', folder))
     .filter(file => /\.tsx?$/.test(file) && isOwn(file))
     .toSorted((a, b) => a.length - b.length)
-    .map(file => ({path: `registry/${folder}/${file}`, target: `components/slashtui/${file}`}));
+    .map(file => ({path: `registry/${folder}/${file}`, target: `components/slashui/${file}`}));
 }
 
 function describe({title, description, categories}) {
@@ -86,7 +86,7 @@ export function buildRegistry({base = site} = {}) {
       files: files.map(file => ({...file, type: 'registry:file'})),
       // Printed after an install, once for every part that came along.
       docs: docs ?? `How to use ${title}: ${site}/docs/${page}.md`,
-      meta: {version: /^\/\/ slashtui .*?(\d+\.\d+\.\d+) /.exec(files[0].content)[1], ...meta},
+      meta: {version: /^\/\/ slashui .*?(\d+\.\d+\.\d+) /.exec(files[0].content)[1], ...meta},
     };
   };
 
@@ -103,7 +103,7 @@ export function buildRegistry({base = site} = {}) {
   );
   // After the parts, because an agent reads a list from the top.
   const demos = listed('ui').map(({name, title}) => {
-    const target = `components/slashtui/examples/${name}-demo.tsx`;
+    const target = `components/slashui/examples/${name}-demo.tsx`;
     return toItem({
       name: `${name}-demo`,
       title: `${title}Demo`,
@@ -117,7 +117,7 @@ export function buildRegistry({base = site} = {}) {
   const items = [...parts, ...demos];
   const index = {
     $schema: 'https://ui.shadcn.com/schema/registry.json',
-    name: 'slashtui',
+    name: 'slashui',
     homepage: site,
     items: items.map(({files, ...item}) => ({...item, files: files.map(({path, type, target}) => ({path, type, target}))})),
   };

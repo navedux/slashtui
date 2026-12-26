@@ -1,4 +1,4 @@
-// slashtui permission-card 0.1.0 https://slashui.dev/docs/permission-card
+// slashui permission-card 0.1.0 https://slashui.dev/docs/permission-card
 import {safeText, useDecision, useTheme, useViewport, wrapText, type DecisionOption, type Risk, type Span} from '@slashtui/core';
 import {Box, useInside} from './box.js';
 import {CardFrame, useCardRoom} from './card-frame.js';

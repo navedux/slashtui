@@ -1,4 +1,4 @@
-// slashtui activity-map 0.1.0 https://slashui.dev/docs/activity-map
+// slashui activity-map 0.1.0 https://slashui.dev/docs/activity-map
 import {amount, formatCount, joinSpans, shade, useLog, useTheme, useWidth} from '@slashtui/core';
 import {Box} from './box.js';
 import {ChartTitle} from './chart-title.js';

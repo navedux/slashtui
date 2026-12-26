@@ -1,4 +1,4 @@
-// slashtui token-status-bar-demo 0.1.0 https://slashui.dev/docs/token-status-bar
+// slashui token-status-bar-demo 0.1.0 https://slashui.dev/docs/token-status-bar
 import {useHints} from '@slashtui/core';
 import {useEffect, useState} from 'react';
 import {PromptBox} from '../ui/prompt-box.js';

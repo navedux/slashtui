@@ -1,4 +1,4 @@
-// slashtui theme high-contrast 0.1.0 https://slashui.dev/docs/themes
+// slashui theme high-contrast 0.1.0 https://slashui.dev/docs/themes
 import {defineTheme} from '@slashtui/core';
 
 /**

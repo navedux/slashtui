@@ -1,4 +1,4 @@
-// slashtui context-meter-demo 0.1.0 https://slashui.dev/docs/context-meter
+// slashui context-meter-demo 0.1.0 https://slashui.dev/docs/context-meter
 import {ContextMeter, type ContextMeterProps} from '../ui/context-meter.js';
 
 const parts = [

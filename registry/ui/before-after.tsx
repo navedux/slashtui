@@ -1,4 +1,4 @@
-// slashtui before-after 0.1.0 https://slashui.dev/docs/before-after
+// slashui before-after 0.1.0 https://slashui.dev/docs/before-after
 import {amount, formatCount, oneLine, padText, textWidth, useLog, useTheme, useWidth, type Span} from '@slashtui/core';
 import {Box} from './box.js';
 import {Line} from './text.js';

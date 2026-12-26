@@ -81,7 +81,7 @@ describe('an example', () => {
   test('runs as it is, and says with which command', () => {
     for (const {name, title, files: [file, ...more], docs, description} of demos) {
       expect(more).toEqual([]);
-      expect(file.target).toBe(`components/slashtui/examples/${name}.tsx`);
+      expect(file.target).toBe(`components/slashui/examples/${name}.tsx`);
       expect(docs, name).toContain(`npx tsx ${file.target}`);
       expect(description.length, name).toBeGreaterThan(40);
       expect(file.content.trimEnd().split('\n').at(-1), name).toMatch(new RegExp(`^(renderApp|await print)\\(<${title} />(, \\{fullScreen: true\\})?\\);$`));
@@ -107,5 +107,5 @@ test('it writes one file per item, and links can point at another address', () =
   expect(existsSync(join(folder, 'registry.json'))).toBe(true);
   const box = JSON.parse(readFileSync(join(folder, 'box.json'), 'utf8'));
   expect(box.registryDependencies).toEqual(['http://localhost:1234/r/text.json']);
-  expect(box.files[0]).toMatchObject({type: 'registry:file', target: 'components/slashtui/box.tsx'});
+  expect(box.files[0]).toMatchObject({type: 'registry:file', target: 'components/slashui/box.tsx'});
 });

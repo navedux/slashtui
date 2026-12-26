@@ -1,4 +1,4 @@
-// slashtui agent-turn 0.1.0 https://slashui.dev/docs/agent-turn
+// slashui agent-turn 0.1.0 https://slashui.dev/docs/agent-turn
 // A pretend agent, so the screen has something to show. Put your own agent here:
 // keep what useAgent() returns, and nothing in agent-turn.tsx has to change.
 import type {PromptMessage} from '@slashtui/core';

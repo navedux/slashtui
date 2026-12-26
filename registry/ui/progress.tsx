@@ -1,4 +1,4 @@
-// slashtui progress 0.1.0 https://slashui.dev/docs/progress
+// slashui progress 0.1.0 https://slashui.dev/docs/progress
 import {textWidth, truncateText, useCapabilities, useFrame, useLog, useTheme, useWidth, type Span} from '@slashtui/core';
 import {Box} from './box.js';
 import {Line} from './text.js';

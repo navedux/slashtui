@@ -1,4 +1,4 @@
-// slashtui text-demo 0.1.0 https://slashui.dev/docs/text
+// slashui text-demo 0.1.0 https://slashui.dev/docs/text
 import {type Tone} from '@slashtui/core';
 import {Stack} from '../ui/stack.js';
 import {Text} from '../ui/text.js';

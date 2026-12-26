@@ -1,4 +1,4 @@
-// slashtui stack 0.1.0 https://slashui.dev/docs/stack
+// slashui stack 0.1.0 https://slashui.dev/docs/stack
 import {useTheme, useWidth} from '@slashtui/core';
 import type {ReactNode} from 'react';
 import {Box} from './box.js';

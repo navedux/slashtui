@@ -1,4 +1,4 @@
-// slashtui tabs 0.1.0 https://slashui.dev/docs/tabs
+// slashui tabs 0.1.0 https://slashui.dev/docs/tabs
 import {oneLine, textWidth, truncateText, useCapabilities, useLog, useTabs, useTheme, useWidth, type Span, type Tab, type TabsOptions} from '@slashtui/core';
 import {Box} from './box.js';
 import {Line} from './text.js';

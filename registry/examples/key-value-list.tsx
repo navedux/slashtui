@@ -1,4 +1,4 @@
-// slashtui key-value-list-demo 0.1.0 https://slashui.dev/docs/key-value-list
+// slashui key-value-list-demo 0.1.0 https://slashui.dev/docs/key-value-list
 import {KeyValueList, type KeyValueListProps} from '../ui/key-value-list.js';
 
 export function KeyValueListDemo({alignValues = true}: Partial<KeyValueListProps>) {

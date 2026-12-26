@@ -1,4 +1,4 @@
-// slashtui streaming-turn-demo 0.1.0 https://slashui.dev/docs/streaming-turn
+// slashui streaming-turn-demo 0.1.0 https://slashui.dev/docs/streaming-turn
 import {useExit} from '@slashtui/core';
 import {useEffect, useState} from 'react';
 import {StreamingTurn, type StreamingTurnProps} from '../ui/streaming-turn.js';

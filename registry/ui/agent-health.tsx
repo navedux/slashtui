@@ -1,4 +1,4 @@
-// slashtui agent-health 0.1.0 https://slashui.dev/docs/agent-health
+// slashui agent-health 0.1.0 https://slashui.dev/docs/agent-health
 import {joinSpans, oneLine, spansWidth, truncateText, useLog, useTheme, useWidth, type Span} from '@slashtui/core';
 import {Box} from './box.js';
 import {ChartTitle} from './chart-title.js';

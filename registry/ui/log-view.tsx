@@ -1,4 +1,4 @@
-// slashtui log-view 0.1.0 https://slashui.dev/docs/log-view
+// slashui log-view 0.1.0 https://slashui.dev/docs/log-view
 import {oneLine, truncateText, useLogLines, useScroll, useTheme, useWidth, type Tone} from '@slashtui/core';
 import {Box} from './box.js';
 import {Text} from './text.js';

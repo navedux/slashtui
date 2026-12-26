@@ -1,4 +1,4 @@
-// slashtui model-selector 0.1.0 https://slashui.dev/docs/model-selector
+// slashui model-selector 0.1.0 https://slashui.dev/docs/model-selector
 import {formatCount, textWidth} from '@slashtui/core';
 import {SearchableSelect, type SearchableSelectProps} from './searchable-select.js';
 

@@ -1,4 +1,4 @@
-// slashtui tree 0.1.0 https://slashui.dev/docs/tree
+// slashui tree 0.1.0 https://slashui.dev/docs/tree
 import {safeText, treeRows, truncateText, useLog, useTheme, useTree, useWidth, type TreeOptions} from '@slashtui/core';
 import {Box} from './box.js';
 import {Text} from './text.js';

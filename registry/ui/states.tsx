@@ -1,4 +1,4 @@
-// slashtui states 0.1.0 https://slashui.dev/docs/states
+// slashui states 0.1.0 https://slashui.dev/docs/states
 import {safeText, useLog, useTheme, useWidth, wrapText} from '@slashtui/core';
 import {Box} from './box.js';
 import {Text} from './text.js';

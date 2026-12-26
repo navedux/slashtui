@@ -1,4 +1,4 @@
-// slashtui multi-select 0.1.0 https://slashui.dev/docs/multi-select
+// slashui multi-select 0.1.0 https://slashui.dev/docs/multi-select
 import {useMultiSelect, useTheme, type MultiSelectOptions} from '@slashtui/core';
 import {Field} from './field.js';
 import {longestOf, OptionRows} from './option-rows.js';

@@ -1,4 +1,4 @@
-// slashtui transcript-demo 0.1.0 https://slashui.dev/docs/transcript
+// slashui transcript-demo 0.1.0 https://slashui.dev/docs/transcript
 import {useExit} from '@slashtui/core';
 import {useEffect, useState} from 'react';
 import {Transcript, type TranscriptEntry} from '../ui/transcript.js';

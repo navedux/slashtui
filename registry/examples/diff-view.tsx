@@ -1,4 +1,4 @@
-// slashtui diff-view-demo 0.1.0 https://slashui.dev/docs/diff-view
+// slashui diff-view-demo 0.1.0 https://slashui.dev/docs/diff-view
 import {DiffView, type DiffViewProps} from '../ui/diff-view.js';
 
 const before = `/** Takes the money. */

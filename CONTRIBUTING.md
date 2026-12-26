@@ -1,4 +1,4 @@
-# Working on slashtui
+# Working on slashui
 
 The kit stays small on purpose. A part gets in when it's finished in every width, colour level and log, and not before. So open an issue before you build a new one. Fixes, better words and checks in terminals we don't have are welcome any time.
 

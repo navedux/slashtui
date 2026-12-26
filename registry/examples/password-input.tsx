@@ -1,4 +1,4 @@
-// slashtui password-input-demo 0.1.0 https://slashui.dev/docs/password-input
+// slashui password-input-demo 0.1.0 https://slashui.dev/docs/password-input
 import {useExit} from '@slashtui/core';
 import {PasswordInput, type PasswordInputProps} from '../ui/password-input.js';
 

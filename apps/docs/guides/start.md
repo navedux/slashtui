@@ -46,15 +46,15 @@ And in tsconfig.json:
 npx shadcn@latest add https://slashui.dev/r/select.json
 ```
 
-This copies `select.tsx` and the parts it's made of into `components/slashtui/`, or `src/components/slashtui/` when there's a `src` folder. It also installs `@slashtui/core`, Ink and React. You don't need a `components.json`, and nothing on this site needs an account.
+This copies `select.tsx` and the parts it's made of into `components/slashui/`, or `src/components/slashui/` when there's a `src` folder. It also installs `@slashtui/core`, Ink and React. You don't need a `components.json`, and nothing on this site needs an account.
 
 ## Use it
 
 ```tsx
 import {renderApp, useExit} from '@slashtui/core';
 import {useState} from 'react';
-import {Select} from './components/slashtui/select.js';
-import {Text} from './components/slashtui/text.js';
+import {Select} from './components/slashui/select.js';
+import {Text} from './components/slashui/text.js';
 
 const templates = [
   {value: 'api', label: 'API', hint: 'Routes, a database and tests'},
@@ -99,7 +99,7 @@ Leave with `useExit()`. `exit()` means it worked, and `exit(1)` means it didn't.
 
 ## What's yours, and what stays in the package
 
-The files in `components/slashtui/` are the look: layout, words, marks, colours. They're yours. Change them like any other file in your project.
+The files in `components/slashui/` are the look: layout, words, marks, colours. They're yours. Change them like any other file in your project.
 
 `@slashtui/core` is what they do: keys, typing, approvals, scrolling, and staying correct while someone drags the window. A fix there comes with `npm update`, and your files don't change.
 

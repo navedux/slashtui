@@ -1,4 +1,4 @@
-// slashtui activity-map-demo 0.1.0 https://slashui.dev/docs/activity-map
+// slashui activity-map-demo 0.1.0 https://slashui.dev/docs/activity-map
 import {noise} from '@slashtui/core';
 import {ActivityMap, type ActivityMapProps} from '../ui/activity-map.js';
 

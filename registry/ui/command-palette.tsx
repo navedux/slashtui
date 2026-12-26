@@ -1,4 +1,4 @@
-// slashtui command-palette 0.1.0 https://slashui.dev/docs/command-palette
+// slashui command-palette 0.1.0 https://slashui.dev/docs/command-palette
 import {useCapabilities, usePalette, useWidth, type PaletteOptions} from '@slashtui/core';
 import {Box} from './box.js';
 import {KeyHints} from './key-hints.js';

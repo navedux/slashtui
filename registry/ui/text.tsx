@@ -1,4 +1,4 @@
-// slashtui text 0.1.0 https://slashui.dev/docs/text
+// slashui text 0.1.0 https://slashui.dev/docs/text
 import {oneLine, truncateText, useTheme, useWidth, type Span, type Tone} from '@slashtui/core';
 import {Text as InkText, type TextProps as InkTextProps} from 'ink';
 

@@ -1,4 +1,4 @@
-// slashtui divider 0.1.0 https://slashui.dev/docs/divider
+// slashui divider 0.1.0 https://slashui.dev/docs/divider
 import {textWidth, truncateText, useTheme, useWidth, type Tone} from '@slashtui/core';
 import {Line} from './text.js';
 

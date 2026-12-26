@@ -1,4 +1,4 @@
-// slashtui select 0.1.0 https://slashui.dev/docs/select
+// slashui select 0.1.0 https://slashui.dev/docs/select
 import {useSelect, type SelectOptions} from '@slashtui/core';
 import {Field} from './field.js';
 import {longestOf, OptionRows} from './option-rows.js';

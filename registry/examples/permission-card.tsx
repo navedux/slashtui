@@ -1,4 +1,4 @@
-// slashtui permission-card-demo 0.1.0 https://slashui.dev/docs/permission-card
+// slashui permission-card-demo 0.1.0 https://slashui.dev/docs/permission-card
 import {useExit} from '@slashtui/core';
 import {useState} from 'react';
 import {PermissionCard, type PermissionCardProps, type PermissionScope} from '../ui/permission-card.js';

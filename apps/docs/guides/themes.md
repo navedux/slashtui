@@ -14,12 +14,12 @@ npx shadcn@latest add https://slashui.dev/r/theme-slash.json
 | `theme-tokyo-night` | For terminals that already use Tokyo Night |
 | `theme-high-contrast` | Only the 16 colours someone chose for their terminal, with bold and inverse |
 
-Each lands in `components/slashtui/theme.ts`. Pass it when the app starts:
+Each lands in `components/slashui/theme.ts`. Pass it when the app starts:
 
 ```tsx
 import {renderApp} from '@slashtui/core';
-import {Text} from './components/slashtui/text.js';
-import {theme} from './components/slashtui/theme.js';
+import {Text} from './components/slashui/text.js';
+import {theme} from './components/slashui/theme.js';
 
 renderApp(<Text tone="accent">Hello</Text>, {theme});
 ```
@@ -74,7 +74,7 @@ In a part, write `<Text tone="muted">`. A colour in a part would be wrong in hal
 
 ```tsx
 import {renderApp, slash, ThemeProvider} from '@slashtui/core';
-import {Text} from './components/slashtui/text.js';
+import {Text} from './components/slashui/text.js';
 
 renderApp(
   <ThemeProvider theme={{...slash, border: 'double'}} density="compact">

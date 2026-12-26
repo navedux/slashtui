@@ -1,4 +1,4 @@
-// slashtui option-rows-demo 0.1.0 https://slashui.dev/docs/option-rows
+// slashui option-rows-demo 0.1.0 https://slashui.dev/docs/option-rows
 import {useExit, useSelect, useTheme, type SelectOptions} from '@slashtui/core';
 import {Field} from '../ui/field.js';
 import {longestOf, OptionRows} from '../ui/option-rows.js';

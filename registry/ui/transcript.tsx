@@ -1,4 +1,4 @@
-// slashtui transcript 0.1.0 https://slashui.dev/docs/transcript
+// slashui transcript 0.1.0 https://slashui.dev/docs/transcript
 import {Scrollback, safeText, useTheme, wrapSpans, type ActiveTheme, type DrawAt, type Drawing, type LogLine, type Tone} from '@slashtui/core';
 import type {ReactNode} from 'react';
 import {Box} from './box.js';

@@ -1,4 +1,4 @@
-// slashtui spinner-demo 0.1.0 https://slashui.dev/docs/spinner
+// slashui spinner-demo 0.1.0 https://slashui.dev/docs/spinner
 import {useExit} from '@slashtui/core';
 import {useEffect, useState} from 'react';
 import {Spinner, type SpinnerProps} from '../ui/spinner.js';

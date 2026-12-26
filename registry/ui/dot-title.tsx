@@ -1,4 +1,4 @@
-// slashtui dot-title 0.1.0 https://slashui.dev/docs/dot-title
+// slashui dot-title 0.1.0 https://slashui.dev/docs/dot-title
 import {drawDots, joinSpans, letterDots, useCapabilities, useFrame, useLog, useTheme, useWidth} from '@slashtui/core';
 import {useMemo} from 'react';
 import {Box} from './box.js';

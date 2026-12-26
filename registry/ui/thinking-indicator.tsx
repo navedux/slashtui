@@ -1,4 +1,4 @@
-// slashtui thinking-indicator 0.1.0 https://slashui.dev/docs/thinking-indicator
+// slashui thinking-indicator 0.1.0 https://slashui.dev/docs/thinking-indicator
 import {formatCount, formatDuration, useCapabilities, useElapsed, useFrame, useLog, useTheme} from '@slashtui/core';
 import {Box} from './box.js';
 import {Spinner} from './spinner.js';

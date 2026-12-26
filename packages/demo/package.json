@@ -1,7 +1,7 @@
 {
   "name": "slashtui",
   "version": "0.1.0",
-  "description": "See every slashtui part move in your own terminal: npx slashtui",
+  "description": "See every slashui part move in your own terminal: npx slashtui",
   "license": "MIT",
   "homepage": "https://slashui.dev",
   "repository": {

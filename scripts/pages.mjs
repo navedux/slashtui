@@ -73,14 +73,14 @@ function scriptOf(name) {
   const source = read(`registry/blocks/${name}-script.ts`);
   const [, gives] = /^export function use\w+\(.*\): (\w+) \{$/m.exec(source);
   return {
-    file: `components/slashtui/${name}-script.ts`,
+    file: `components/slashui/${name}-script.ts`,
     line: Array.from(/^.*\n((?:\/\/ .*\n)+)/.exec(source)[1].matchAll(/\/\/ (.*)\n/g), ([, text]) => text).join(' '),
     types: typesFor([gives], new Set()),
   };
 }
 
 /** The same example for a file next to `components`, which is where people paste it. */
-const pasted = code => code.replace(/^\/\/ slashtui .+\n/, '').replaceAll("from '../", "from './components/slashtui/");
+const pasted = code => code.replace(/^\/\/ slashui .+\n/, '').replaceAll("from '../", "from './components/slashui/");
 
 /** A part's own piece of its example. Some files have no component with the part's name, so then it's another one from the file. */
 export function pieceOf(name, title, others = []) {
@@ -114,8 +114,8 @@ function pageOf({name, title, description, categories: [group], meta}) {
   const components = componentsIn(source).toSorted((a, b) => Number(b.name === title) - Number(a.name === title));
   const known = new Set(components.flatMap(({takes}) => takes));
   const [line, ...more] = description.split(/(?<=\.) /);
-  const demo = `components/slashtui/examples/${name}-demo.tsx`;
-  const file = `./components/slashtui/${name}.js`;
+  const demo = `components/slashui/examples/${name}-demo.tsx`;
+  const file = `./components/slashui/${name}.js`;
   const start = `import {renderApp} from '@slashtui/core';\nimport {${title}} from '${file}';\n\nrenderApp(<${title} />);\n`;
   const used = isBlock ? `import {${title}} from '${file}';` : /^import \{.+\} from '\.\.\/ui\/[a-z-]+\.js';$/m.exec(read(`registry/examples/${name}.tsx`).split('\n').filter(text => text.includes(`/${name}.js'`)).join('\n'))[0].replace(`../ui/${name}.js`, file).replaceAll(/, type \w+|type \w+, /g, '');
   return {
@@ -150,7 +150,7 @@ const code = (text, language) => `\`\`\`${language}\n${text.trim()}\n\`\`\``;
 /** What to change where, in sentences. Backticks and links are Markdown. */
 export function makeItYours({name, title, hooks, madeOf}) {
   return [
-    `\`components/slashtui/${name}.tsx\` is your file now. Change its words, marks, spacing and order there. Nothing of ours ever writes over it unless you ask for that.`,
+    `\`components/slashui/${name}.tsx\` is your file now. Change its words, marks, spacing and order there. Nothing of ours ever writes over it unless you ask for that.`,
     hooks.length > 0 && `What ${title} does lives in ${inList(hooks.map(hook => `\`${hook}${hook.startsWith('use') ? '()' : ''}\``))} from \`@slashtui/core\`, so a fix arrives with \`npm update\` and your file stays as it is. For something that looks quite different, call the same hook in a file of your own.`,
     madeOf.length > 0 && `It's drawn with ${inList(madeOf.map(other => `\`${other}\``))}, copied next to it. A change in one of those shows in every part that uses it.`,
     `Colours, frames and marks come from the theme, for all parts at once: [Themes](${site}/docs/themes.md).`,
@@ -166,7 +166,7 @@ export function partAsMarkdown(page) {
     more,
     '## Add it',
     code(addCommand(name), 'sh'),
-    `It lands in \`components/slashtui/\`, or in \`src/components/slashtui/\` when there's a \`src\` folder, with the parts it's made of. Then, in a file next to \`components\`:`,
+    `It lands in \`components/slashui/\`, or in \`src/components/slashui/\` when there's a \`src\` folder, with the parts it's made of. Then, in a file next to \`components\`:`,
     code(use, 'tsx'),
     '## Example',
     script ? 'A whole app:' : `A whole app. Paste it into a file next to \`components\`, or add it with \`${example.add}\` and run it with \`${example.run}\` (or \`src/components/…\`).`,
@@ -205,7 +205,7 @@ const summary = 'Finished terminal parts for AI agents and command line tools, b
 
 function shortList(parts, guides) {
   const entry = ({name, title, line, more = ''}) => `- [${title}](${site}/docs/${name}.md): ${[line, more].filter(Boolean).join(' ')}`;
-  return `# slashtui
+  return `# slashui
 
 > ${summary} One command copies a part into the project, and it's yours to change. What a part does (keys, history, approvals, typing) stays in the npm package \`@slashtui/core\`.
 
@@ -217,7 +217,7 @@ function shortList(parts, guides) {
 - Don't use \`console.log\` while the app runs. \`useLog()\` writes a line, and \`print()\` shows one part and leaves.
 - Take keys with \`useKeys()\`, never with Ink's \`useInput()\`. Then a letter someone types never runs a command.
 - Say what a colour means, like \`tone="danger"\`, and let the theme pick it.
-- The files in \`components/slashtui/\` belong to the project. Change how they look there, and leave keys, timers and escape codes out of them.
+- The files in \`components/slashui/\` belong to the project. Change how they look there, and leave keys, timers and escape codes out of them.
 - Give every question a \`flag\`, so a log says which option answers it. Never answer an approval for the person.
 - Look at what you made: ${site}/docs/testing.md shows how to get the screen as text.
 - It needs Node 22, Ink 8, React 19.3, ES modules, and \`"jsx": "react-jsx"\` in tsconfig.json.
@@ -243,7 +243,7 @@ export function buildPages() {
   if (missing.length > 0) throw new Error(`${missing.join(', ')} has no place in the order of the guides`);
 
   const files = new Map([...guides.map(({name, text}) => [`docs/${name}.md`, text]), ...parts.map(part => [`docs/${part.name}.md`, partAsMarkdown(part)])]);
-  files.set('llms-full.txt', `# slashtui\n\n> ${summary}\n\n${[...files.values()].map(text => text.trim()).join('\n\n---\n\n')}\n`);
+  files.set('llms-full.txt', `# slashui\n\n> ${summary}\n\n${[...files.values()].map(text => text.trim()).join('\n\n---\n\n')}\n`);
   files.set('llms.txt', shortList(parts, guides));
 
   const skill = read('registry/skill/SKILL.md');

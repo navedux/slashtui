@@ -1,4 +1,4 @@
-// slashtui text-input-demo 0.1.0 https://slashui.dev/docs/text-input
+// slashui text-input-demo 0.1.0 https://slashui.dev/docs/text-input
 import {useExit} from '@slashtui/core';
 import {useState} from 'react';
 import {TextInput, type TextInputProps} from '../ui/text-input.js';

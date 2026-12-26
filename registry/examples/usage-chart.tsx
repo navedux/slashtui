@@ -1,4 +1,4 @@
-// slashtui usage-chart-demo 0.1.0 https://slashui.dev/docs/usage-chart
+// slashui usage-chart-demo 0.1.0 https://slashui.dev/docs/usage-chart
 import {noise, useExit} from '@slashtui/core';
 import {useEffect, useState} from 'react';
 import {UsageChart, type UsageChartProps} from '../ui/usage-chart.js';

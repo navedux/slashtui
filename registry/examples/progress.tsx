@@ -1,4 +1,4 @@
-// slashtui progress-demo 0.1.0 https://slashui.dev/docs/progress
+// slashui progress-demo 0.1.0 https://slashui.dev/docs/progress
 import {useExit} from '@slashtui/core';
 import {useEffect, useState} from 'react';
 import {Progress, type ProgressProps} from '../ui/progress.js';

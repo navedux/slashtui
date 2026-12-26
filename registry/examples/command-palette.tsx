@@ -1,4 +1,4 @@
-// slashtui command-palette-demo 0.1.0 https://slashui.dev/docs/command-palette
+// slashui command-palette-demo 0.1.0 https://slashui.dev/docs/command-palette
 import {useExit, type Command} from '@slashtui/core';
 import {useState} from 'react';
 import {CommandPalette} from '../ui/command-palette.js';

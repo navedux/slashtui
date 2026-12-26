@@ -1,4 +1,4 @@
-// slashtui confirm 0.1.0 https://slashui.dev/docs/confirm
+// slashui confirm 0.1.0 https://slashui.dev/docs/confirm
 import {safeText, textWidth, useDecision, useLog, wrapText} from '@slashtui/core';
 import {useState} from 'react';
 import {Box, useInside} from './box.js';

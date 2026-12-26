@@ -1,4 +1,4 @@
-// slashtui help-overlay 0.1.0 https://slashui.dev/docs/help-overlay
+// slashui help-overlay 0.1.0 https://slashui.dev/docs/help-overlay
 import {textWidth, truncateText, useCapabilities, useHelp, useTheme, useWidth, type Hint, type Span} from '@slashtui/core';
 import {Box} from './box.js';
 import {keyName, KeyHints} from './key-hints.js';

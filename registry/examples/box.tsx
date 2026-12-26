@@ -1,4 +1,4 @@
-// slashtui box-demo 0.1.0 https://slashui.dev/docs/box
+// slashui box-demo 0.1.0 https://slashui.dev/docs/box
 import {Box, type BoxProps} from '../ui/box.js';
 import {Text} from '../ui/text.js';
 

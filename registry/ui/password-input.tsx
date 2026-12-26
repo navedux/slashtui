@@ -1,4 +1,4 @@
-// slashtui password-input 0.1.0 https://slashui.dev/docs/password-input
+// slashui password-input 0.1.0 https://slashui.dev/docs/password-input
 import {useTheme} from '@slashtui/core';
 import {TextInput, type TextInputProps} from './text-input.js';
 

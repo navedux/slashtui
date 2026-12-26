@@ -1,4 +1,4 @@
-// slashtui diff-approval 0.1.0 https://slashui.dev/docs/diff-approval
+// slashui diff-approval 0.1.0 https://slashui.dev/docs/diff-approval
 import {diffLines, languageOf, safeText, useDecision, useEditor, useTheme, useViewport, type DecisionOption} from '@slashtui/core';
 import {useState} from 'react';
 import {Box, useInside} from './box.js';

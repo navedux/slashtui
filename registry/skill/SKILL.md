@@ -1,16 +1,16 @@
 ---
-name: slashtui
+name: slashui
 description: Use when building or changing a terminal interface with React and Ink, such as a coding agent's screen, a CLI that asks questions, a setup wizard, a deploy command or a dashboard. Finished parts for prompts, streamed answers, tool calls, approvals, diffs, selects, wizards, tables, logs and progress, copied into the project with one command each.
 ---
 
-# Terminal interfaces with slashtui
+# Terminal interfaces with slashui
 
 slashtui has finished parts for terminal apps. The look is copied into the project. What the parts do (keys, typing, approvals, scrollback, resizing) stays in the npm package `@slashtui/core`.
 
 ## Find a part and add it
 
 1. Read https://slashui.dev/llms.txt. It has every part in one line. Look there before you write one yourself.
-2. Add it: `npx shadcn@latest add https://slashui.dev/r/<part>.json`. Several links in one command work. No `components.json` is needed. The files land in `components/slashtui/`, or in `src/components/slashtui/` when there's a `src` folder.
+2. Add it: `npx shadcn@latest add https://slashui.dev/r/<part>.json`. Several links in one command work. No `components.json` is needed. The files land in `components/slashui/`, or in `src/components/slashui/` when there's a `src` folder.
 3. Read `https://slashui.dev/docs/<part>.md`: a whole example, all props with their types, the keys, and what a log gets. Use only those props.
 
 For a coding agent's screen, start from `agent-turn`. For a command that asks things and then works, start from `deploy`. Both are whole screens on a pretend script. Replace the script and keep what it returns.
@@ -22,12 +22,12 @@ For a coding agent's screen, start from `agent-turn`. For a command that asks th
 - Don't use `console.log` while the app runs. `useLog()` writes a line.
 - Run other programs with `exec` or `spawn`, never with `execSync` or `spawnSync`. While those run, nothing is drawn and no key works.
 - Take keys with `useKeys()`, never with Ink's `useInput()`. Then a letter someone types never runs a command.
-- Colours are meanings: `<Text tone="danger">`. No colour names or hex values in parts. The theme has them, in `components/slashtui/theme.ts`.
+- Colours are meanings: `<Text tone="danger">`. No colour names or hex values in parts. The theme has them, in `components/slashui/theme.ts`.
 - Take the width from `useWidth()`. Never assume 80 columns.
 - Give every question a `flag`. Without a person at the keyboard, that's the option a log names.
 - Ask before anything an agent runs or changes, with `PermissionCard` or `DiffApproval`. Set `risk="high"` when it can't be undone. Never answer for the person.
 - One thing moves at a time, and one thing has the accent colour: what waits for the person.
-- The files in `components/slashtui/` belong to the project, so change how they look there. Leave keys, timers and escape codes out of them. For new behaviour, use a hook from `@slashtui/core`.
+- The files in `components/slashui/` belong to the project, so change how they look there. Leave keys, timers and escape codes out of them. For new behaviour, use a hook from `@slashtui/core`.
 
 The project needs Node 22, Ink 8, React 19.3, `"type": "module"` in package.json, and `"jsx": "react-jsx"` in tsconfig.json.
 

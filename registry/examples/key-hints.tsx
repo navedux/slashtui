@@ -1,4 +1,4 @@
-// slashtui key-hints-demo 0.1.0 https://slashui.dev/docs/key-hints
+// slashui key-hints-demo 0.1.0 https://slashui.dev/docs/key-hints
 import {useExit, useHints, useKeys} from '@slashtui/core';
 import {useState} from 'react';
 import {KeyHints} from '../ui/key-hints.js';

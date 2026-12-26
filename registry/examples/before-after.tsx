@@ -1,4 +1,4 @@
-// slashtui before-after-demo 0.1.0 https://slashui.dev/docs/before-after
+// slashui before-after-demo 0.1.0 https://slashui.dev/docs/before-after
 import {BeforeAfter, type BeforeAfterProps} from '../ui/before-after.js';
 
 const before = [80, 80, 220, 200, 360, 300, 420, 580, 820, 840, 760, 900, 620];

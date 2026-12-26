@@ -1,4 +1,4 @@
-// slashtui dot-histogram 0.1.0 https://slashui.dev/docs/dot-histogram
+// slashui dot-histogram 0.1.0 https://slashui.dev/docs/dot-histogram
 import {amount, joinSpans, useLog, useTheme, useWidth, type Span} from '@slashtui/core';
 import {Box} from './box.js';
 import {ChartTitle} from './chart-title.js';

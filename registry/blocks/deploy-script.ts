@@ -1,4 +1,4 @@
-// slashtui deploy 0.1.0 https://slashui.dev/docs/deploy
+// slashui deploy 0.1.0 https://slashui.dev/docs/deploy
 // A pretend deploy, so the screen has something to show. Put your own work here:
 // keep what useRun() returns, and nothing in deploy.tsx has to change.
 import {useEffect, useState} from 'react';

@@ -1,4 +1,4 @@
-// slashtui box 0.1.0 https://slashui.dev/docs/box
+// slashui box 0.1.0 https://slashui.dev/docs/box
 import {spansWidth, useTheme, useWidth, WidthProvider, type Border, type Span, type Tone} from '@slashtui/core';
 import {Box as InkBox, type BoxProps as InkBoxProps, type DOMElement} from 'ink';
 import type {ReactNode, Ref} from 'react';

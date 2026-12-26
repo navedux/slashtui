@@ -1,4 +1,4 @@
-// slashtui plan-list 0.1.0 https://slashui.dev/docs/plan-list
+// slashui plan-list 0.1.0 https://slashui.dev/docs/plan-list
 import {safeText, textWidth, useCapabilities, useLog, useTheme, useWidth, type Span} from '@slashtui/core';
 import {Box} from './box.js';
 import {Line, Text} from './text.js';

@@ -1,4 +1,4 @@
-// slashtui field-demo 0.1.0 https://slashui.dev/docs/field
+// slashui field-demo 0.1.0 https://slashui.dev/docs/field
 import {useExit, useTextEntry, type InputOptions} from '@slashtui/core';
 import {useState} from 'react';
 import {useInside} from '../ui/box.js';

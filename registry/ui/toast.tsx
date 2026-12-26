@@ -1,4 +1,4 @@
-// slashtui toast 0.1.0 https://slashui.dev/docs/toast
+// slashui toast 0.1.0 https://slashui.dev/docs/toast
 import {safeText, textWidth, truncateText, useTheme, useToasts, useWidth, wrapText, type ToastInput} from '@slashtui/core';
 import {Box} from './box.js';
 import {keyName} from './key-hints.js';

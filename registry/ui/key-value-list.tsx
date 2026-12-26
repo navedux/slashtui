@@ -1,4 +1,4 @@
-// slashtui key-value-list 0.1.0 https://slashui.dev/docs/key-value-list
+// slashui key-value-list 0.1.0 https://slashui.dev/docs/key-value-list
 import {safeText, textWidth, useLog, useWidth, wrapText, type Tone} from '@slashtui/core';
 import {Box} from './box.js';
 import {Text} from './text.js';

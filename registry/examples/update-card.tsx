@@ -1,4 +1,4 @@
-// slashtui update-card-demo 0.1.0 https://slashui.dev/docs/update-card
+// slashui update-card-demo 0.1.0 https://slashui.dev/docs/update-card
 import {useExit} from '@slashtui/core';
 import {useEffect, useState} from 'react';
 import {Text} from '../ui/text.js';

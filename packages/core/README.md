@@ -1,6 +1,6 @@
 # @slashtui/core
 
-What the parts of [slashtui](https://slashui.dev) do: keys, typing, approvals, history, scrolling, and staying correct while someone drags the window. The parts themselves are files you copy, and they bring this package along:
+What the parts of [slashui](https://slashui.dev) do: keys, typing, approvals, history, scrolling, and staying correct while someone drags the window. The parts themselves are files you copy, and they bring this package along:
 
 ```sh
 npx shadcn@latest add https://slashui.dev/r/select.json
@@ -15,8 +15,8 @@ Every part is a thin file around a hook from here. When you want a different loo
 ```tsx
 import {renderApp, useExit, useHints, useKeys} from '@slashtui/core';
 import {useState} from 'react';
-import {KeyHints} from './components/slashtui/key-hints.js';
-import {Text} from './components/slashtui/text.js';
+import {KeyHints} from './components/slashui/key-hints.js';
+import {Text} from './components/slashui/text.js';
 
 function App() {
   const exit = useExit();

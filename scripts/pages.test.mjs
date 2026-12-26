@@ -27,16 +27,16 @@ describe.each(parts.map(part => [part.name, part]))('%s', (name, {title, line, w
   test('says how to add it and how to import it, and has a whole example', () => {
     expect(page.startsWith(`# ${title}\n`)).toBe(true);
     // Where the command puts it depends on the project.
-    expect(page).toContain("`src/components/slashtui/` when there's a `src` folder");
+    expect(page).toContain("`src/components/slashui/` when there's a `src` folder");
     expect(page).toContain(`npx shadcn@latest add https://slashui.dev/r/${name}.json\n`);
-    expect(page).toMatch(new RegExp(`^import \\{.+\\} from './components/slashtui/${name}\\.js';$`, 'm'));
+    expect(page).toMatch(new RegExp(`^import \\{.+\\} from './components/slashui/${name}\\.js';$`, 'm'));
     const demo = items.find(item => item.name === `${name}-demo`);
     if (!demo) return expect(page).toContain(`renderApp(<${title} />);`);
-    expect(page).toContain(`npx tsx components/slashtui/examples/${name}-demo.tsx\``);
+    expect(page).toContain(`npx tsx components/slashui/examples/${name}-demo.tsx\``);
     expect(page).toContain('(or `src/components/…`)');
     // What lands in someone's project, with the paths for a file next to `components`, where people paste it.
     const [, ...lines] = demo.files[0].content.split('\n');
-    expect(page).toContain(lines.join('\n').replaceAll("from '../", "from './components/slashtui/"));
+    expect(page).toContain(lines.join('\n').replaceAll("from '../", "from './components/slashui/"));
   });
 
   test('has every prop of everything in the file, every key, and what a log gets', () => {
@@ -69,7 +69,7 @@ test('a type that has a namesake inside core is the one people can import', () =
 test('a whole screen says where your own work goes, and what it has to give back', () => {
   const page = files.get('docs/agent-turn.md');
   expect(page).toContain('Put your own agent here');
-  expect(page).toContain('components/slashtui/agent-turn-script.ts');
+  expect(page).toContain('components/slashui/agent-turn-script.ts');
   expect(page).toMatch(/interface Agent \{[^}]*entries: TranscriptEntry\[\];/);
   expect(files.get('docs/deploy.md')).toMatch(/interface Run \{/);
 });
@@ -90,7 +90,7 @@ describe('the files for agents', () => {
   test('llms.txt has rules, every guide and every part, and llms-full.txt has all of their pages', () => {
     const short = read('llms.txt');
     const long = read('llms-full.txt');
-    expect(short).toMatch(/^# slashtui\n\n> .+\n/);
+    expect(short).toMatch(/^# slashui\n\n> .+\n/);
     expect(short).toContain('renderApp()');
     for (const {name, title} of [...guides, ...parts]) {
       expect(short).toContain(`- [${title}](https://slashui.dev/docs/${name}.md): `);

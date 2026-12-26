@@ -1,4 +1,4 @@
-// slashtui wizard 0.1.0 https://slashui.dev/docs/wizard
+// slashui wizard 0.1.0 https://slashui.dev/docs/wizard
 import {useLog, useSteps, useTheme, useWidth, type StepsOptions} from '@slashtui/core';
 import {Fragment} from 'react';
 import {Box} from './box.js';

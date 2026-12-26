@@ -1,4 +1,4 @@
-// slashtui table-demo 0.1.0 https://slashui.dev/docs/table
+// slashui table-demo 0.1.0 https://slashui.dev/docs/table
 import {useExit} from '@slashtui/core';
 import {useState} from 'react';
 import {KeyValueList} from '../ui/key-value-list.js';

@@ -1,4 +1,4 @@
-// slashtui app-shell 0.1.0 https://slashui.dev/docs/app-shell
+// slashui app-shell 0.1.0 https://slashui.dev/docs/app-shell
 import {useBoxRows, useCapabilities, useLog, useWidth} from '@slashtui/core';
 import type {ReactNode} from 'react';
 import {Box} from './box.js';

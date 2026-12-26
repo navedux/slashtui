@@ -42,9 +42,9 @@ import {exec} from 'node:child_process';
 import {promisify} from 'node:util';
 import {renderApp, type PromptMessage} from '@slashtui/core';
 import {useRef, useState} from 'react';
-import {PermissionCard} from './components/slashtui/permission-card.js';
-import {PromptBox} from './components/slashtui/prompt-box.js';
-import {Transcript, type TranscriptEntry} from './components/slashtui/transcript.js';
+import {PermissionCard} from './components/slashui/permission-card.js';
+import {PromptBox} from './components/slashui/prompt-box.js';
+import {Transcript, type TranscriptEntry} from './components/slashui/transcript.js';
 
 /** Turn what your model's SDK sends into these. */
 type Event = {type: 'words'; text: string} | {type: 'command'; command: string};

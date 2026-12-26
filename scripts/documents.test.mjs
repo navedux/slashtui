@@ -6,7 +6,6 @@ import {promisify} from 'node:util';
 import {describe, expect, test} from 'vitest';
 import {buildPages} from './pages.mjs';
 import {buildRegistry} from './registry.mjs';
-import {promises} from './site.mjs';
 
 const root = join(import.meta.dirname, '..');
 const read = path => readFileSync(join(root, path), 'utf8');
@@ -53,6 +52,11 @@ describe.each(documents)('%s', path => {
     for (const [, place] of text.matchAll(/`((?:registry|packages|examples|apps|scripts|tools|films)\/[^`\s]*)`/g)) expect(existsSync(join(root, place.replace('<name>', 'select'))), place).toBe(true);
   });
 
+  test('calls it slashui, and slashtui only where npm, a setting or an address has it', () => {
+    const rest = text.replaceAll(/npx slashtui|npm\S* slashtui|`slashtui`|@slashtui\b|SLASHTUI_\w+|(?:github\.com|npmjs\.com)\S*slashtui\S*/g, '');
+    expect(rest).not.toMatch(/slashtui/i);
+  });
+
   test('says nothing that belongs elsewhere', () => {
     expect(text).not.toMatch(/\bPro\b|\bpric(?:e|ing)|PLAN|PROGRESS\.md|build spec/);
   });
@@ -74,8 +78,8 @@ describe('the README', () => {
     expect(text).toContain(`${parts.length} parts`);
   });
 
-  test('says the same as the website about what finished means', () => {
-    for (const [what, how] of promises) expect(text).toContain(`- **${what}.** ${how}`);
+  test('names the command, so nobody looks for one that is called like the kit', () => {
+    expect(text).toContain('`slashtui`, with a t');
   });
 });
 

@@ -1,4 +1,4 @@
-// slashtui diff-approval-demo 0.1.0 https://slashui.dev/docs/diff-approval
+// slashui diff-approval-demo 0.1.0 https://slashui.dev/docs/diff-approval
 import {useExit} from '@slashtui/core';
 import {useState} from 'react';
 import {DiffApproval, type DiffDecision} from '../ui/diff-approval.js';

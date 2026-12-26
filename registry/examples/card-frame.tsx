@@ -1,4 +1,4 @@
-// slashtui card-frame-demo 0.1.0 https://slashui.dev/docs/card-frame
+// slashui card-frame-demo 0.1.0 https://slashui.dev/docs/card-frame
 import {useDecision, useExit} from '@slashtui/core';
 import {useState} from 'react';
 import {CardFrame, type CardFrameProps} from '../ui/card-frame.js';

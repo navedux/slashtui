@@ -19,7 +19,7 @@ describe.concurrent('the gallery', () => {
     const app = await open();
     const [text, first] = [app.text(), app.rows()[0]];
     await app.stop();
-    expect(first).toContain('slashtui');
+    expect(first).toContain('slashui');
     expect(text).toMatch(/❯ AgentTurn/);
     expect(text).toContain(add('agent-turn'));
     for (const hint of ['↑↓ choose', '↵ try it', '/ find', 'q quit', 't theme slash', 'f frame none', 'd density comfortable']) expect(text).toContain(hint);

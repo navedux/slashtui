@@ -5,61 +5,61 @@
       "name": "theme-slash",
       "title": "slash",
       "categories": ["themes"],
-      "description": "The default theme as a file you can change: one bright yellow, greys, light and dark. Lands in components/slashtui/theme.ts. Pass it to renderApp(app, {theme})."
+      "description": "The default theme as a file you can change: one bright yellow, greys, light and dark. Lands in components/slashui/theme.ts. Pass it to renderApp(app, {theme})."
     },
     {
       "name": "theme-midnight",
       "title": "midnight",
       "categories": ["themes"],
-      "description": "Black, with one warm red. Lands in components/slashtui/theme.ts. Pass it to renderApp(app, {theme})."
+      "description": "Black, with one warm red. Lands in components/slashui/theme.ts. Pass it to renderApp(app, {theme})."
     },
     {
       "name": "theme-paper",
       "title": "paper",
       "categories": ["themes"],
-      "description": "For a light window: black on white, and nothing louder. A dark terminal gets slash's dark colours. Lands in components/slashtui/theme.ts. Pass it to renderApp(app, {theme})."
+      "description": "For a light window: black on white, and nothing louder. A dark terminal gets slash's dark colours. Lands in components/slashui/theme.ts. Pass it to renderApp(app, {theme})."
     },
     {
       "name": "theme-tokyo-night",
       "title": "tokyo-night",
       "categories": ["themes"],
-      "description": "For terminals that already use Tokyo Night. Dark only: a light terminal gets slash's light colours. Lands in components/slashtui/theme.ts. Pass it to renderApp(app, {theme})."
+      "description": "For terminals that already use Tokyo Night. Dark only: a light terminal gets slash's light colours. Lands in components/slashui/theme.ts. Pass it to renderApp(app, {theme})."
     },
     {
       "name": "theme-catppuccin",
       "title": "catppuccin",
       "categories": ["themes"],
-      "description": "For terminals that already use Catppuccin Mocha. Dark only: a light terminal gets slash's light colours. Lands in components/slashtui/theme.ts. Pass it to renderApp(app, {theme})."
+      "description": "For terminals that already use Catppuccin Mocha. Dark only: a light terminal gets slash's light colours. Lands in components/slashui/theme.ts. Pass it to renderApp(app, {theme})."
     },
     {
       "name": "theme-gruvbox",
       "title": "gruvbox",
       "categories": ["themes"],
-      "description": "For terminals that already use Gruvbox. Dark only: a light terminal gets slash's light colours. Lands in components/slashtui/theme.ts. Pass it to renderApp(app, {theme})."
+      "description": "For terminals that already use Gruvbox. Dark only: a light terminal gets slash's light colours. Lands in components/slashui/theme.ts. Pass it to renderApp(app, {theme})."
     },
     {
       "name": "theme-nord",
       "title": "nord",
       "categories": ["themes"],
-      "description": "For terminals that already use Nord. Dark only: a light terminal gets slash's light colours. Lands in components/slashtui/theme.ts. Pass it to renderApp(app, {theme})."
+      "description": "For terminals that already use Nord. Dark only: a light terminal gets slash's light colours. Lands in components/slashui/theme.ts. Pass it to renderApp(app, {theme})."
     },
     {
       "name": "theme-commander",
       "title": "commander",
       "categories": ["themes"],
-      "description": "The blue of the file managers from the eighties. Dark only: a light terminal gets slash's light colours. Lands in components/slashtui/theme.ts. Pass it to renderApp(app, {theme})."
+      "description": "The blue of the file managers from the eighties. Dark only: a light terminal gets slash's light colours. Lands in components/slashui/theme.ts. Pass it to renderApp(app, {theme})."
     },
     {
       "name": "theme-phosphor",
       "title": "phosphor",
       "categories": ["themes"],
-      "description": "A green screen. Dark only: a light terminal gets slash's light colours. Lands in components/slashtui/theme.ts. Pass it to renderApp(app, {theme})."
+      "description": "A green screen. Dark only: a light terminal gets slash's light colours. Lands in components/slashui/theme.ts. Pass it to renderApp(app, {theme})."
     },
     {
       "name": "theme-high-contrast",
       "title": "high-contrast",
       "categories": ["themes"],
-      "description": "Only the 16 colours this person chose for their terminal, with bold, inverse and heavy frames for what waits for them. Lands in components/slashtui/theme.ts. Pass it to renderApp(app, {theme})."
+      "description": "Only the 16 colours this person chose for their terminal, with bold, inverse and heavy frames for what waits for them. Lands in components/slashui/theme.ts. Pass it to renderApp(app, {theme})."
     }
   ]
 }

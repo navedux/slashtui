@@ -143,7 +143,7 @@ function Header({look}: {look: Look[]}) {
   return (
     <Box width={full} paddingX={2} justifyContent="space-between">
       {/* The sentence is there when it also has room next to the longest names. */}
-      <Line spans={[{text: 'slashtui', bold: true}, ...(full >= 114 ? [{text: '   Finished parts for terminal apps', tone: 'muted'} as const] : [])]} />
+      <Line spans={[{text: 'slashui', bold: true}, ...(full >= 114 ? [{text: '   Finished parts for terminal apps', tone: 'muted'} as const] : [])]} />
       <Line spans={keys(spansWidth(keys(true)) <= full - 16)} />
     </Box>
   );

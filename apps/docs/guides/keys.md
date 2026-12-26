@@ -7,8 +7,8 @@ Who gets a key, how to add your own, and why a letter never runs a command while
 ```tsx
 import {renderApp, useExit, useHints, useKeys} from '@slashtui/core';
 import {useState} from 'react';
-import {KeyHints} from './components/slashtui/key-hints.js';
-import {Text} from './components/slashtui/text.js';
+import {KeyHints} from './components/slashui/key-hints.js';
+import {Text} from './components/slashui/text.js';
 
 function App() {
   const exit = useExit();
@@ -58,8 +58,8 @@ After Enter an input becomes one quiet row and the keys go to the next one. So q
 ```tsx
 import {FocusScope, renderApp, useKeys} from '@slashtui/core';
 import {useState} from 'react';
-import {Box} from './components/slashtui/box.js';
-import {Text} from './components/slashtui/text.js';
+import {Box} from './components/slashui/box.js';
+import {Text} from './components/slashui/text.js';
 
 function App() {
   const [isOpen, setIsOpen] = useState(false);

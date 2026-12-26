@@ -1,4 +1,4 @@
-// slashtui choices-demo 0.1.0 https://slashui.dev/docs/choices
+// slashui choices-demo 0.1.0 https://slashui.dev/docs/choices
 import {useDecision, useExit} from '@slashtui/core';
 import {useState} from 'react';
 import {Choices, type ChoicesProps} from '../ui/choices.js';

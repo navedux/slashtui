@@ -1,4 +1,4 @@
-// slashtui divider-demo 0.1.0 https://slashui.dev/docs/divider
+// slashui divider-demo 0.1.0 https://slashui.dev/docs/divider
 import {Divider, type DividerProps} from '../ui/divider.js';
 import {Stack} from '../ui/stack.js';
 import {Text} from '../ui/text.js';

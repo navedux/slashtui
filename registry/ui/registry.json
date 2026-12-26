@@ -117,7 +117,7 @@
       "title": "ContextMeter",
       "categories": ["agent"],
       "description": "What fills the context window, one dot at a time. Shows how much is left, and what took the rest.",
-      "meta": {"words": "tokens, usage, memory, window, waffle", "log": "How full it is and with what, on stderr."}
+      "meta": {"words": "tokens, usage, memory, waffle", "log": "How full it is and with what, on stderr."}
     },
     {
       "name": "thinking-indicator",
@@ -328,7 +328,7 @@
       "title": "UsageChart",
       "categories": ["charts"],
       "description": "Anything that goes up and down over time, as an area or as bars. Fits any amount of data to the width, and a peak always stays.",
-      "meta": {"words": "graph, area, bar, sparkline, histogram, tokens, cost", "log": "The highest value, each time there is a new one, on stderr."}
+      "meta": {"words": "graph, sparkline, histogram, tokens, cost", "log": "The highest value, each time there is a new one, on stderr."}
     },
     {
       "name": "activity-lanes",
@@ -363,7 +363,7 @@
       "title": "Loader",
       "categories": ["motion"],
       "description": "Five ways to say it's working: a shimmer, slashes, a hexagon, bars or a spinner. Stands still for someone who asked for less motion.",
-      "meta": {"words": "loading, spinner, waiting, busy, shimmer", "log": "The label once, on stderr: [info] Thinking"}
+      "meta": {"words": "loading, waiting, busy", "log": "The label once, on stderr: [info] Thinking"}
     },
     {
       "name": "update-card",
@@ -371,7 +371,7 @@
       "categories": ["motion"],
       "description": "A new version. Its texture turns into the progress bar, and then into the version number. Seven textures to choose from.",
       "meta": {
-        "words": "upgrade, release, version, download, progress",
+        "words": "upgrade, release, download, progress",
         "keys": [
           {"keys": ["left", "right"], "does": "Moves between the buttons"},
           {"keys": ["enter"], "does": "Takes the button in focus"},

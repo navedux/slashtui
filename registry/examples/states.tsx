@@ -1,4 +1,4 @@
-// slashtui states-demo 0.1.0 https://slashui.dev/docs/states
+// slashui states-demo 0.1.0 https://slashui.dev/docs/states
 import {useKeys} from '@slashtui/core';
 import {useEffect, useState} from 'react';
 import {EmptyState, ErrorState, Skeleton} from '../ui/states.js';

@@ -1,4 +1,4 @@
-// slashtui diff-view 0.1.0 https://slashui.dev/docs/diff-view
+// slashui diff-view 0.1.0 https://slashui.dev/docs/diff-view
 import {diffLines, languageOf, plainText, safeText, spansWidth, useLog, useTheme, useWidth, wrapHanging, wrapSpans, type ActiveTheme, type Diff, type DiffGap, type DiffLine, type DiffNote, type DiffOptions, type DiffSource, type Span} from '@slashtui/core';
 import {Box} from './box.js';
 import {Line, Text} from './text.js';

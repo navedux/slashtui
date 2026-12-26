@@ -1,4 +1,4 @@
-// slashtui log-view-demo 0.1.0 https://slashui.dev/docs/log-view
+// slashui log-view-demo 0.1.0 https://slashui.dev/docs/log-view
 import {useEffect, useState} from 'react';
 import {LogView, type LogViewProps, type LogViewLine} from '../ui/log-view.js';
 

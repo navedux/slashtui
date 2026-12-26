@@ -1,4 +1,4 @@
-// slashtui theme nord 0.1.0 https://slashui.dev/docs/themes
+// slashui theme nord 0.1.0 https://slashui.dev/docs/themes
 import {defineTheme} from '@slashtui/core';
 
 /** For terminals that already use Nord. Dark only: a light terminal gets slash's light colours. */

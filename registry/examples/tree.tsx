@@ -1,4 +1,4 @@
-// slashtui tree-demo 0.1.0 https://slashui.dev/docs/tree
+// slashui tree-demo 0.1.0 https://slashui.dev/docs/tree
 import {useExit, type TreeNode} from '@slashtui/core';
 import {useState} from 'react';
 import {Text} from '../ui/text.js';

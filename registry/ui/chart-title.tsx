@@ -1,4 +1,4 @@
-// slashtui chart-title 0.1.0 https://slashui.dev/docs/chart-title
+// slashui chart-title 0.1.0 https://slashui.dev/docs/chart-title
 import {oneLine, textWidth, truncateText, useTheme, useWidth} from '@slashtui/core';
 import {Box} from './box.js';
 import {Text} from './text.js';

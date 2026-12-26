@@ -20,15 +20,15 @@ await check(async say => {
   // All themes land in the same file, so one of them stands for the others.
   const wanted = items.filter(({name}) => !name.startsWith('theme-') || name === 'theme-tokyo-night');
   await run('npx', ['--yes', shadcn, 'add', '--yes', ...wanted.map(({name}) => `${base}/r/${name}.json`)]);
-  const landed = readdirSync(join(project, 'components/slashtui')).filter(file => /\.tsx?$/.test(file)).toSorted();
-  const demos = readdirSync(join(project, 'components/slashtui/examples')).map(file => file.replace(/\.tsx$/, '')).toSorted();
-  say(`${wanted.length} items installed, ${landed.length} files in components/slashtui and ${demos.length} examples`);
+  const landed = readdirSync(join(project, 'components/slashui')).filter(file => /\.tsx?$/.test(file)).toSorted();
+  const demos = readdirSync(join(project, 'components/slashui/examples')).map(file => file.replace(/\.tsx$/, '')).toSorted();
+  say(`${wanted.length} items installed, ${landed.length} files in components/slashui and ${demos.length} examples`);
 
-  put('all.tsx', landed.map((file, i) => `export * as part${i} from './components/slashtui/${file.replace(/\.tsx?$/, '.js')}';`).join('\n'));
+  put('all.tsx', landed.map((file, i) => `export * as part${i} from './components/slashui/${file.replace(/\.tsx?$/, '.js')}';`).join('\n'));
   put('app.tsx', `import {renderApp} from '@slashtui/core';
-import {StreamingTurn} from './components/slashtui/streaming-turn.js';
-import {theme} from './components/slashtui/theme.js';
-import {ToolCallTree} from './components/slashtui/tool-call-tree.js';
+import {StreamingTurn} from './components/slashui/streaming-turn.js';
+import {theme} from './components/slashui/theme.js';
+import {ToolCallTree} from './components/slashui/tool-call-tree.js';
 
 const app = renderApp(
   <>
@@ -47,7 +47,7 @@ setTimeout(() => app.unmount(), 100);
     ...parts.map(({name, example}) => [`page-${name}`, example.code]),
     ...guides.flatMap(({name, text}) => samplesIn(text).map((code, i) => [`guide-${name}-${i + 1}`, code])),
     ['skill/app', 'export function App() {\n  return null;\n}\n'],
-    ['skill/look', samplesIn(files.get('.well-known/agent-skills/slashtui/SKILL.md'))[0]],
+    ['skill/look', samplesIn(files.get('.well-known/agent-skills/slashui/SKILL.md'))[0]],
     ['readme', samplesIn(readFileSync(join(root, 'README.md'), 'utf8'))[0]],
     ['readme-core', samplesIn(readFileSync(join(root, 'packages/core/README.md'), 'utf8'))[0]],
   ];
@@ -72,7 +72,7 @@ setTimeout(() => app.unmount(), 100);
   const waiting = [...demos];
   const runDemos = async () => {
     for (let demo = waiting.pop(); demo; demo = waiting.pop()) {
-      const {stdout, stderr, code = 0, killed} = await run('node', [`out/components/slashtui/examples/${demo}.js`], {timeout: 20_000}).catch(error => error);
+      const {stdout, stderr, code = 0, killed} = await run('node', [`out/components/slashui/examples/${demo}.js`], {timeout: 20_000}).catch(error => error);
       if (killed || ![0, 1].includes(code)) throw new Error(`${demo} ended with ${killed ? 'nothing, it was stopped after 20 seconds' : code}:\n${stderr}`);
       results.set(demo, {stdout, stderr, code});
     }
@@ -85,7 +85,7 @@ setTimeout(() => app.unmount(), 100);
   say(`all ${demos.length} examples end by themselves in a log`);
 
   // The command each of them says it can be run with
-  const {stdout: facts} = await run('npx', ['--yes', 'tsx', 'components/slashtui/examples/key-value-list-demo.tsx']);
+  const {stdout: facts} = await run('npx', ['--yes', 'tsx', 'components/slashui/examples/key-value-list-demo.tsx']);
   if (!facts.includes('Region: Frankfurt')) throw new Error(`npx tsx should print the facts:\n${facts}`);
   say('npx tsx runs one as it is');
 

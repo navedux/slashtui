@@ -1,4 +1,4 @@
-// slashtui context-meter 0.1.0 https://slashui.dev/docs/context-meter
+// slashui context-meter 0.1.0 https://slashui.dev/docs/context-meter
 import {amount, formatCount, joinSpans, useLog, useTheme, useWidth, type Span, type Tone} from '@slashtui/core';
 import {Box} from './box.js';
 import {ChartTitle} from './chart-title.js';

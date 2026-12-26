@@ -1,4 +1,4 @@
-// slashtui usage-chart 0.1.0 https://slashui.dev/docs/usage-chart
+// slashui usage-chart 0.1.0 https://slashui.dev/docs/usage-chart
 import {amount, columnRows, formatCount, resample, spreadLabels, useLog, useTheme, useWidth} from '@slashtui/core';
 import {Box} from './box.js';
 import {ChartTitle} from './chart-title.js';

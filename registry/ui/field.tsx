@@ -1,4 +1,4 @@
-// slashtui field 0.1.0 https://slashui.dev/docs/field
+// slashui field 0.1.0 https://slashui.dev/docs/field
 import {oneLine, safeText, spansWidth, textWidth, useCapabilities, useCaret, useOwnHints, useTheme, useWidth, wrapText, type Question, type Span, type TextEntry} from '@slashtui/core';
 import type {ReactNode} from 'react';
 import {Box, useInside} from './box.js';

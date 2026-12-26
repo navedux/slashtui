@@ -25,7 +25,7 @@ A question takes `value` or `defaultValue` as its answer. When there's neither, 
 ```tsx
 import {parseArgs} from 'node:util';
 import {renderApp, useExit} from '@slashtui/core';
-import {Select} from './components/slashtui/select.js';
+import {Select} from './components/slashui/select.js';
 
 const {values} = parseArgs({options: {template: {type: 'string'}}});
 
@@ -56,7 +56,7 @@ Approvals are stricter. Nothing is allowed because nobody was there. The card wr
 
 ```tsx
 import {renderApp, useLog} from '@slashtui/core';
-import {Text} from './components/slashtui/text.js';
+import {Text} from './components/slashui/text.js';
 
 function Address({url}: {url: string}) {
   // True in a log, where the line takes the place of drawing.

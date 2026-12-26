@@ -1,4 +1,4 @@
-// slashtui choices 0.1.0 https://slashui.dev/docs/choices
+// slashui choices 0.1.0 https://slashui.dev/docs/choices
 import {layoutDraft, textWidth, useCaret, useTheme, useWidth, type Decision} from '@slashtui/core';
 import {Box} from './box.js';
 import {Text} from './text.js';

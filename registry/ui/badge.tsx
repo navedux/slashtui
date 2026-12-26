@@ -1,4 +1,4 @@
-// slashtui badge 0.1.0 https://slashui.dev/docs/badge
+// slashui badge 0.1.0 https://slashui.dev/docs/badge
 import {useTheme, type Tone} from '@slashtui/core';
 import {Text} from './text.js';
 

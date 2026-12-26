@@ -1,4 +1,4 @@
-// slashtui confirm-demo 0.1.0 https://slashui.dev/docs/confirm
+// slashui confirm-demo 0.1.0 https://slashui.dev/docs/confirm
 import {useExit} from '@slashtui/core';
 import {useState} from 'react';
 import {Confirm, type ConfirmProps} from '../ui/confirm.js';

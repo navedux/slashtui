@@ -1,4 +1,4 @@
-// slashtui text-input 0.1.0 https://slashui.dev/docs/text-input
+// slashui text-input 0.1.0 https://slashui.dev/docs/text-input
 import {useTextEntry, type TextEntryOptions} from '@slashtui/core';
 import {useInside} from './box.js';
 import {Field, Typed} from './field.js';

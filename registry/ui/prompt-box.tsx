@@ -1,4 +1,4 @@
-// slashtui prompt-box 0.1.0 https://slashui.dev/docs/prompt-box
+// slashui prompt-box 0.1.0 https://slashui.dev/docs/prompt-box
 import {textWidth, truncateText, useCaret, useOwnHints, usePrompt, useTheme, useWidth, type Prompt, type PromptMenu, type PromptOptions} from '@slashtui/core';
 import {Box, useInside} from './box.js';
 import {KeyHints} from './key-hints.js';

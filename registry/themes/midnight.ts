@@ -1,4 +1,4 @@
-// slashtui theme midnight 0.1.0 https://slashui.dev/docs/themes
+// slashui theme midnight 0.1.0 https://slashui.dev/docs/themes
 import {defineTheme} from '@slashtui/core';
 
 /** Black, with one warm red. */

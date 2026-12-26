@@ -1,4 +1,4 @@
-// slashtui searchable-select 0.1.0 https://slashui.dev/docs/searchable-select
+// slashui searchable-select 0.1.0 https://slashui.dev/docs/searchable-select
 import {useCapabilities, useSelect, type SelectOptions} from '@slashtui/core';
 import {Box} from './box.js';
 import {Field} from './field.js';

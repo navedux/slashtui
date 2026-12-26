@@ -1,4 +1,4 @@
-// slashtui select-demo 0.1.0 https://slashui.dev/docs/select
+// slashui select-demo 0.1.0 https://slashui.dev/docs/select
 import {useExit} from '@slashtui/core';
 import {Select, type SelectProps} from '../ui/select.js';
 

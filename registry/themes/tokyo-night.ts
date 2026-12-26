@@ -1,4 +1,4 @@
-// slashtui theme tokyo-night 0.1.0 https://slashui.dev/docs/themes
+// slashui theme tokyo-night 0.1.0 https://slashui.dev/docs/themes
 import {defineTheme} from '@slashtui/core';
 
 /** For terminals that already use Tokyo Night. Dark only: a light terminal gets slash's light colours. */

@@ -1,4 +1,4 @@
-// slashtui update-card 0.1.0 https://slashui.dev/docs/update-card
+// slashui update-card 0.1.0 https://slashui.dev/docs/update-card
 import {drawDots, joinSpans, letterDots, noise, useCapabilities, useDecision, useFrame, useTheme, useWidth, type DecisionOption, type Span, type Tone} from '@slashtui/core';
 import {Box} from './box.js';
 import {CardFrame} from './card-frame.js';

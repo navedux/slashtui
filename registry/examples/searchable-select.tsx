@@ -1,4 +1,4 @@
-// slashtui searchable-select-demo 0.1.0 https://slashui.dev/docs/searchable-select
+// slashui searchable-select-demo 0.1.0 https://slashui.dev/docs/searchable-select
 import {useExit} from '@slashtui/core';
 import {SearchableSelect, type SearchableSelectProps} from '../ui/searchable-select.js';
 

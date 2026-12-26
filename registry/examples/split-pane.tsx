@@ -1,4 +1,4 @@
-// slashtui split-pane-demo 0.1.0 https://slashui.dev/docs/split-pane
+// slashui split-pane-demo 0.1.0 https://slashui.dev/docs/split-pane
 import {useState} from 'react';
 import {KeyValueList} from '../ui/key-value-list.js';
 import {SplitPane, type SplitPaneProps} from '../ui/split-pane.js';

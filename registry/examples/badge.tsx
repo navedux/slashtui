@@ -1,4 +1,4 @@
-// slashtui badge-demo 0.1.0 https://slashui.dev/docs/badge
+// slashui badge-demo 0.1.0 https://slashui.dev/docs/badge
 import {Badge} from '../ui/badge.js';
 import {Stack} from '../ui/stack.js';
 

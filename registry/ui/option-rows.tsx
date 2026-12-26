@@ -1,4 +1,4 @@
-// slashtui option-rows 0.1.0 https://slashui.dev/docs/option-rows
+// slashui option-rows 0.1.0 https://slashui.dev/docs/option-rows
 import {oneLine, textWidth, truncateText, useCaret, useTheme, useWidth, type Span} from '@slashtui/core';
 import {Box} from './box.js';
 import {Text} from './text.js';

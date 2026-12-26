@@ -1,4 +1,4 @@
-// slashtui tabs-demo 0.1.0 https://slashui.dev/docs/tabs
+// slashui tabs-demo 0.1.0 https://slashui.dev/docs/tabs
 import {useState} from 'react';
 import {EmptyState} from '../ui/states.js';
 import {Stack} from '../ui/stack.js';

@@ -1,4 +1,4 @@
-// slashtui plan-list-demo 0.1.0 https://slashui.dev/docs/plan-list
+// slashui plan-list-demo 0.1.0 https://slashui.dev/docs/plan-list
 import {useExit} from '@slashtui/core';
 import {useEffect, useState} from 'react';
 import {PlanList, type PlanListProps} from '../ui/plan-list.js';

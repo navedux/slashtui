@@ -87,7 +87,7 @@ describe.each(demos)('$name', ({name, Demo, source}) => {
   test('is short, has its name on it, and is made of core, React and the parts', () => {
     expect(Demo, 'a component with the name of the part').toBeTypeOf('function');
     expect(source.split('\n').length).toBeLessThanOrEqual(41); // 40, and the line break at the end
-    expect(source.split('\n')[0]).toMatch(new RegExp(`^// slashtui ${name}-demo \\d+\\.\\d+\\.\\d+ https://slashui\\.dev/docs/${name}$`));
+    expect(source.split('\n')[0]).toMatch(new RegExp(`^// slashui ${name}-demo \\d+\\.\\d+\\.\\d+ https://slashui\\.dev/docs/${name}$`));
     const from = Array.from(source.matchAll(/from '([^']+)'/g), ([, path]) => path!);
     expect(from.filter(path => !['@slashtui/core', 'react'].includes(path) && !/^\.\.\/ui\/[a-z-]+\.js$/.test(path))).toEqual([]);
     expect(from).toContain(`../ui/${name}.js`);

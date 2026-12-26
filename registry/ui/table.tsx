@@ -1,4 +1,4 @@
-// slashtui table 0.1.0 https://slashui.dev/docs/table
+// slashui table 0.1.0 https://slashui.dev/docs/table
 import {oneLine, plainText, sliceSpans, textWidth, truncateText, useLog, useRows, useTheme, useWidth, type Span} from '@slashtui/core';
 import {useMemo} from 'react';
 import {Box} from './box.js';

@@ -1,4 +1,4 @@
-// slashtui agent-run-demo 0.1.0 https://slashui.dev/docs/agent-run
+// slashui agent-run-demo 0.1.0 https://slashui.dev/docs/agent-run
 import {useExit} from '@slashtui/core';
 import {useEffect, useState} from 'react';
 import {AgentRun, type AgentRunProps, type RunStep} from '../ui/agent-run.js';

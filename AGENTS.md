@@ -1,6 +1,6 @@
 # For coding agents working in this repository
 
-slashtui is a kit of finished terminal parts for AI agents and command line tools, built with Ink, React and TypeScript. To use it in a project, read https://slashui.dev/llms.txt. This file is for changing it.
+slashui is a kit of finished terminal parts for AI agents and command line tools, built with Ink, React and TypeScript. To use it in a project, read https://slashui.dev/llms.txt. This file is for changing it.
 
 ## Where code goes
 

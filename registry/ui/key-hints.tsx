@@ -1,4 +1,4 @@
-// slashtui key-hints 0.1.0 https://slashui.dev/docs/key-hints
+// slashui key-hints 0.1.0 https://slashui.dev/docs/key-hints
 import {spansWidth, useTheme, useWidth, type Hint, type Span} from '@slashtui/core';
 import {Box} from './box.js';
 import {Line} from './text.js';

@@ -16,7 +16,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const {items} = buildRegistry();
   const problems = freeProblems(free, items.filter(({categories}) => categories[0] !== 'examples').map(({name}) => name));
   // The first line says which kit a file belongs to. Nothing of another one gets in here.
-  for (const {path, content} of items.flatMap(({files}) => files)) if (!content.startsWith('// slashtui ')) problems.push(`${path} doesn't start with "// slashtui"`);
+  for (const {path, content} of items.flatMap(({files}) => files)) if (!content.startsWith('// slashui ')) problems.push(`${path} doesn't start with "// slashui"`);
   if (problems.length > 0) {
     console.error(problems.join('\n'));
     process.exitCode = 1;

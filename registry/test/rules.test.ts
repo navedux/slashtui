@@ -21,7 +21,7 @@ describe.each(files)('%s', file => {
   const code = read(file);
 
   test('says what it is and where its page is', () => {
-    expect(code.split('\n')[0]).toMatch(new RegExp(`^// slashtui ${name} \\d+\\.\\d+\\.\\d+ https://slashui\\.dev/docs/${name}$`));
+    expect(code.split('\n')[0]).toMatch(new RegExp(`^// slashui ${name} \\d+\\.\\d+\\.\\d+ https://slashui\\.dev/docs/${name}$`));
   });
 
   test('holds only the look', () => {

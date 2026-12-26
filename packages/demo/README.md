@@ -1,12 +1,12 @@
-# slashtui
+# slashui
 
-The finished terminal UI kit for AI agents. Fewer components, every one done properly.
+A UI library for the terminal. Ready-made parts for agents, charts and motion: copy the code and change everything.
 
 ```sh
 npx slashtui
 ```
 
-That plays every part in your own terminal. Press Enter on one to take the keys yourself.
+slashui is the name, and `slashtui` with a t is the command. It plays every part in your own terminal. Press Enter on one to take the keys yourself.
 
 ![An agent asks before it edits a file: its plan, the change with line numbers, and the answers Approve, Reject, Open in editor and Always allow](https://slashui.dev/readme-light.svg)
 

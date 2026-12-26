@@ -1,4 +1,4 @@
-// slashtui theme phosphor 0.1.0 https://slashui.dev/docs/themes
+// slashui theme phosphor 0.1.0 https://slashui.dev/docs/themes
 import {defineTheme} from '@slashtui/core';
 
 /** A green screen. Dark only: a light terminal gets slash's light colours. */

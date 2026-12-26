@@ -1,4 +1,4 @@
-// slashtui token-status-bar 0.1.0 https://slashui.dev/docs/token-status-bar
+// slashui token-status-bar 0.1.0 https://slashui.dev/docs/token-status-bar
 import {formatCost, formatCount, formatDuration, spansWidth, useCapabilities, useElapsed, useLog, useTheme, useWidth, type Hint, type Span} from '@slashtui/core';
 import {Box} from './box.js';
 import {hintSpans, KeyHints} from './key-hints.js';

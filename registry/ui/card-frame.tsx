@@ -1,4 +1,4 @@
-// slashtui card-frame 0.1.0 https://slashui.dev/docs/card-frame
+// slashui card-frame 0.1.0 https://slashui.dev/docs/card-frame
 import {spansWidth, useCapabilities, useOwnHints, useTheme, useWidth, type Decision, type Span, type Tone} from '@slashtui/core';
 import type {ReactNode} from 'react';
 import {Box} from './box.js';

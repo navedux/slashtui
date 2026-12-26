@@ -1,4 +1,4 @@
-// slashtui theme catppuccin 0.1.0 https://slashui.dev/docs/themes
+// slashui theme catppuccin 0.1.0 https://slashui.dev/docs/themes
 import {defineTheme} from '@slashtui/core';
 
 /** For terminals that already use Catppuccin Mocha. Dark only: a light terminal gets slash's light colours. */

@@ -1,4 +1,4 @@
-// slashtui tool-call-tree 0.1.0 https://slashui.dev/docs/tool-call-tree
+// slashui tool-call-tree 0.1.0 https://slashui.dev/docs/tool-call-tree
 import {formatDuration, oneLine, safeText, spansWidth, textWidth, truncateText, useElapsed, useLog, useTheme, useWidth, wrapText, type ActiveTheme, type Span} from '@slashtui/core';
 import {Box} from './box.js';
 import {Spinner} from './spinner.js';

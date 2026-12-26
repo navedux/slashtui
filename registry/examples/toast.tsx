@@ -1,4 +1,4 @@
-// slashtui toast-demo 0.1.0 https://slashui.dev/docs/toast
+// slashui toast-demo 0.1.0 https://slashui.dev/docs/toast
 import {useExit, useHints, useKeys, useToast} from '@slashtui/core';
 import {KeyHints} from '../ui/key-hints.js';
 import {Toasts} from '../ui/toast.js';

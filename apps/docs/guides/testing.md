@@ -12,7 +12,7 @@ Keep the app in one file and `renderApp()` in another, so a script can open it w
 
 ```tsx
 import {keys, openApp} from '@slashtui/core/testing';
-import {Select} from './components/slashtui/select.js';
+import {Select} from './components/slashui/select.js';
 
 const templates = [
   {value: 'api', label: 'API'},
@@ -42,7 +42,7 @@ A key that answers a card has to come 700 milliseconds after the card. Until the
 
 ```tsx
 import {runAsLog} from '@slashtui/core/testing';
-import {ToolCallTree} from './components/slashtui/tool-call-tree.js';
+import {ToolCallTree} from './components/slashui/tool-call-tree.js';
 
 const {out, err, code} = await runAsLog(<ToolCallTree calls={[{id: '1', name: 'Read', summary: 'src/pay.ts', status: 'success', durationMs: 12}]} />);
 

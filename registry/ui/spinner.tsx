@@ -1,4 +1,4 @@
-// slashtui spinner 0.1.0 https://slashui.dev/docs/spinner
+// slashui spinner 0.1.0 https://slashui.dev/docs/spinner
 import {useCapabilities, useFrame, useLog, useTheme, type Tone} from '@slashtui/core';
 import {Text} from './text.js';
 

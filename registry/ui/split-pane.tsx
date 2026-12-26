@@ -1,4 +1,4 @@
-// slashtui split-pane 0.1.0 https://slashui.dev/docs/split-pane
+// slashui split-pane 0.1.0 https://slashui.dev/docs/split-pane
 import {FocusScope, useLog, usePane, useTheme, useWidth} from '@slashtui/core';
 import type {ReactNode} from 'react';
 import {Box} from './box.js';

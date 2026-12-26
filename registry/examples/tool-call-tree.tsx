@@ -1,4 +1,4 @@
-// slashtui tool-call-tree-demo 0.1.0 https://slashui.dev/docs/tool-call-tree
+// slashui tool-call-tree-demo 0.1.0 https://slashui.dev/docs/tool-call-tree
 import {useExit} from '@slashtui/core';
 import {useEffect, useState} from 'react';
 import {ToolCallTree, type ToolCall} from '../ui/tool-call-tree.js';

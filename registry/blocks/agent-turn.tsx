@@ -1,4 +1,4 @@
-// slashtui agent-turn 0.1.0 https://slashui.dev/docs/agent-turn
+// slashui agent-turn 0.1.0 https://slashui.dev/docs/agent-turn
 import {useCapabilities, useExit, useHints, useTheme, type Command} from '@slashtui/core';
 import {useEffect, useState} from 'react';
 import {Box} from '../ui/box.js';

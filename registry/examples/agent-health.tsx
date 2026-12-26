@@ -1,4 +1,4 @@
-// slashtui agent-health-demo 0.1.0 https://slashui.dev/docs/agent-health
+// slashui agent-health-demo 0.1.0 https://slashui.dev/docs/agent-health
 import {noise} from '@slashtui/core';
 import {AgentHealth, type AgentHealthProps, type AgentStats} from '../ui/agent-health.js';
 

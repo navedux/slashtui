@@ -9,10 +9,7 @@ import {slash} from '../packages/core/dist/src/index.js';
 
 const root = join(import.meta.dirname, '..');
 const [width, height, pad] = [8, 17, 20];
-const windows = {
-  dark: {ground: '#181716', ink: '#E9E7E5', line: '#383634'},
-  light: {ground: '#FFFFFF', ink: '#1F1D1B', line: '#DEDCDA'},
-};
+const windows = Object.fromEntries(['dark', 'light'].map(side => [side, {ground: slash.window[side].background, ink: slash.window[side].text, line: {dark: '#2B2B2B', light: '#DEDEDB'}[side]}]));
 
 /** Lines are drawn and not typed, so they close in every font. */
 const lines = {
@@ -22,6 +19,16 @@ const lines = {
   '╮': (x, y) => `M${x} ${y + height / 2}q4 0 4 4v${height / 2 - 4}`,
   '╰': (x, y) => `M${x + width / 2} ${y}v${height / 2 - 4}q0 4 4 4`,
   '╯': (x, y) => `M${x + width / 2} ${y}v${height / 2 - 4}q0 4-4 4`,
+};
+
+/** Signs that look different in every font: the ends of a button and the boxes of a list. */
+const box = (x, y) => `M${x - 0.5} ${y + 4}h9v9h-9z`;
+const signs = {
+  '◢': (x, y, color) => `<path fill="${color}" d="M${x + width} ${y}v${height}h${-width}z"/>`,
+  '◤': (x, y, color) => `<path fill="${color}" d="M${x} ${y}h${width}l${-width} ${height}z"/>`,
+  '☐': (x, y, color) => `<path fill="none" stroke="${color}" d="${box(x, y)}"/>`,
+  '▣': (x, y, color) => `<path fill="none" stroke="${color}" d="${box(x, y)}"/><path fill="${color}" d="M${x + 2} ${y + 6.5}h4v4h-4z"/>`,
+  '☒': (x, y, color) => `<path fill="none" stroke="${color}" d="${box(x, y)}m2 4.5l2 2.5 3.5-5"/>`,
 };
 
 function draw(rows, appearance) {
@@ -44,7 +51,8 @@ function draw(rows, appearance) {
         else bands.push({x, y, width: cells.length * step, fill});
       }
       const style = `fill="${color}"${/(?:^| )bold/.test(look) ? ' font-weight="700"' : ''}`;
-      if (tag === 'i') words.push(`<text x="${x + step / 2}" y="${y + 13}" text-anchor="middle" ${style}>${text}</text>`);
+      if (signs[text]) words.push(signs[text](x, y, color));
+      else if (tag === 'i') words.push(`<text x="${x + step / 2}" y="${y + 13}" text-anchor="middle" ${style}>${text}</text>`);
       else {
         for (const [at, cell] of cells.entries()) if (lines[cell]) frames.set(color, (frames.get(color) ?? '') + lines[cell](x + at * width, y));
         const typed = cells.map(cell => (/[\u2500-\u257f]/.test(cell) ? ' ' : cell)).join('');
@@ -72,8 +80,8 @@ ${words.join('\n')}
 
 const {values} = parseArgs({options: {out: {type: 'string', default: join(root, 'apps/docs/site')}}});
 const folder = mkdtempSync(join(tmpdir(), 'slashtui-look-'));
-execFileSync('node', [join(root, 'scripts/clips.mjs'), '--job', 'looks', '--out', folder], {stdio: 'ignore'});
-const rows = JSON.parse(readFileSync(join(folder, 'looks-80.json'), 'utf8')).looks['slash rounded comfortable'];
+execFileSync('node', [join(root, 'scripts/clips.mjs'), 'agent-turn', '--out', folder], {stdio: 'ignore'});
+const rows = JSON.parse(readFileSync(join(folder, 'agent-turn.json'), 'utf8')).normal.screen;
 // The same room above the first row as under the last one
 const first = rows.findIndex(Boolean);
 for (const appearance of ['dark', 'light']) writeFileSync(join(values.out, `readme-${appearance}.svg`), draw(rows.slice(first), appearance));

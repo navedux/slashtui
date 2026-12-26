@@ -1,151 +1,205 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="680" height="414" viewBox="0 0 680 414" role="img" aria-label="An agent asks before it edits a file">
-<rect x=".5" y=".5" width="679" height="413" rx="10" fill="#181716" stroke="#383634"/>
-<rect x="36" y="207" width="592" height="17" fill="#472020"/>
-<rect x="36" y="224" width="592" height="17" fill="#173523"/>
-<rect x="36" y="258" width="592" height="17" fill="#472020"/>
-<rect x="36" y="275" width="592" height="17" fill="#173523"/>
-<g fill="none" stroke-width="1.2"><path stroke="#FC9E47" d="M24 207v-4.5q0-4 4-4M220 198.5h8M228 198.5h8M236 198.5h8M244 198.5h8M252 198.5h8M260 198.5h8M268 198.5h8M276 198.5h8M284 198.5h8M292 198.5h8M300 198.5h8M308 198.5h8M316 198.5h8M324 198.5h8M332 198.5h8M340 198.5h8M348 198.5h8M356 198.5h8M364 198.5h8M372 198.5h8M380 198.5h8M388 198.5h8M396 198.5h8M404 198.5h8M412 198.5h8M420 198.5h8M428 198.5h8M436 198.5h8M444 198.5h8M452 198.5h8M460 198.5h8M468 198.5h8M476 198.5h8M484 198.5h8M492 198.5h8M500 198.5h8M508 198.5h8M516 198.5h8M524 198.5h8M532 198.5h8M540 198.5h8M548 198.5h8M556 198.5h8M564 198.5h8M572 198.5h8M636 198.5q4 0 4 4v4.5M24 207v17M640 207v17M24 224v17M640 224v17M24 241v17M640 241v17M24 258v17M640 258v17M24 275v17M640 275v17M24 292v17M640 292v17M24 309v17M640 309v17M24 326v17M640 326v17M24 343v17M640 343v17M24 360v4.5q0 4 4 4M28 368.5h8M36 368.5h8M44 368.5h8M52 368.5h8M60 368.5h8M68 368.5h8M76 368.5h8M84 368.5h8M92 368.5h8M100 368.5h8M108 368.5h8M116 368.5h8M124 368.5h8M132 368.5h8M140 368.5h8M148 368.5h8M156 368.5h8M164 368.5h8M172 368.5h8M180 368.5h8M188 368.5h8M196 368.5h8M204 368.5h8M212 368.5h8M220 368.5h8M228 368.5h8M236 368.5h8M244 368.5h8M252 368.5h8M260 368.5h8M268 368.5h8M276 368.5h8M284 368.5h8M292 368.5h8M300 368.5h8M308 368.5h8M316 368.5h8M324 368.5h8M332 368.5h8M340 368.5h8M348 368.5h8M356 368.5h8M364 368.5h8M372 368.5h8M380 368.5h8M388 368.5h8M396 368.5h8M404 368.5h8M412 368.5h8M420 368.5h8M428 368.5h8M436 368.5h8M444 368.5h8M452 368.5h8M460 368.5h8M468 368.5h8M476 368.5h8M484 368.5h8M492 368.5h8M500 368.5h8M508 368.5h8M516 368.5h8M524 368.5h8M532 368.5h8M540 368.5h8M548 368.5h8M556 368.5h8M564 368.5h8M572 368.5h8M580 368.5h8M588 368.5h8M596 368.5h8M604 368.5h8M612 368.5h8M620 368.5h8M628 368.5h8M640 360v4.5q0 4-4 4"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="584" viewBox="0 0 680 584" role="img" aria-label="An agent asks before it edits a file">
+<rect x=".5" y=".5" width="679" height="583" rx="10" fill="#0A0A0A" stroke="#2B2B2B"/>
+<rect x="36" y="377" width="592" height="17" fill="#3E1D1A"/>
+<rect x="36" y="394" width="592" height="17" fill="#22301C"/>
+<rect x="36" y="428" width="592" height="17" fill="#3E1D1A"/>
+<rect x="36" y="445" width="592" height="17" fill="#22301C"/>
+<rect x="44" y="513" width="72" height="17" fill="#FFD21F"/>
+<rect x="132" y="513" width="64" height="17" fill="#2B2B2B"/>
+<rect x="212" y="513" width="128" height="17" fill="#2B2B2B"/>
+<rect x="356" y="513" width="248" height="17" fill="#2B2B2B"/>
+<g fill="none" stroke-width="1.2"></g>
 <g font-family="Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="13.28">
-<text x="36" y="33" textLength="40" fill="#E9E7E5">Found</text>
-<text x="84" y="33" textLength="24" fill="#E9E7E5">it.</text>
-<text x="116" y="33" textLength="32" fill="#E9E7E5">When</text>
-<text x="156" y="33" textLength="24" fill="#E9E7E5">the</text>
-<text x="188" y="33" textLength="56" fill="#E9E7E5">network</text>
-<text x="252" y="33" textLength="16" fill="#E9E7E5">is</text>
-<text x="276" y="33" textLength="40" fill="#E9E7E5">slow,</text>
-<text x="324" y="33" textLength="64" fill="#72D0D0">charge()</text>
-<text x="396" y="33" textLength="40" fill="#E9E7E5">calls</text>
-<text x="444" y="33" textLength="48" fill="#E9E7E5">itself</text>
-<text x="500" y="33" textLength="40" fill="#E9E7E5">again</text>
-<text x="548" y="33" textLength="24" fill="#E9E7E5">and</text>
-<text x="580" y="33" textLength="40" fill="#E9E7E5">never</text>
-<text x="36" y="50" textLength="48" fill="#E9E7E5">counts</text>
-<text x="92" y="50" textLength="24" fill="#E9E7E5">the</text>
-<text x="124" y="50" textLength="48" fill="#E9E7E5">tries,</text>
-<text x="180" y="50" textLength="16" fill="#E9E7E5">so</text>
-<text x="204" y="50" textLength="24" fill="#E9E7E5">one</text>
-<text x="236" y="50" textLength="32" fill="#E9E7E5">slow</text>
-<text x="276" y="50" textLength="40" fill="#E9E7E5">reply</text>
-<text x="324" y="50" textLength="24" fill="#E9E7E5">can</text>
-<text x="356" y="50" textLength="32" fill="#E9E7E5">loop</text>
-<text x="396" y="50" textLength="40" fill="#E9E7E5">until</text>
-<text x="444" y="50" textLength="24" fill="#E9E7E5">the</text>
-<text x="476" y="50" textLength="32" fill="#E9E7E5">test</text>
-<text x="516" y="50" textLength="40" fill="#E9E7E5">times</text>
-<text x="564" y="50" textLength="32" fill="#E9E7E5">out.</text>
-<text x="604" y="50" textLength="24" fill="#E9E7E5">I'd</text>
-<text x="36" y="67" textLength="32" fill="#E9E7E5">stop</text>
-<text x="76" y="67" textLength="40" fill="#E9E7E5">after</text>
-<text x="124" y="67" textLength="24" fill="#E9E7E5">one</text>
-<text x="156" y="67" textLength="48" fill="#E9E7E5">retry:</text>
-<text x="36" y="101" textLength="32" fill="#E9E7E5">Plan</text>
-<text x="24" y="118" text-anchor="middle" fill="#63D18F">✓</text>
-<text x="36" y="118" textLength="32" fill="#A4A4A4">Read</text>
-<text x="76" y="118" textLength="24" fill="#A4A4A4">the</text>
-<text x="108" y="118" textLength="32" fill="#A4A4A4">test</text>
-<text x="148" y="118" textLength="24" fill="#A4A4A4">and</text>
-<text x="180" y="118" textLength="24" fill="#A4A4A4">the</text>
-<text x="212" y="118" textLength="32" fill="#A4A4A4">code</text>
-<text x="24" y="135" text-anchor="middle" fill="#E9E7E5">●</text>
-<text x="36" y="135" textLength="32" fill="#E9E7E5" font-weight="700">Stop</text>
-<text x="76" y="135" textLength="40" fill="#E9E7E5" font-weight="700">after</text>
-<text x="124" y="135" textLength="24" fill="#E9E7E5" font-weight="700">one</text>
-<text x="156" y="135" textLength="40" fill="#E9E7E5" font-weight="700">retry</text>
-<text x="24" y="152" text-anchor="middle" fill="#A4A4A4">○</text>
-<text x="36" y="152" textLength="24" fill="#A4A4A4">Run</text>
-<text x="68" y="152" textLength="24" fill="#A4A4A4">the</text>
-<text x="100" y="152" textLength="32" fill="#A4A4A4">test</text>
-<text x="140" y="152" textLength="48" fill="#A4A4A4">twenty</text>
-<text x="196" y="152" textLength="40" fill="#A4A4A4">times</text>
-<text x="24" y="169" text-anchor="middle" fill="#A4A4A4">○</text>
-<text x="36" y="169" textLength="24" fill="#A4A4A4">Put</text>
-<text x="68" y="169" textLength="16" fill="#A4A4A4">it</text>
-<text x="92" y="169" textLength="16" fill="#A4A4A4">on</text>
-<text x="116" y="169" textLength="32" fill="#A4A4A4">main</text>
-<text x="36" y="203" textLength="32" fill="#E9E7E5">Edit</text>
-<text x="76" y="203" textLength="136" fill="#E9E7E5">src/pay/charge.ts</text>
-<text x="588" y="203" textLength="16" fill="#63D18F">+2</text>
-<text x="612" y="203" textLength="16" fill="#F97676">-2</text>
-<text x="52" y="220" textLength="8" fill="#A4A4A4">1</text>
-<text x="68" y="220" textLength="8" fill="#F97676">-</text>
-<text x="84" y="220" textLength="48" fill="#CDA4EC">export</text>
-<text x="140" y="220" textLength="40" fill="#CDA4EC">async</text>
-<text x="188" y="220" textLength="64" fill="#CDA4EC">function</text>
-<text x="260" y="220" textLength="48" fill="#8CBAF7">charge</text>
-<text x="308" y="220" textLength="48" fill="#EDEDED">(cart)</text>
-<text x="364" y="220" textLength="8" fill="#EDEDED">{</text>
-<text x="52" y="237" textLength="8" fill="#A4A4A4">1</text>
-<text x="68" y="237" textLength="8" fill="#63D18F">+</text>
-<text x="84" y="237" textLength="48" fill="#CDA4EC">export</text>
-<text x="140" y="237" textLength="40" fill="#CDA4EC">async</text>
-<text x="188" y="237" textLength="64" fill="#CDA4EC">function</text>
-<text x="260" y="237" textLength="48" fill="#8CBAF7">charge</text>
-<text x="308" y="237" textLength="48" fill="#EDEDED">(cart,</text>
-<text x="364" y="237" textLength="40" fill="#EDEDED">tries</text>
-<text x="412" y="237" textLength="8" fill="#EDEDED">=</text>
-<text x="428" y="237" textLength="16" fill="#EDEDED">1)</text>
-<text x="452" y="237" textLength="8" fill="#EDEDED">{</text>
-<text x="52" y="254" textLength="8" fill="#808080">2</text>
-<text x="100" y="254" textLength="40" fill="#CDA4EC">const</text>
-<text x="148" y="254" textLength="24" fill="#E9E7E5">res</text>
-<text x="180" y="254" textLength="8" fill="#E9E7E5">=</text>
-<text x="196" y="254" textLength="40" fill="#CDA4EC">await</text>
-<text x="244" y="254" textLength="32" fill="#8CBAF7">post</text>
-<text x="276" y="254" textLength="8" fill="#E9E7E5">(</text>
-<text x="284" y="254" textLength="48" fill="#72D0D0">'/pay'</text>
-<text x="332" y="254" textLength="8" fill="#E9E7E5">,</text>
-<text x="348" y="254" textLength="48" fill="#E9E7E5">cart);</text>
-<text x="52" y="271" textLength="8" fill="#A4A4A4">3</text>
-<text x="68" y="271" textLength="8" fill="#F97676">-</text>
-<text x="100" y="271" textLength="16" fill="#CDA4EC">if</text>
-<text x="124" y="271" textLength="72" fill="#EDEDED">(!res.ok)</text>
-<text x="204" y="271" textLength="48" fill="#CDA4EC">return</text>
-<text x="260" y="271" textLength="48" fill="#8CBAF7">charge</text>
-<text x="308" y="271" textLength="56" fill="#EDEDED">(cart);</text>
-<text x="52" y="288" textLength="8" fill="#A4A4A4">3</text>
-<text x="68" y="288" textLength="8" fill="#63D18F">+</text>
-<text x="100" y="288" textLength="16" fill="#CDA4EC">if</text>
-<text x="124" y="288" textLength="64" fill="#EDEDED">(!res.ok</text>
-<text x="196" y="288" textLength="16" fill="#EDEDED">&amp;&amp;</text>
-<text x="220" y="288" textLength="40" fill="#EDEDED">tries</text>
-<text x="268" y="288" textLength="8" fill="#EDEDED">&gt;</text>
-<text x="284" y="288" textLength="16" fill="#EDEDED">0)</text>
-<text x="308" y="288" textLength="48" fill="#CDA4EC">return</text>
-<text x="364" y="288" textLength="48" fill="#8CBAF7">charge</text>
-<text x="412" y="288" textLength="48" fill="#EDEDED">(cart,</text>
-<text x="468" y="288" textLength="40" fill="#EDEDED">tries</text>
-<text x="516" y="288" textLength="8" fill="#EDEDED">-</text>
-<text x="532" y="288" textLength="24" fill="#EDEDED">1);</text>
-<text x="52" y="305" textLength="8" fill="#808080">4</text>
-<text x="100" y="305" textLength="48" fill="#CDA4EC">return</text>
-<text x="156" y="305" textLength="32" fill="#E9E7E5">res.</text>
-<text x="188" y="305" textLength="32" fill="#8CBAF7">json</text>
-<text x="220" y="305" textLength="24" fill="#E9E7E5">();</text>
-<text x="52" y="322" textLength="8" fill="#808080">5</text>
-<text x="84" y="322" textLength="8" fill="#E9E7E5">}</text>
-<text x="40" y="356" text-anchor="middle" fill="#FC9E47" font-weight="700">❯</text>
-<text x="52" y="356" textLength="56" fill="#FC9E47" font-weight="700">Approve</text>
-<text x="148" y="356" textLength="48" fill="#E9E7E5">Reject</text>
-<text x="236" y="356" textLength="32" fill="#E9E7E5">Open</text>
-<text x="276" y="356" textLength="16" fill="#E9E7E5">in</text>
-<text x="300" y="356" textLength="48" fill="#E9E7E5">editor</text>
-<text x="388" y="356" textLength="48" fill="#E9E7E5">Always</text>
-<text x="444" y="356" textLength="40" fill="#E9E7E5">allow</text>
-<text x="492" y="356" textLength="40" fill="#E9E7E5">edits</text>
-<text x="540" y="356" textLength="16" fill="#E9E7E5">in</text>
-<text x="564" y="356" textLength="56" fill="#E9E7E5">src/pay</text>
-<text x="40" y="390" text-anchor="middle" fill="#E9E7E5">←</text>
-<text x="48" y="390" text-anchor="middle" fill="#E9E7E5">→</text>
-<text x="60" y="390" textLength="48" fill="#A4A4A4">choose</text>
-<text x="136" y="390" text-anchor="middle" fill="#E9E7E5">↵</text>
-<text x="148" y="390" textLength="56" fill="#A4A4A4">confirm</text>
-<text x="228" y="390" textLength="24" fill="#E9E7E5">esc</text>
-<text x="260" y="390" textLength="48" fill="#A4A4A4">reject</text>
-<text x="332" y="390" textLength="8" fill="#E9E7E5">?</text>
-<text x="348" y="390" textLength="32" fill="#A4A4A4">more</text>
-<text x="468" y="390" textLength="56" fill="#A4A4A4">atlas-2</text>
-<text x="536" y="390" text-anchor="middle" fill="#808080">·</text>
-<text x="548" y="390" textLength="16" fill="#A4A4A4">6%</text>
-<text x="572" y="390" textLength="56" fill="#A4A4A4">context</text>
+<text x="24" y="33" text-anchor="middle" fill="#A4A4A0">❯</text>
+<text x="36" y="33" textLength="24" fill="#F4F4F2" font-weight="700">The</text>
+<text x="68" y="33" textLength="56" fill="#F4F4F2" font-weight="700">payment</text>
+<text x="132" y="33" textLength="32" fill="#F4F4F2" font-weight="700">test</text>
+<text x="172" y="33" textLength="40" fill="#F4F4F2" font-weight="700">fails</text>
+<text x="220" y="33" textLength="40" fill="#F4F4F2" font-weight="700">about</text>
+<text x="268" y="33" textLength="24" fill="#F4F4F2" font-weight="700">one</text>
+<text x="300" y="33" textLength="32" fill="#F4F4F2" font-weight="700">time</text>
+<text x="340" y="33" textLength="16" fill="#F4F4F2" font-weight="700">in</text>
+<text x="364" y="33" textLength="40" fill="#F4F4F2" font-weight="700">five.</text>
+<text x="412" y="33" textLength="32" fill="#F4F4F2" font-weight="700">Find</text>
+<text x="452" y="33" textLength="24" fill="#F4F4F2" font-weight="700">out</text>
+<text x="484" y="33" textLength="32" fill="#F4F4F2" font-weight="700">why.</text>
+<text x="36" y="67" textLength="32" fill="#F4F4F2">I'll</text>
+<text x="76" y="67" textLength="32" fill="#F4F4F2">read</text>
+<text x="116" y="67" textLength="24" fill="#F4F4F2">the</text>
+<text x="148" y="67" textLength="32" fill="#F4F4F2">test</text>
+<text x="188" y="67" textLength="48" fill="#F4F4F2">first,</text>
+<text x="244" y="67" textLength="32" fill="#F4F4F2">then</text>
+<text x="284" y="67" textLength="24" fill="#F4F4F2">the</text>
+<text x="316" y="67" textLength="32" fill="#F4F4F2">code</text>
+<text x="356" y="67" textLength="16" fill="#F4F4F2">it</text>
+<text x="380" y="67" textLength="48" fill="#F4F4F2">calls.</text>
+<text x="24" y="101" text-anchor="middle" fill="#8FC46F">✓</text>
+<text x="36" y="101" textLength="32" fill="#A4A4A0">Read</text>
+<text x="84" y="101" textLength="152" fill="#F4F4F2">test/charge.test.ts</text>
+<text x="596" y="101" textLength="32" fill="#A4A4A0">12ms</text>
+<text x="24" y="118" text-anchor="middle" fill="#8FC46F">✓</text>
+<text x="36" y="118" textLength="32" fill="#A4A4A0">Read</text>
+<text x="84" y="118" textLength="136" fill="#F4F4F2">src/pay/charge.ts</text>
+<text x="604" y="118" textLength="24" fill="#A4A4A0">9ms</text>
+<text x="24" y="135" text-anchor="middle" fill="#F97676">✗</text>
+<text x="36" y="135" textLength="24" fill="#A4A4A0">Run</text>
+<text x="84" y="135" textLength="32" fill="#F4F4F2">pnpm</text>
+<text x="124" y="135" textLength="32" fill="#F4F4F2">test</text>
+<text x="164" y="135" textLength="48" fill="#F4F4F2">charge</text>
+<text x="220" y="135" textLength="64" fill="#F4F4F2">--repeat</text>
+<text x="292" y="135" textLength="16" fill="#F4F4F2">20</text>
+<text x="596" y="135" textLength="32" fill="#A4A4A0">6.1s</text>
+<text x="84" y="152" textLength="8" fill="#A4A4A0">4</text>
+<text x="100" y="152" textLength="16" fill="#A4A4A0">of</text>
+<text x="124" y="152" textLength="16" fill="#A4A4A0">20</text>
+<text x="148" y="152" textLength="56" fill="#A4A4A0">failed.</text>
+<text x="212" y="152" textLength="40" fill="#A4A4A0">Timed</text>
+<text x="260" y="152" textLength="24" fill="#A4A4A0">out</text>
+<text x="292" y="152" textLength="40" fill="#A4A4A0">after</text>
+<text x="340" y="152" textLength="32" fill="#A4A4A0">5000</text>
+<text x="380" y="152" textLength="24" fill="#A4A4A0">ms.</text>
+<text x="36" y="186" textLength="40" fill="#F4F4F2">Found</text>
+<text x="84" y="186" textLength="24" fill="#F4F4F2">it.</text>
+<text x="116" y="186" textLength="32" fill="#F4F4F2">When</text>
+<text x="156" y="186" textLength="24" fill="#F4F4F2">the</text>
+<text x="188" y="186" textLength="56" fill="#F4F4F2">network</text>
+<text x="252" y="186" textLength="16" fill="#F4F4F2">is</text>
+<text x="276" y="186" textLength="40" fill="#F4F4F2">slow,</text>
+<text x="324" y="186" textLength="64" fill="#D9C27A">charge()</text>
+<text x="396" y="186" textLength="40" fill="#F4F4F2">calls</text>
+<text x="444" y="186" textLength="48" fill="#F4F4F2">itself</text>
+<text x="500" y="186" textLength="40" fill="#F4F4F2">again</text>
+<text x="548" y="186" textLength="24" fill="#F4F4F2">and</text>
+<text x="580" y="186" textLength="40" fill="#F4F4F2">never</text>
+<text x="36" y="203" textLength="48" fill="#F4F4F2">counts</text>
+<text x="92" y="203" textLength="24" fill="#F4F4F2">the</text>
+<text x="124" y="203" textLength="48" fill="#F4F4F2">tries,</text>
+<text x="180" y="203" textLength="16" fill="#F4F4F2">so</text>
+<text x="204" y="203" textLength="24" fill="#F4F4F2">one</text>
+<text x="236" y="203" textLength="32" fill="#F4F4F2">slow</text>
+<text x="276" y="203" textLength="40" fill="#F4F4F2">reply</text>
+<text x="324" y="203" textLength="24" fill="#F4F4F2">can</text>
+<text x="356" y="203" textLength="32" fill="#F4F4F2">loop</text>
+<text x="396" y="203" textLength="40" fill="#F4F4F2">until</text>
+<text x="444" y="203" textLength="24" fill="#F4F4F2">the</text>
+<text x="476" y="203" textLength="32" fill="#F4F4F2">test</text>
+<text x="516" y="203" textLength="40" fill="#F4F4F2">times</text>
+<text x="564" y="203" textLength="32" fill="#F4F4F2">out.</text>
+<text x="604" y="203" textLength="24" fill="#F4F4F2">I'd</text>
+<text x="36" y="220" textLength="32" fill="#F4F4F2">stop</text>
+<text x="76" y="220" textLength="40" fill="#F4F4F2">after</text>
+<text x="124" y="220" textLength="24" fill="#F4F4F2">one</text>
+<text x="156" y="220" textLength="48" fill="#F4F4F2">retry:</text>
+<text x="36" y="254" textLength="32" fill="#F4F4F2" font-weight="700">Plan</text>
+<text x="84" y="254" textLength="8" fill="#A4A4A0">3</text>
+<text x="100" y="254" textLength="32" fill="#A4A4A0">left</text>
+<path fill="none" stroke="#A4A4A0" d="M19.5 262h9v9h-9zm2 4.5l2 2.5 3.5-5"/>
+<text x="36" y="271" textLength="32" fill="#A4A4A0">Read</text>
+<text x="76" y="271" textLength="24" fill="#A4A4A0">the</text>
+<text x="108" y="271" textLength="32" fill="#A4A4A0">test</text>
+<text x="148" y="271" textLength="24" fill="#A4A4A0">and</text>
+<text x="180" y="271" textLength="24" fill="#A4A4A0">the</text>
+<text x="212" y="271" textLength="32" fill="#A4A4A0">code</text>
+<path fill="none" stroke="#FFD21F" d="M19.5 279h9v9h-9z"/><path fill="#FFD21F" d="M22 281.5h4v4h-4z"/>
+<text x="36" y="288" textLength="32" fill="#F4F4F2" font-weight="700">Stop</text>
+<text x="76" y="288" textLength="40" fill="#F4F4F2" font-weight="700">after</text>
+<text x="124" y="288" textLength="24" fill="#F4F4F2" font-weight="700">one</text>
+<text x="156" y="288" textLength="40" fill="#F4F4F2" font-weight="700">retry</text>
+<path fill="none" stroke="#A4A4A0" d="M19.5 296h9v9h-9z"/>
+<text x="36" y="305" textLength="24" fill="#A4A4A0">Run</text>
+<text x="68" y="305" textLength="24" fill="#A4A4A0">the</text>
+<text x="100" y="305" textLength="32" fill="#A4A4A0">test</text>
+<text x="140" y="305" textLength="48" fill="#A4A4A0">twenty</text>
+<text x="196" y="305" textLength="40" fill="#A4A4A0">times</text>
+<path fill="none" stroke="#A4A4A0" d="M19.5 313h9v9h-9z"/>
+<text x="36" y="322" textLength="24" fill="#A4A4A0">Put</text>
+<text x="68" y="322" textLength="16" fill="#A4A4A0">it</text>
+<text x="92" y="322" textLength="16" fill="#A4A4A0">on</text>
+<text x="116" y="322" textLength="32" fill="#A4A4A0">main</text>
+<text x="36" y="356" textLength="32" fill="#F4F4F2" font-weight="700">Edit</text>
+<text x="76" y="356" textLength="136" fill="#F4F4F2" font-weight="700">src/pay/charge.ts</text>
+<text x="588" y="356" textLength="16" fill="#8FC46F">+2</text>
+<text x="612" y="356" textLength="16" fill="#F97676">-2</text>
+<text x="52" y="390" textLength="8" fill="#A4A4A0">1</text>
+<text x="68" y="390" textLength="8" fill="#F97676">-</text>
+<text x="84" y="390" textLength="48" fill="#D9C27A">export</text>
+<text x="140" y="390" textLength="40" fill="#D9C27A">async</text>
+<text x="188" y="390" textLength="64" fill="#D9C27A">function</text>
+<text x="260" y="390" textLength="96" fill="#EDEDED">charge(cart)</text>
+<text x="364" y="390" textLength="8" fill="#EDEDED">{</text>
+<text x="52" y="407" textLength="8" fill="#A4A4A0">1</text>
+<text x="68" y="407" textLength="8" fill="#8FC46F">+</text>
+<text x="84" y="407" textLength="48" fill="#D9C27A">export</text>
+<text x="140" y="407" textLength="40" fill="#D9C27A">async</text>
+<text x="188" y="407" textLength="64" fill="#D9C27A">function</text>
+<text x="260" y="407" textLength="96" fill="#EDEDED">charge(cart,</text>
+<text x="364" y="407" textLength="40" fill="#EDEDED">tries</text>
+<text x="412" y="407" textLength="8" fill="#EDEDED">=</text>
+<text x="428" y="407" textLength="16" fill="#EDEDED">1)</text>
+<text x="452" y="407" textLength="8" fill="#EDEDED">{</text>
+<text x="52" y="424" textLength="8" fill="#808080">2</text>
+<text x="100" y="424" textLength="40" fill="#D9C27A">const</text>
+<text x="148" y="424" textLength="24" fill="#F4F4F2">res</text>
+<text x="180" y="424" textLength="8" fill="#F4F4F2">=</text>
+<text x="196" y="424" textLength="40" fill="#D9C27A">await</text>
+<text x="244" y="424" textLength="40" fill="#F4F4F2">post(</text>
+<text x="284" y="424" textLength="48" fill="#A9C79A">'/pay'</text>
+<text x="332" y="424" textLength="8" fill="#F4F4F2">,</text>
+<text x="348" y="424" textLength="48" fill="#F4F4F2">cart);</text>
+<text x="52" y="441" textLength="8" fill="#A4A4A0">3</text>
+<text x="68" y="441" textLength="8" fill="#F97676">-</text>
+<text x="100" y="441" textLength="16" fill="#D9C27A">if</text>
+<text x="124" y="441" textLength="72" fill="#EDEDED">(!res.ok)</text>
+<text x="204" y="441" textLength="48" fill="#D9C27A">return</text>
+<text x="260" y="441" textLength="104" fill="#EDEDED">charge(cart);</text>
+<text x="52" y="458" textLength="8" fill="#A4A4A0">3</text>
+<text x="68" y="458" textLength="8" fill="#8FC46F">+</text>
+<text x="100" y="458" textLength="16" fill="#D9C27A">if</text>
+<text x="124" y="458" textLength="64" fill="#EDEDED">(!res.ok</text>
+<text x="196" y="458" textLength="16" fill="#EDEDED">&amp;&amp;</text>
+<text x="220" y="458" textLength="40" fill="#EDEDED">tries</text>
+<text x="268" y="458" textLength="8" fill="#EDEDED">&gt;</text>
+<text x="284" y="458" textLength="16" fill="#EDEDED">0)</text>
+<text x="308" y="458" textLength="48" fill="#D9C27A">return</text>
+<text x="364" y="458" textLength="96" fill="#EDEDED">charge(cart,</text>
+<text x="468" y="458" textLength="40" fill="#EDEDED">tries</text>
+<text x="516" y="458" textLength="8" fill="#EDEDED">-</text>
+<text x="532" y="458" textLength="24" fill="#EDEDED">1);</text>
+<text x="52" y="475" textLength="8" fill="#808080">4</text>
+<text x="100" y="475" textLength="48" fill="#D9C27A">return</text>
+<text x="156" y="475" textLength="88" fill="#F4F4F2">res.json();</text>
+<text x="52" y="492" textLength="8" fill="#808080">5</text>
+<text x="84" y="492" textLength="8" fill="#F4F4F2">}</text>
+<path fill="#FFD21F" d="M44 513v17h-8z"/>
+<text x="52" y="526" textLength="56" fill="#101010" font-weight="700">Approve</text>
+<path fill="#FFD21F" d="M116 513h8l-8 17z"/>
+<path fill="#2B2B2B" d="M132 513v17h-8z"/>
+<text x="140" y="526" textLength="48" fill="#EDEDED">Reject</text>
+<path fill="#2B2B2B" d="M196 513h8l-8 17z"/>
+<path fill="#2B2B2B" d="M212 513v17h-8z"/>
+<text x="220" y="526" textLength="32" fill="#EDEDED">Open</text>
+<text x="260" y="526" textLength="16" fill="#EDEDED">in</text>
+<text x="284" y="526" textLength="48" fill="#EDEDED">editor</text>
+<path fill="#2B2B2B" d="M340 513h8l-8 17z"/>
+<path fill="#2B2B2B" d="M356 513v17h-8z"/>
+<text x="364" y="526" textLength="48" fill="#EDEDED">Always</text>
+<text x="420" y="526" textLength="40" fill="#EDEDED">allow</text>
+<text x="468" y="526" textLength="40" fill="#EDEDED">edits</text>
+<text x="516" y="526" textLength="16" fill="#EDEDED">in</text>
+<text x="540" y="526" textLength="56" fill="#EDEDED">src/pay</text>
+<path fill="#2B2B2B" d="M604 513h8l-8 17z"/>
+<text x="40" y="560" text-anchor="middle" fill="#F4F4F2">←</text>
+<text x="48" y="560" text-anchor="middle" fill="#F4F4F2">→</text>
+<text x="60" y="560" textLength="48" fill="#A4A4A0">choose</text>
+<text x="136" y="560" text-anchor="middle" fill="#F4F4F2">↵</text>
+<text x="148" y="560" textLength="56" fill="#A4A4A0">confirm</text>
+<text x="228" y="560" textLength="24" fill="#F4F4F2">esc</text>
+<text x="260" y="560" textLength="48" fill="#A4A4A0">reject</text>
+<text x="332" y="560" textLength="8" fill="#F4F4F2">?</text>
+<text x="348" y="560" textLength="32" fill="#A4A4A0">more</text>
+<text x="468" y="560" textLength="56" fill="#A4A4A0">atlas-2</text>
+<text x="536" y="560" text-anchor="middle" fill="#808080">·</text>
+<text x="548" y="560" textLength="16" fill="#A4A4A0">6%</text>
+<text x="572" y="560" textLength="56" fill="#A4A4A0">context</text>
 </g>
 </svg>

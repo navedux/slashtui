@@ -1,4 +1,4 @@
-// slashtui theme slash 0.1.0 https://slashui.dev/docs/themes
+// slashui theme slash 0.1.0 https://slashui.dev/docs/themes
 import {defineTheme} from '@slashtui/core';
 
 /** One line per role: what it looks like with full colour, with 256, with 16, and with none. */

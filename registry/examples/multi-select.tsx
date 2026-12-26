@@ -1,4 +1,4 @@
-// slashtui multi-select-demo 0.1.0 https://slashui.dev/docs/multi-select
+// slashui multi-select-demo 0.1.0 https://slashui.dev/docs/multi-select
 import {useExit} from '@slashtui/core';
 import {MultiSelect, type MultiSelectProps} from '../ui/multi-select.js';
 

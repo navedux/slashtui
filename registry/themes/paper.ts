@@ -1,4 +1,4 @@
-// slashtui theme paper 0.1.0 https://slashui.dev/docs/themes
+// slashui theme paper 0.1.0 https://slashui.dev/docs/themes
 import {defineTheme} from '@slashtui/core';
 
 /** For a light window: black on white, and nothing louder. A dark terminal gets slash's dark colours. */

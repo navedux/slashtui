@@ -1,4 +1,4 @@
-// slashtui app-shell-demo 0.1.0 https://slashui.dev/docs/app-shell
+// slashui app-shell-demo 0.1.0 https://slashui.dev/docs/app-shell
 import {noise, useExit, useHints, useKeys} from '@slashtui/core';
 import {useState} from 'react';
 import {AppShell} from '../ui/app-shell.js';

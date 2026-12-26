@@ -29,7 +29,7 @@ const panel = {
     {
       path: 'panel.tsx',
       type: 'registry:file',
-      target: 'components/slashtui/panel.tsx',
+      target: 'components/slashui/panel.tsx',
       content: `import {Select} from './select.js';\n\nexport function Panel() {\n  return <Select label="Room" options={[{value: 'a', label: 'A'}]} />;\n}\n`,
     },
   ],
@@ -57,7 +57,7 @@ await check(async say => {
     said.push(stdout + stderr);
     return {code, text: stdout + stderr};
   };
-  const has = file => existsSync(join(project, 'components/slashtui', file));
+  const has = file => existsSync(join(project, 'components/slashui', file));
 
   const none = await add();
   if (none.code === 0 || !none.text.includes('LOCKED_KEY') || has('panel.tsx')) throw new Error(`Without a key it has to stop and name the setting:\n${none.text}`);

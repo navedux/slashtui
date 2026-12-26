@@ -1,4 +1,4 @@
-// slashtui thinking-indicator-demo 0.1.0 https://slashui.dev/docs/thinking-indicator
+// slashui thinking-indicator-demo 0.1.0 https://slashui.dev/docs/thinking-indicator
 import {useExit, useKeys} from '@slashtui/core';
 import {useState} from 'react';
 import {ThinkingIndicator, type ThinkingIndicatorProps} from '../ui/thinking-indicator.js';
