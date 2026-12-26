@@ -45,7 +45,7 @@ const asPresses = (step: Step): (number | KeyPress)[] => {
 function Round({play, live, onExit, onEscape, onEnd, children}: StageProps & {play: readonly Step[]; live: boolean; onEnd(): void}) {
   const around = useSession();
   const latest = useLatest({onExit, onEnd});
-  const [router] = useState(() => new Router());
+  const [router] = useState(() => new Router(around.drawNow));
   const [session] = useState((): Session => {
     const toasts = new Toasts();
     return {

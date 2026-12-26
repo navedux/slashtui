@@ -78,6 +78,8 @@ export class LiveArea {
   private redraw: Print[] | undefined;
   /** False while another program has the terminal. */
   private visible = false;
+  /** The first picture waits until everything in it has found its place. */
+  private held: 'nothing yet' | 'a picture' | undefined;
   /** The window changed, so nothing is drawn until we know what the terminal made of it. */
   private frozen = false;
   /** How long the window has kept its size: 0, `quietMs` or `unsureMs`. */
@@ -97,6 +99,17 @@ export class LiveArea {
     this.known = {columns, height, top: height - 1, lines: [], line: 0, cell: 0, above: 0};
     this.stdout = this.between(terminal);
     this.stderr = this.between(errors);
+  }
+
+  /** Keeps pictures back until `release()`. Text, or the cursor on its way back to the shell, doesn't wait either. */
+  hold(): void {
+    this.held = 'nothing yet';
+  }
+
+  release(): void {
+    const isDue = this.held === 'a picture';
+    this.held = undefined;
+    if (isDue) this.draw(this.frame);
   }
 
   /** The window has a new size. */
@@ -274,6 +287,10 @@ export class LiveArea {
       this.finishRedraw();
     } else if (this.redraw) {
       this.redraw.push({stream, text});
+    } else if (this.held === 'a picture' && (text === '' || !onlyCodes.test(text) || text.includes(showCursor))) {
+      // Ink writes nothing at the end of a flush, to hear when it's out. By then the picture is complete.
+      this.release();
+      return this.write(stream, data, rest);
     } else if (onlyCodes.test(text) && erases.test(text)) {
       // Ink also clears when the window changes. We are waiting for the terminal then, and erase it ourselves.
       if (!this.frozen) this.draw(undefined);
@@ -289,7 +306,8 @@ export class LiveArea {
     const last = parts.pop();
     this.waiting.push(...parts.filter(({text}) => !onlyCodes.test(text)));
     if (last) this.frame = this.read(last.text);
-    if (this.frozen) this.drawIfReady();
+    if (this.held) this.held = 'a picture';
+    else if (this.frozen) this.drawIfReady();
     else this.draw(this.frame);
   }
 

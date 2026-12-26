@@ -1,0 +1,63 @@
+import {Text} from 'ink';
+import {useState} from 'react';
+import {expect, test} from 'vitest';
+import {startApp} from '../src/app/render-app.js';
+import {useFocusable, useKeys} from '../src/keys/hooks.js';
+import {makeTerm} from '../src/testing/index.js';
+import {keys, open, wait} from './app.js';
+
+// A part finds out that it has the keys right after it was drawn for the first time.
+function Question({name, onDone}: {name: string; onDone?(): void}) {
+  const focus = useFocusable();
+  useKeys([{keys: ['enter'], command: 'done'}], () => onDone?.(), {focus});
+  return <Text>{name} {focus.focused ? 'has the keys' : 'waits'}</Text>;
+}
+function Two() {
+  const [next, setNext] = useState(false);
+  return next ? <Question key="b" name="b" /> : <Question key="a" name="a" onDone={() => setNext(true)} />;
+}
+
+test('the first picture of an app is the right one', async () => {
+  const app = await open(<Question name="a" />);
+  expect(app.rows()).toEqual(['a has the keys']);
+  expect(app.bytes()).not.toContain('waits');
+  await app.stop();
+});
+
+test('the next question looks right at once, and not one picture later', {retry: 3}, async () => {
+  const term = makeTerm(80, 24);
+  const at: Record<string, number> = {};
+  const {write} = term.stdout;
+  term.stdout.write = ((data: string, ...rest: []) => {
+    for (const text of ['b waits', 'b has the keys']) if (data.includes(text)) at[text] ??= performance.now();
+    return write(data, ...rest);
+  }) as typeof write;
+  const app = startApp(<Two />, {stdout: term.stdout, stderr: term.stdout, stdin: term.stdin, env: {SLASHTUI_THEME: 'dark'}});
+  await wait(100);
+  await term.type(keys.enter);
+  expect(at['b has the keys']! - (at['b waits'] ?? at['b has the keys']!)).toBeLessThan(15);
+  app.unmount();
+  await app.waitUntilExit();
+});
+
+test('an app that ends before its first picture still says what it had to say, and gives the cursor back', async () => {
+  const term = makeTerm(80, 24);
+  const app = startApp(<Text>that was all</Text>, {stdout: term.stdout, stderr: term.stdout, stdin: term.stdin, env: {SLASHTUI_THEME: 'dark'}});
+  app.unmount();
+  await app.waitUntilExit();
+  await term.settle();
+  expect(term.text()).toContain('that was all');
+  expect(term.bytes().lastIndexOf('\x1b[?25h')).toBeGreaterThan(term.bytes().lastIndexOf('\x1b[?25l'));
+});
+
+test('an app that breaks in its first picture shows the error, and gives the cursor back', async () => {
+  const term = makeTerm(80, 24);
+  const Broken = () => {
+    throw new Error('no such file');
+  };
+  const app = startApp(<Broken />, {stdout: term.stdout, stderr: term.stdout, stdin: term.stdin, env: {SLASHTUI_THEME: 'dark'}});
+  await expect(app.waitUntilExit()).rejects.toThrow('no such file');
+  await term.settle();
+  expect(term.text()).toContain('no such file');
+  expect(term.bytes().lastIndexOf('\x1b[?25h')).toBeGreaterThan(term.bytes().lastIndexOf('\x1b[?25l'));
+});

@@ -85,7 +85,9 @@ export function startApp(app: ReactNode, streams: Streams, options: AppOptions =
   const keyboard = logs ? undefined : openKeyboard(source, stdout);
   if (keyboard) keyboard.onPosition = (row, column) => live.answer(row, column);
 
-  const router = new Router();
+  /** Draws what has changed now, and not in the next picture. */
+  let drawNow = () => {};
+  const router = new Router(() => drawNow());
   let full: (() => ReactNode) | undefined;
   let suspend: SuspendTerminal | undefined;
   const lines = new Lines(() => screen.get().paused);
@@ -135,6 +137,7 @@ export function startApp(app: ReactNode, streams: Streams, options: AppOptions =
         return logs ? () => {} : toasts.add(toast);
       },
       leave: code => leave(code),
+      drawNow: () => drawNow(),
       claimFull(next) {
         if (full) throw new Error('An app can have one Scrollback. Put all entries in the same list.');
         full = next;
@@ -184,6 +187,7 @@ export function startApp(app: ReactNode, streams: Streams, options: AppOptions =
         <Window>{app}</Window>
       </Keys>
     );
+    live.hold();
     const ink = render(provide(logs ? app : drawn), {
       stdout: live.stdout,
       stderr: live.stderr,
@@ -194,6 +198,18 @@ export function startApp(app: ReactNode, streams: Streams, options: AppOptions =
       alternateScreen: fullScreen,
       isScreenReaderEnabled: false, // Ink's own way repeats everything on every change. Ours is in useLog.
     });
+    // Who has the keys, and what the hints are, is known right after something was drawn for the first time.
+    let drawing: Promise<void> | undefined;
+    drawNow = () => {
+      drawing ??= ink
+        .waitUntilRenderFlush()
+        .catch(() => {}) // an error comes out of waitUntilExit()
+        .finally(() => {
+          drawing = undefined;
+          live.release();
+        });
+    };
+    drawNow();
     if (!logs) lines.takeConsole(); // after render(), so it sits on top of Ink's own patch
 
     const finish = async (code?: number) => {
