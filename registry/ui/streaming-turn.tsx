@@ -12,8 +12,9 @@ export interface Turn {
   status: TurnStatus;
   /** For example the model's name. */
   label?: string;
-  /** A still mark at the end while words arrive. */
+  /** A still mark at the end while words arrive. It's there when nobody says anything. */
   showCaret?: boolean;
+  /** When nobody says it, only the assistant's words are Markdown. */
   markdown?: boolean;
   /** What went wrong, for the status "error". */
   error?: string;

@@ -9,10 +9,10 @@ export type DiffSource = {patch: string} | {before: string; after: string};
 export interface DiffOptions {
   /** The file people think this is about. A patch that says something else shows it. */
   filename?: string;
-  /** Unchanged lines to keep around a change. For a patch, it already decided that. */
+  /** Unchanged lines to keep around a change. 3 when nobody says it. A patch has decided that already. */
   contextLines?: number;
   language?: string;
-  /** Mark the words that changed inside a line. */
+  /** Mark the words that changed inside a line, and not only the line. */
   highlightWords?: boolean;
 }
 

@@ -17,7 +17,7 @@ describe.concurrent('the agent, with its output in a file', () => {
   });
 
   test('without a request: exit code 1, and how to give one', async () => {
-    const {stdout, stderr, code} = await run('agent');
+    const {stdout, stderr, code} = await run('agent', '--no-color');
     expect(stdout).toBe('');
     expect(stderr).toContain('Say what to do');
     expect(code).toBe(1);

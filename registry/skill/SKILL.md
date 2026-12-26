@@ -10,7 +10,7 @@ slashtui has finished parts for terminal apps. The look is copied into the proje
 ## Find a part and add it
 
 1. Read https://slashui.dev/llms.txt. It has every part in one line. Look there before you write one yourself.
-2. Add it: `npx shadcn@latest add https://slashui.dev/r/<part>.json`. Several links in one command work. No `components.json` is needed.
+2. Add it: `npx shadcn@latest add https://slashui.dev/r/<part>.json`. Several links in one command work. No `components.json` is needed. The files land in `components/slashtui/`, or in `src/components/slashtui/` when there's a `src` folder.
 3. Read `https://slashui.dev/docs/<part>.md`: a whole example, all props with their types, the keys, and what a log gets. Use only those props.
 
 For a coding agent's screen, start from `agent-turn`. For a command that asks things and then works, start from `deploy`. Both are whole screens on a pretend script. Replace the script and keep what it returns.

@@ -111,7 +111,7 @@ export function buildRegistry({base = site} = {}) {
       categories: ['examples'],
       files: [{path: `registry/examples/${name}.tsx`, content: runnable(name, title), target}],
       page: name,
-      docs: `Run ${title} with: npx tsx ${target}`,
+      docs: `Run ${title} with: npx tsx ${target} (or src/components/…)`,
     });
   });
   const items = [...parts, ...demos];

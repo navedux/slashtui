@@ -16,6 +16,7 @@ export interface TokenStatusBarProps {
   mode?: string;
   /** Give it useHints(), and it always shows the keys that work right now. */
   hints?: readonly Hint[];
+  /** "idle" when nobody says it. */
   status?: 'idle' | 'working' | 'error';
   /** When the work began. Shows as "Working 12s". */
   startedAt?: number;

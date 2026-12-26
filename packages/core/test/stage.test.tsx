@@ -111,3 +111,21 @@ test('leaving it, and an Esc that nobody in it uses, are two different things an
   expect(app.ended()).toBe(true);
   process.exitCode = undefined;
 });
+
+test('once something in it has left, it takes no more keys', async () => {
+  const {said, say} = listen();
+  // Like a prompt: it asks to leave, and would go on listening.
+  function Listens() {
+    const exit = useExit();
+    useKeys([{keys: ['x'], command: 'x'}, {keys: ['y'], command: 'y'}], key => (key === 'x' ? exit(3) : say('inside y')));
+    return <Text>inside</Text>;
+  }
+  function Around() {
+    useKeys([{keys: ['y'], command: 'y'}], () => say('outside y'));
+    return <Stage live onExit={code => say(`exit ${code}`)}><Listens /></Stage>;
+  }
+  const app = await open(<Around />);
+  await app.press('y', 'x', 'y', 60);
+  expect(said).toEqual(['inside y', 'exit 3', 'outside y']);
+  await app.stop();
+});

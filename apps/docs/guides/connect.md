@@ -25,6 +25,7 @@ Or build it up yourself. That's the rest of this page.
 | gets the result | put it again with `success` or `error`, `durationMs` and `output` |
 | wants something it has to ask for | show a card, and wait for the answer |
 | is stopped with Esc | abort the request, and put the entry with `status: 'cancelled'` |
+| breaks off | put it with `status: 'error'` and the reason in `error` |
 
 An entry that's done moves into the terminal's scrollback, where nothing can change it any more. So finish one before you start the next.
 
@@ -48,11 +49,11 @@ import {Transcript, type TranscriptEntry} from './components/slashtui/transcript
 /** Turn what your model's SDK sends into these. */
 type Event = {type: 'words'; text: string} | {type: 'command'; command: string};
 
-/** The call to your model goes here. This one always says the same. */
+/** The call to your model goes here. This one always says the same. Like fetch(), it throws when you abort it. */
 async function* askModel(question: string, signal: AbortSignal): AsyncGenerator<Event> {
   for (const word of `You wrote "${question}". Let me see which Node this is.`.split(/(?<= )/)) {
     await new Promise(done => setTimeout(done, 60));
-    if (signal.aborted) return;
+    signal.throwIfAborted();
     yield {type: 'words', text: word};
   }
   yield {type: 'command', command: 'node --version'};
@@ -85,7 +86,7 @@ function App() {
     put({id, kind: 'tools', calls: [{...call, status: 'running'}]});
     const {output, status} = await promisify(exec)(command, {signal}).then(
       ({stdout}) => ({output: stdout.trim(), status: 'success' as const}),
-      (error: Error) => ({output: error.message, status: 'error' as const}),
+      (error: Error) => ({output: error.message, status: signal.aborted ? ('cancelled' as const) : ('error' as const)}),
     );
     put({id, kind: 'tools', calls: [{...call, status, output, result: output, durationMs: Date.now() - call.startedAt}]});
   };
@@ -96,19 +97,25 @@ function App() {
     put({id: crypto.randomUUID(), kind: 'user', text: question});
     let id = crypto.randomUUID();
     let text = '';
-    for await (const event of askModel(question, signal)) {
-      if (event.type === 'words') {
-        text += event.text;
-        put({id, kind: 'assistant', text, status: 'streaming'});
-        continue;
+    try {
+      for await (const event of askModel(question, signal)) {
+        if (event.type === 'words') {
+          text += event.text;
+          put({id, kind: 'assistant', text, status: 'streaming'});
+          continue;
+        }
+        if (text) put({id, kind: 'assistant', text, status: 'done'});
+        await runCommand(event.command, signal); // and give your model the output
+        id = crypto.randomUUID();
+        text = '';
       }
       if (text) put({id, kind: 'assistant', text, status: 'done'});
-      await runCommand(event.command, signal); // and give your model the output
-      id = crypto.randomUUID();
-      text = '';
+    } catch (error) {
+      // Esc ends up here, and so does a lost connection.
+      put({id, kind: 'assistant', text, status: signal.aborted ? 'cancelled' : 'error', error: error instanceof Error ? error.message : String(error)});
+    } finally {
+      setIsWorking(false);
     }
-    if (text) put({id, kind: 'assistant', text, status: signal.aborted ? 'cancelled' : 'done'});
-    setIsWorking(false);
   };
 
   return (

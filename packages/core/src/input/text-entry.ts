@@ -13,7 +13,7 @@ export interface TextEntryOptions extends InputOptions<string> {
   revealToggle?: boolean;
   /** Ctrl+J starts a new line. */
   multiline?: boolean;
-  /** More rows than this scroll. */
+  /** More rows than this scroll. 3 when nobody says it, or 8 with `multiline`. */
   maxRows?: number;
 }
 

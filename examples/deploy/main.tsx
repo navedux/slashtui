@@ -7,7 +7,7 @@ import {checks as known, places, type Check, type Place} from '@slashtui/registr
 import {Deploy} from '@slashtui/registry/blocks/deploy.js';
 
 const {values} = parseArgs({
-  options: {env: {type: 'string'}, checks: {type: 'string'}, yes: {type: 'boolean', short: 'y'}, help: {type: 'boolean', short: 'h'}},
+  options: {env: {type: 'string'}, checks: {type: 'string'}, yes: {type: 'boolean', short: 'y'}, 'no-color': {type: 'boolean'}, help: {type: 'boolean', short: 'h'}},
 });
 const checks = values.checks?.split(',').filter(Boolean);
 // An empty one is a variable nobody has set, and not "check nothing".

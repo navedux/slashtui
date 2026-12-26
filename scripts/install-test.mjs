@@ -9,6 +9,13 @@ import {buildPages} from './pages.mjs';
 const root = join(import.meta.dirname, '..');
 const {base, items, project, put, pack, run, env, check} = await emptyProject('install');
 
+/** Runs a command in a real terminal of 100 by 30, with keys at their milliseconds. */
+async function inTerminal(keys, command, args, cwd = project) {
+  const file = join(cwd, 'seen');
+  const {stdout} = await run('python3', [join(root, 'tools/run-in-terminal.py'), '100', '30', file, JSON.stringify(keys), command, ...args], {cwd, env: {...env, npm_config_update_notifier: 'false'}});
+  return {exit: JSON.parse(stdout).exit, seen: readFileSync(file, 'utf8')};
+}
+
 await check(async say => {
   // All themes land in the same file, so one of them stands for the others.
   const wanted = items.filter(({name}) => !name.startsWith('theme-') || name === 'theme-tokyo-night');
@@ -87,6 +94,9 @@ setTimeout(() => app.unmount(), 100);
   const answered = await run('node', ['out/guide-logs-1.js', '--template', 'site']);
   const says = files.get('docs/logs.md').split('\n').find(line => line.startsWith('[waiting]'));
   if (asked.code !== 1 || !asked.stderr.includes(says) || !answered.stderr.includes('Template: Website')) throw new Error(`Not what the page about logs says:\n${says}\n${asked.stderr}\n${answered.stderr}`);
+  // An answer, stopped with Esc in the middle. The app stays, and leaves with the second Ctrl+C.
+  const connect = await inTerminal([[1500, 'hello'], [1700, '\\r'], [1950, '\\x1b'], [2600, '\\x03'], [2900, '\\x03']], 'node', ['out/guide-connect-1.js']);
+  if (connect.exit !== 130 || !connect.seen.includes('Stopped')) throw new Error(`Esc should stop the answer and nothing else:\n${connect.exit}\n${connect.seen}`);
   say('the samples do what the pages say');
 
   // npx slashtui, in a folder that has nothing else
@@ -98,9 +108,8 @@ setTimeout(() => app.unmount(), 100);
   for (const {name} of parts) if (!list.includes(name)) throw new Error(`The list of the demo has no ${name}:\n${list}`);
   // In a real terminal: Enter, some letters into the first part, back with ctrl+g, one down, and leave.
   const keys = [[2500, '\\r'], [3700, 'hello'], [4300, '\\x07'], [4900, '\\x1b[B'], [5400, 'q']];
-  const terminal = await run('python3', [join(root, 'tools/run-in-terminal.py'), '100', '30', join(cwd, 'seen'), JSON.stringify(keys), 'npx', 'slashtui'], {cwd, env: {...env, npm_config_update_notifier: 'false'}});
-  const seen = readFileSync(join(cwd, 'seen'), 'utf8');
+  const {exit, seen} = await inTerminal(keys, 'npx', ['slashtui'], cwd);
   const [before, during, after] = seen.split(/\x1b\[\?1049[hl]/);
-  if (JSON.parse(terminal.stdout).exit !== 0 || !during?.includes('hello') || !after?.includes(`npx shadcn@latest add https://slashui.dev/r/${parts[1].name}.json`)) throw new Error(`The demo should open, take keys and leave a command behind:\n${terminal.stdout}\n${JSON.stringify([before, after])}`);
+  if (exit !== 0 || !during?.includes('hello') || !after?.includes(`npx shadcn@latest add https://slashui.dev/r/${parts[1].name}.json`)) throw new Error(`The demo should open, take keys and leave a command behind:\n${exit}\n${JSON.stringify([before, after])}`);
   say(`npx slashtui prints ${parts.length} parts into a pipe, and opens and closes in a terminal`);
 });

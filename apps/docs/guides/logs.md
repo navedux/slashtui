@@ -83,13 +83,15 @@ These work in every app, without a line from you.
 
 | Setting | What it does |
 |---|---|
-| `NO_COLOR=1` or `--no-color` | No colour |
+| `NO_COLOR=1` | No colour |
 | `FORCE_COLOR=0` to `3` | None, 16, 256 or all colours. A log stays plain |
 | `SLASHTUI_THEME=light` or `dark` | When the terminal doesn't say what its background is |
 | `SLASHTUI_ASCII=1` | Plain characters only |
 | `SLASHTUI_REDUCED_MOTION=1` | Nothing moves |
 | `SLASHTUI_SCREEN_READER=1` | Lines to listen to, and only the part that has the keys |
 | `PAGER` and `EDITOR` | The programs that open a whole conversation, or an edit |
+
+`--no-color` in the command does the same as `NO_COLOR=1`. `parseArgs()` stops at an option it doesn't know, so add `'no-color': {type: 'boolean'}` to yours.
 
 ## Screen readers
 

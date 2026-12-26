@@ -16,6 +16,7 @@ const help = `Usage: npx slashtui [part] [--theme name]
   npx slashtui | cat         the names of all of them
 
   --theme     ${themes.map(({name}) => name).join(', ')}
+  --no-color  no colours
   --help      this text
   --version   the version`;
 
@@ -59,7 +60,7 @@ async function showAll(theme: Theme): Promise<void> {
 try {
   const {values, positionals} = parseArgs({
     allowPositionals: true,
-    options: {theme: {type: 'string', default: 'slash'}, help: {type: 'boolean', short: 'h'}, version: {type: 'boolean', short: 'v'}},
+    options: {theme: {type: 'string', default: 'slash'}, 'no-color': {type: 'boolean'}, help: {type: 'boolean', short: 'h'}, version: {type: 'boolean', short: 'v'}},
   });
   const theme = themes.find(({name}) => name === values.theme);
   if (values.help) console.log(help);
