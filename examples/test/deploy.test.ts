@@ -12,7 +12,7 @@ describe.concurrent('deploy, with its output in a file', () => {
   });
 
   test('without --env it names the option', async () => {
-    const {stdout, stderr, code} = await run('deploy');
+    const {stdout, stderr, code} = await run('deploy', '--no-color');
     expect(stdout).toBe('');
     expect(stderr.trimEnd().split('\n').at(-1)).toBe('[waiting] Environment needs an answer. Run this in a terminal, or pass --env.');
     expect(code).toBe(1);

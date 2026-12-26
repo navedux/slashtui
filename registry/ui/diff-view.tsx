@@ -5,7 +5,7 @@ import {Line, Text} from './text.js';
 import {changeCount} from './tool-call-tree.js';
 
 export interface DiffViewProps extends Pick<DiffOptions, 'contextLines' | 'highlightWords'> {
-  /** Side by side needs more than 100 columns. With less, it's one under the other. */
+  /** "split" is side by side. That needs more than 100 columns. With less, it's one under the other. */
   mode?: 'unified' | 'split';
   /** False shows the whole file. */
   collapseUnchanged?: boolean;

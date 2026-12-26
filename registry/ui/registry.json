@@ -231,7 +231,7 @@
       "name": "diff-view",
       "title": "DiffView",
       "categories": ["data"],
-      "description": "What changed in a file, with line numbers and code colours. Side by side from 100 columns, one under the other below that.",
+      "description": "What changed in a file, with line numbers and code colours. Old and new stand one under the other, or side by side with mode=\"split\" in a wide window.",
       "meta": {"log": "A normal unified diff on stdout."}
     },
     {
@@ -330,7 +330,7 @@
       "name": "toast",
       "title": "Toast",
       "categories": ["layout"],
-      "description": "Short messages that go away by themselves, at most three. Put <Toasts /> once at the very bottom, and show one with useToast() from @slashtui/core. An action like undo has a key that works while someone types.",
+      "description": "Short messages that go away by themselves, at most three. Put <Toasts /> once at the very bottom, and show one with useToast() from @slashtui/core. It stays 4 seconds, or 6 with an action, or as long as durationMs says. An action like undo has a key that works while someone types.",
       "meta": {"log": "One line at once, on stderr: [ok] Saved"}
     },
     {

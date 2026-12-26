@@ -1,4 +1,4 @@
-import {useEffect, useState, type ReactNode} from 'react';
+import {useEffect, useRef, useState, type ReactNode} from 'react';
 import {RouterProvider, useFocusable, useLatest, useLayer} from '../keys/hooks.js';
 import {named, typed, type KeyPress} from '../keys/press.js';
 import {Router} from '../keys/router.js';
@@ -19,7 +19,7 @@ export interface StageProps {
   play?: readonly Step[];
   /** The person has the keys in it. It starts anew when this changes. */
   live?: boolean;
-  /** While it's live: something inside called useExit(). What it drew stays. */
+  /** While it's live: something inside called useExit(). What it drew stays, and it gets no more keys. */
   onExit?(code?: number): void;
   /** While it's live: an Esc that nothing inside has a use for. */
   onEscape?(): void;
@@ -45,6 +45,7 @@ const asPresses = (step: Step): (number | KeyPress)[] => {
 function Round({play, live, onExit, onEscape, onEnd, children}: StageProps & {play: readonly Step[]; live: boolean; onEnd(): void}) {
   const around = useSession();
   const latest = useLatest({onExit, onEnd});
+  const hasLeft = useRef(false);
   const [router] = useState(() => new Router());
   const [session] = useState((): Session => {
     const toasts = new Toasts();
@@ -54,7 +55,10 @@ function Round({play, live, onExit, onEscape, onEnd, children}: StageProps & {pl
       fullScreen: true,
       toasts,
       toast: toast => (around.logs || around.reader ? around.toast(toast) : toasts.add(toast)),
-      leave: code => latest.current.onExit?.(code),
+      leave(code) {
+        hasLeft.current = true;
+        latest.current.onExit?.(code);
+      },
       ...(!live && {leave() {}, claimFull: () => () => {}, showFull() {}}),
     };
   });
@@ -81,7 +85,7 @@ function Round({play, live, onExit, onEscape, onEnd, children}: StageProps & {pl
     bindings: [],
     run() {},
     take(press) {
-      if (router.press(press)) return true;
+      if (!hasLeft.current && router.press(press)) return true;
       if (press.name !== 'esc' || !onEscape) return false;
       onEscape();
       return true;

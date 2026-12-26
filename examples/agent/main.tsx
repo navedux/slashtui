@@ -7,7 +7,7 @@ import {AgentTurn} from '@slashtui/registry/blocks/agent-turn.js';
 
 const {values, positionals} = parseArgs({
   allowPositionals: true,
-  options: {yes: {type: 'boolean', short: 'y'}, help: {type: 'boolean', short: 'h'}},
+  options: {yes: {type: 'boolean', short: 'y'}, 'no-color': {type: 'boolean'}, help: {type: 'boolean', short: 'h'}},
 });
 const request = positionals.join(' ');
 

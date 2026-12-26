@@ -141,10 +141,10 @@ export function partAsMarkdown(page) {
     more,
     '## Add it',
     code(addCommand(name), 'sh'),
-    `It lands in \`components/slashtui/\`, with the parts it's made of. Then, in a file next to \`components\`:`,
+    `It lands in \`components/slashtui/\`, or in \`src/components/slashtui/\` when there's a \`src\` folder, with the parts it's made of. Then, in a file next to \`components\`:`,
     code(use, 'tsx'),
     '## Example',
-    script ? 'A whole app:' : `A whole app. Paste it into a file next to \`components\`, or add it with \`${example.add}\` and run it with \`${example.run}\`.`,
+    script ? 'A whole app:' : `A whole app. Paste it into a file next to \`components\`, or add it with \`${example.add}\` and run it with \`${example.run}\` (or \`src/components/…\`).`,
     code(example.code, 'tsx'),
     ...(script ? ['## Put your own work in', `\`${script.file}\`: ${script.line}`, code(script.types.map(type => type.code).join('\n\n'), 'ts')] : []),
     ...(withProps.length > 0

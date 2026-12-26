@@ -167,6 +167,19 @@ test('q leaves, and says which part was looked at last', async () => {
   expect(seen.at(-1)).toBe('toast');
 });
 
+// These four have a prompt, and that asks for a second Ctrl+C before it leaves.
+test.each(['agent-turn', 'prompt-box', 'token-status-bar', 'help-overlay'])('Ctrl+C gets out of %s, and then out of the demo', async name => {
+  const app = await open();
+  await app.press(...find(name), calm, keys.enter, 60);
+  for (let i = 0; i < 5 && !app.text().includes('↵ again'); i++) await app.press(keys.ctrl('c'), 60);
+  expect(app.text()).toContain('↵ again');
+  await app.press(calm, keys.enter, 60);
+  expect(app.text()).not.toContain('↵ again');
+  for (let i = 0; i < 6 && !app.ended(); i++) await app.press(keys.ctrl('c'), 60);
+  expect(app.ended()).toBe(true);
+  process.exitCode = undefined;
+});
+
 test('in a log it is a table of all parts', async () => {
   const {out, err} = await runAsLog(<Gallery />);
   for (const {name} of parts) expect(out).toMatch(new RegExp(`^${name} `, 'm'));

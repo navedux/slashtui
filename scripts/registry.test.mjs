@@ -51,8 +51,8 @@ describe.each(items.map(({name}) => name))('%s', name => {
     expect(item.title).toBeTruthy();
     expect(item.description.length).toBeGreaterThan(40);
     // The command prints one of these for every file it brings, so it's one short line each.
-    expect(item.docs).toMatch(/^How to use \S+( \S+)*: https:\/\/slashui\.dev\/docs\/[a-z-]+\.md$|^Run \S+ with: npx tsx \S+$/);
-    expect(item.docs.length).toBeLessThan(110);
+    expect(item.docs).toMatch(/^How to use \S+( \S+)*: https:\/\/slashui\.dev\/docs\/[a-z-]+\.md$|^Run \S+ with: npx tsx \S+ \(or src\/components\/…\)$/);
+    expect(item.docs.length).toBeLessThan(115);
     if (item.categories[0] === 'examples') return;
     const props = /export interface \w+Props/.test(item.files[0].content);
     if (props && item.categories[0] !== 'support') expect(item.description).toContain('Props: ');

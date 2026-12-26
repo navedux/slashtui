@@ -42,6 +42,13 @@ describe.concurrent('the command, without a terminal', () => {
     expect((await run('spaceship')).stderr).toBe('[error] There is no part called "spaceship". Run slashtui | cat to see all of them.\n');
   });
 
+  // The guide about logs says that every app takes this one.
+  test('--no-color is an option like in any other command', async () => {
+    const {stdout, code} = await run('key-value-list', '--no-color');
+    expect(stdout).toContain('Region: Frankfurt');
+    expect(code).toBe(0);
+  });
+
   test('--help, --version and a theme it does not know', async () => {
     const help = await run('--help');
     expect(help.stdout).toContain('npx slashtui');

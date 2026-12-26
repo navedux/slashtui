@@ -22,7 +22,9 @@ export interface ToolCall {
 }
 
 export interface OutputOptions {
+  /** What a call printed, under it. "errors" when nobody says it: only for one that failed, and the last line while it runs. */
   showOutput?: 'none' | 'errors' | 'all';
+  /** Its first lines, 8 when nobody says it. */
   maxOutputLines?: number;
 }
 

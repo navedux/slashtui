@@ -21,10 +21,14 @@ describe.each(parts.map(part => [part.name, part]))('%s', (name, {title, compone
 
   test('says how to add it and how to import it, and has a whole example', () => {
     expect(page.startsWith(`# ${title}\n`)).toBe(true);
+    // Where the command puts it depends on the project.
+    expect(page).toContain("`src/components/slashtui/` when there's a `src` folder");
     expect(page).toContain(`npx shadcn@latest add https://slashui.dev/r/${name}.json\n`);
     expect(page).toMatch(new RegExp(`^import \\{.+\\} from './components/slashtui/${name}\\.js';$`, 'm'));
     const demo = items.find(item => item.name === `${name}-demo`);
     if (!demo) return expect(page).toContain(`renderApp(<${title} />);`);
+    expect(page).toContain(`npx tsx components/slashtui/examples/${name}-demo.tsx\``);
+    expect(page).toContain('(or `src/components/…`)');
     // What lands in someone's project, with the paths for a file next to `components`, where people paste it.
     const [, ...lines] = demo.files[0].content.split('\n');
     expect(page).toContain(lines.join('\n').replaceAll("from '../", "from './components/slashtui/"));
