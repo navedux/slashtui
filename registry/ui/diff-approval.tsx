@@ -18,7 +18,7 @@ export interface DiffApprovalProps {
   after?: string;
   /** What a lasting yes covers: "edits in src/pay". Without it there is no lasting choice. */
   rule?: string;
-  /** Adds "Edit": the new version opens in the person's editor. Pass what comes back as `after`, and the card asks again. */
+  /** Adds "Open in editor" for the new version. Pass what comes back as `after`, and the card asks again. */
   onEdit?(after: string): void;
   /** The command line option that answers it. Logs name it. */
   flag?: string;
@@ -40,7 +40,7 @@ export function DiffApproval({filename, patch, before, after, rule, onEdit, flag
   const all: DecisionOption<DiffDecision | 'edit'>[] = [
     {value: 'approve', label: 'Approve', key: 'y'},
     {value: 'reject', label: 'Reject', key: 'n', cancels: true, asksWhy: true},
-    ...(onEdit && after !== undefined ? [{value: 'edit', label: 'Edit', stays: true} as const] : []),
+    ...(onEdit && after !== undefined ? [{value: 'edit', label: 'Open in editor', stays: true} as const] : []),
     ...(rule ? [{value: 'always', label: `Always allow ${safeText(rule)}`, lasting: true} as const] : []),
   ];
   // Nobody can say yes to something that can't be read.

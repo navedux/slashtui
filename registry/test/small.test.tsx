@@ -88,7 +88,8 @@ describe.concurrent('a card taller than the window', () => {
       expect(seen).toContain('Edit src/pay/charge.ts');
       expect(seen).toContain('echo line-01');
     }
-    for (const choice of ['Approve', 'Reject', 'Edit', 'Always allow edits in src/pay']) expect(seen).toContain(choice);
+    for (const choice of ['Approve', 'Reject', 'Open in editor', 'Always allow edits in src/pay']) expect(seen).toContain(choice);
+    if (size[0] >= 80) expect(seen).toMatch(/Approve +Reject +Open in editor +Always allow/); // all in one row
     await app.stop();
   });
 });

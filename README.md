@@ -10,7 +10,7 @@ That plays every part in your own terminal. Press Enter on one to take the keys 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="apps/docs/site/readme-dark.svg">
-  <img src="apps/docs/site/readme-light.svg" width="680" alt="An agent asks before it edits a file. Above is its plan, then the change with line numbers, and the answers Approve, Reject, Edit and Always allow.">
+  <img src="apps/docs/site/readme-light.svg" width="680" alt="An agent asks before it edits a file. Above is its plan, then the change with line numbers, and the answers Approve, Reject, Open in editor and Always allow.">
 </picture>
 
 slashtui is a copy-paste terminal UI kit for AI agents and command line tools, built with Ink, React and TypeScript. One command copies a part into your project, and the file is yours to change.

@@ -8,7 +8,7 @@ npx slashtui
 
 That plays every part in your own terminal. Press Enter on one to take the keys yourself.
 
-![An agent asks before it edits a file: its plan, the change with line numbers, and the answers Approve, Reject, Edit and Always allow](https://slashui.dev/readme-light.svg)
+![An agent asks before it edits a file: its plan, the change with line numbers, and the answers Approve, Reject, Open in editor and Always allow](https://slashui.dev/readme-light.svg)
 
 This package is only the demo. The parts are files you copy into your own project, one command each:
 

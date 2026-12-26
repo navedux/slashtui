@@ -21,7 +21,7 @@ export type DecisionOption<V extends string> =
       cancels?: boolean;
       /** Opens a line first, for "What should it do instead?" */
       asksWhy?: boolean;
-      /** Not an answer, like Edit. The card stays. */
+      /** Not an answer, like "Open in editor". The card stays. */
       stays?: boolean;
       lasting?: false;
     }

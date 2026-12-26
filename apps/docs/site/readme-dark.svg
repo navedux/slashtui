@@ -126,12 +126,14 @@
 <text x="40" y="356" text-anchor="middle" fill="#FC9E47" font-weight="700">❯</text>
 <text x="52" y="356" textLength="56" fill="#FC9E47" font-weight="700">Approve</text>
 <text x="148" y="356" textLength="48" fill="#E9E7E5">Reject</text>
-<text x="236" y="356" textLength="32" fill="#E9E7E5">Edit</text>
-<text x="308" y="356" textLength="48" fill="#E9E7E5">Always</text>
-<text x="364" y="356" textLength="40" fill="#E9E7E5">allow</text>
-<text x="412" y="356" textLength="40" fill="#E9E7E5">edits</text>
-<text x="460" y="356" textLength="16" fill="#E9E7E5">in</text>
-<text x="484" y="356" textLength="56" fill="#E9E7E5">src/pay</text>
+<text x="236" y="356" textLength="32" fill="#E9E7E5">Open</text>
+<text x="276" y="356" textLength="16" fill="#E9E7E5">in</text>
+<text x="300" y="356" textLength="48" fill="#E9E7E5">editor</text>
+<text x="388" y="356" textLength="48" fill="#E9E7E5">Always</text>
+<text x="444" y="356" textLength="40" fill="#E9E7E5">allow</text>
+<text x="492" y="356" textLength="40" fill="#E9E7E5">edits</text>
+<text x="540" y="356" textLength="16" fill="#E9E7E5">in</text>
+<text x="564" y="356" textLength="56" fill="#E9E7E5">src/pay</text>
 <text x="40" y="390" text-anchor="middle" fill="#E9E7E5">←</text>
 <text x="48" y="390" text-anchor="middle" fill="#E9E7E5">→</text>
 <text x="60" y="390" textLength="48" fill="#A4A4A4">choose</text>
