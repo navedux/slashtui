@@ -139,6 +139,8 @@ test('the first page starts with the strongest parts, and what there is to copy 
   for (const [name] of shown) expect(hero).toContain(`data-part="${name}"`);
   expect(textIn(hero)).toContain('Read https://slashui.dev/llms.txt and add agent-turn to this app.');
   expect(textIn(hero)).toContain('npx slashtui agent-turn');
+  // It starts full and waits for an answer, so nothing in it grows or jumps.
+  expect(hero).toMatch(/data-part="agent-turn"[^>]* data-hold="[^"]*window[^"]*settle/);
   expect(hero.match(/<span data-picked>agent-turn<\/span>/g)).toHaveLength(2);
 });
 

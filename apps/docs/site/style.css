@@ -127,8 +127,8 @@ footer .last { margin-left: auto; }
 .still { width: calc(var(--columns) * 0.6em); overflow: hidden; font-size: min(var(--most, 15px), calc(100cqw / var(--columns) / 0.6)); line-height: 1.34; white-space: pre; }
 .mark .demo { overflow: hidden; }
 .mark .demo > * { margin-left: calc(-200cqw / var(--letters)); }
-.mark .still { --letters: 67; font-size: calc(100cqw / var(--letters) / 0.6); }
-.mark .small { --letters: 43; }
+.mark .still { --letters: 132; font-size: calc(100cqw / var(--letters) / 0.6); }
+.mark .small { --letters: 84; }
 .still div { height: 1.34em; }
 .still i { display: inline-block; width: 0.6em; font-style: normal; text-align: center; }
 .still .wide { width: 1.2em; }
@@ -153,7 +153,10 @@ footer .last { margin-left: auto; }
 .hero { padding: 44px 0 144px; }
 .mark { font: inherit; }
 .two { display: grid; grid-template-columns: minmax(0, 620px) minmax(0, 1fr); gap: 0 64px; margin-top: 60px; }
-.two > div > .tabs:first-child { margin: -5px 0 20px; }
+.best { container-type: inline-size; }
+.best .tabs { margin: -5px 0 20px; }
+/* As high as the highest of them, so the page stays where it is when someone picks another. */
+.best .turn { min-height: min(602px, calc(100cqw * 1.303 + 42px)); }
 .lines { line-height: 1.85; }
 .free { margin: 22px 0; color: var(--muted); }
 .free b { color: var(--accent); font-weight: 400; }

@@ -18,14 +18,22 @@ delete globalThis.setImmediate;
 delete globalThis.clearImmediate;
 function newCanvas() {
   const colors = new Set();
+  // Where the squares of a list were drawn, from the left edge of the canvas.
+  const squares = [];
+  let from = 0;
+  const does = {
+    measureText: () => ({width: 1}),
+    setTransform: (a, b, c, d, x) => (from = x),
+    strokeRect: x => squares.push(from + x),
+  };
   const at = new Proxy({}, {
-    get: (_, name) => (name === 'measureText' ? () => ({width: 1}) : () => {}),
+    get: (_, name) => does[name] ?? (() => {}),
     set(_, name, value) {
       if (name === 'fillStyle') colors.add(value);
       return true;
     },
   });
-  return {width: 0, height: 0, style: {}, colors, getContext: () => at};
+  return {width: 0, height: 0, style: {}, colors, squares, getContext: () => at};
 }
 
 let live;
@@ -52,11 +60,28 @@ test('a part draws itself on the canvas', async () => {
   expect(canvas.width).toBeGreaterThan(300);
 });
 
+test('a mark in the first column is not cut off at the edge', async () => {
+  const {canvas, shows} = await start('plan-list');
+  await shows(/Fix the payment test/);
+  await vi.waitFor(() => expect(canvas.squares.length).toBeGreaterThan(0));
+  expect(Math.min(...canvas.squares)).toBeGreaterThanOrEqual(1);
+});
+
 test('a lower window keeps the end of a long screen, like a terminal does', async () => {
   const {app, shows} = await start('agent-turn', {columns: 48, window: 20, rows: 20, options: {request: 'Fix the payment test', pace: 0}});
   await shows(/Approve/);
   expect(app.text().split('\n')).toHaveLength(20);
 });
+
+test('a screen that needs a moment is only shown once it is full, also when someone takes the keys', async () => {
+  const seen = [];
+  const {app} = await start('agent-turn', {columns: 48, window: 28, rows: 28, settle: 1200, play: [1500, ':down', 300, ':up', 60_000], still: false, options: {request: 'Fix the payment test', pace: 0}, onChange: () => seen.push(app?.text() ?? '')});
+  await vi.waitFor(() => expect(seen.length).toBeGreaterThan(2), {timeout: 5000});
+  app.start();
+  const before = seen.length;
+  await vi.waitFor(() => expect(seen.length).toBeGreaterThan(before), {timeout: 5000});
+  for (const text of seen) expect(text).toMatch(/Approve/);
+}, 15_000);
 
 test('it takes keys after start, and not before', async () => {
   const {app, shows} = await start('text-input', {options: {placeholder: 'my-app'}});

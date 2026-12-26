@@ -384,7 +384,7 @@
       "name": "dot-title",
       "title": "DotTitle",
       "categories": ["motion"],
-      "description": "Big lettering for the first second of your app, drawn from small dots. Fits any width, and becomes normal text where there is no room.",
+      "description": "Big lettering for the first second of your app, drawn from small dots or slashes. Fits any width, and becomes normal text where there is no room.",
       "meta": {"words": "banner, ascii art, figlet, logo, splash, heading", "log": "The words, on stdout."}
     },
     {

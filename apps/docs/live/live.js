@@ -49,14 +49,13 @@ const playOf = part => {
 };
 
 /**
- * Starts a part on a canvas. `window` is how many rows its terminal has. It plays by itself until `start()` gives someone the keys, and again after `leave()`.
+ * Starts a part on a canvas. `window` is how many rows its terminal has, and `settle` how many ms it gets before anybody sees it, so it can start full. It plays by itself until `start()` gives someone the keys, and again after `leave()`.
  * `onFail` hears about a part that broke. `onChange` hears about every new picture: how many rows it takes, and whether someone has the keys.
  */
-export async function mount(canvas, {part, columns = 80, size = 15, rows: least = 1, window: high = windowRows, options = {}, look = {}, still = false, onChange = () => {}, onLeave = () => {}, onFail = () => {}}) {
+export async function mount(canvas, {part, columns = 80, size = 15, rows: least = 1, window: high = windowRows, settle = 0, play = playOf(part), options = {}, look = {}, still = false, onChange = () => {}, onLeave = () => {}, onFail = () => {}}) {
   const {Demo, fillsWindow} = await parts[part]();
   await globalThis.document?.fonts?.load?.(`${size}px ${font}`);
 
-  const play = playOf(part);
   let now = {options, look, live: false, round: 0};
   const listeners = new Set();
   const change = more => {
@@ -70,7 +69,7 @@ export async function mount(canvas, {part, columns = 80, size = 15, rows: least 
       return () => listeners.delete(listener);
     }, () => now);
     const over = () => {
-      again = setTimeout(() => change({round: now.round + 1}), againMs);
+      again = setTimeout(() => startAgain({round: now.round + 1}), againMs);
     };
     return h(ThemeProvider, {theme: themeOf(theme), density: density ?? 'comfortable'}, h(Stage, {key: round, play, live, onExit: over, onEscape: leave}, h(Demo, chosen)));
   }
@@ -78,6 +77,12 @@ export async function mount(canvas, {part, columns = 80, size = 15, rows: least 
   let most = least;
   let isStopped = false;
   let isDue = false;
+  let showsFrom = performance.now() + settle;
+  /** It starts from the beginning. What's on the canvas stays until it's ready again. */
+  const startAgain = more => {
+    showsFrom = performance.now() + settle;
+    change(more);
+  };
   const used = () => {
     for (let y = terminal.rows - 1; y >= 0; y--) if (terminal.line(y)?.translateToString(true).trim()) return y + 1;
     return 0;
@@ -85,6 +90,7 @@ export async function mount(canvas, {part, columns = 80, size = 15, rows: least 
   const draw = () => {
     isDue = false;
     if (isStopped) return;
+    if (performance.now() < showsFrom) return redraw();
     most = Math.max(most, used());
     paint(canvas, terminal, {rows: most, size, font, colors: themeOf(now.look).window.dark});
     onChange({rows: most, live: now.live});
@@ -92,7 +98,9 @@ export async function mount(canvas, {part, columns = 80, size = 15, rows: least 
   const redraw = () => {
     if (isDue || isStopped) return;
     isDue = true;
-    requestAnimationFrame(draw);
+    const left = showsFrom - performance.now();
+    if (left > 0) setTimeout(draw, left);
+    else requestAnimationFrame(draw);
   };
   const terminal = openTerminal(columns, fillsWindow ? 18 : high, redraw);
   const env = {TERM: 'xterm-256color', TERM_PROGRAM: 'vscode', COLORTERM: 'truecolor', SLASHTUI_THEME: 'dark', ...(still && {SLASHTUI_REDUCED_MOTION: '1'})};
@@ -115,12 +123,12 @@ export async function mount(canvas, {part, columns = 80, size = 15, rows: least 
 
   function start() {
     clearTimeout(again);
-    if (!now.live) change({live: true});
+    if (!now.live) startAgain({live: true});
   }
   function leave() {
     clearTimeout(again);
     if (!now.live) return;
-    change({live: false});
+    startAgain({live: false});
     onLeave();
   }
   return {

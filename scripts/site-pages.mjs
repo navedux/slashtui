@@ -2,7 +2,7 @@
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {frames, themes} from '../packages/demo/dist/packages/demo/src/themes.js';
-import {fillIn, themeCode, usualOf} from '../apps/docs/site/code.js';
+import {fillIn, markWidths, themeCode, usualOf} from '../apps/docs/site/code.js';
 import {options} from '../registry/examples/options.ts';
 import {escape} from './cells.mjs';
 import {attribute, codeBlock, colored, copyButton, markdownToHtml, sentence} from './markdown.mjs';
@@ -23,7 +23,7 @@ const rowsHtml = rows => rows.map(row => `<div>${row || ' '}</div>`).join('');
 /** A picture of a terminal, as wide as its columns. */
 const still = (rows, columns, width = '') => `<div class="still${width}" style="--columns:${columns}">${rowsHtml(rows)}</div>`;
 /** The same at 48 columns for a narrow place and at 80 for the rest. Only one of them shows. */
-const stills = (small, normal) => `${still(small, 48, ' small')}${still(normal, 80, ' normal')}`;
+const stills = (small, normal, [few, many] = [48, 80]) => `${still(small, few, ' small')}${still(normal, many, ' normal')}`;
 
 const typed = new Set(['prompt-box', 'text-input', 'password-input', 'searchable-select', 'command-palette', 'model-selector', 'field', 'wizard']);
 const handy = ['left', 'right', 'up', 'down', 'space', 'tab', 'enter', 'esc'];
@@ -35,14 +35,16 @@ const touchKeys = part => handy.filter(key => part.keys.some(({keys}) => keys.in
 const hintFor = part =>
   hasKeys(part) ? `<b class="js typed">${typed.has(part.name) ? 'click it and type.' : 'click it, then use the keys.'}</b>${touchKeys(part).length > 0 ? '<b class="js touched">use the keys under it.</b>' : ''}` : '';
 
+const endOf = ({screen}, rows) => ({rows, screen: screen.slice(-rows)});
 /** A part that runs. Until it does, and without JavaScript, its fullest moment stands there. */
-function demo(part, read, {picture = part.name, name = nameOf(part.title), columns, rows, given, more = ''} = {}) {
-  // With `rows` the window is that high, and like in a terminal the end of a long screen is what shows.
-  const {small, normal} = rows ? Object.fromEntries(Object.entries(read(picture)).slice(0, 2).map(([size, {screen}]) => [size, {rows, screen: screen.slice(-rows)}])) : read(picture);
+function demo(part, read, {picture = part.name, name = nameOf(part.title), columns, widths, hold, given, more = ''} = {}) {
+  const recorded = read(picture);
+  // A window that is held to a number of rows shows the end of a long screen, like a terminal does.
+  const {small, normal} = hold ? {small: endOf(recorded.small, hold.window), normal: endOf(recorded.normal, hold.window)} : recorded;
   const isLive = hasKeys(part);
   const role = isLive ? ` role="application" tabindex="0" data-takes-keys aria-label="${name}, running. Its keys work while you are in it, and ${part.name === 'split-pane' ? 'Shift+Tab' : 'Tab'} leaves it."` : ` role="img" aria-label="${name} in a terminal"`;
   const touch = isLive ? touchKeys(part) : [];
-  return `<div class="stage"><div class="demo" data-part="${part.name}" data-rows="${small.rows} ${normal.rows}"${columns ? ` data-columns="${columns}"` : ''}${rows ? ` data-window="${rows}"` : ''}${given ? ` data-options="${attribute(JSON.stringify(given))}"` : ''}${more}${role}${columns === 48 ? ' style="--wide:min(100%,432px)"' : ''}>${columns === 48 ? still(small.screen, 48) : stills(small.screen, normal.screen)}</div>${touch.length > 0 ? `<div class="touch js">${touch.map(keyButton).join('')}</div>` : ''}</div>`;
+  return `<div class="stage"><div class="demo" data-part="${part.name}" data-rows="${small.rows} ${normal.rows}"${columns ? ` data-columns="${columns}"` : ''}${hold ? ` data-hold="${attribute(JSON.stringify(hold))}"` : ''}${given ? ` data-options="${attribute(JSON.stringify(given))}"` : ''}${more}${role}${columns === 48 ? ' style="--wide:min(100%,432px)"' : ''}>${columns === 48 ? still(small.screen, 48) : stills(small.screen, normal.screen, widths)}</div>${touch.length > 0 ? `<div class="touch js">${touch.map(keyButton).join('')}</div>` : ''}</div>`;
 }
 
 /** Choices in a row, with a line under the one that's on. */
@@ -221,9 +223,12 @@ Apply this hunk to src/pay/charge.ts [y,n,q,a,d,s,e,p,?]? `).replaceAll(/^(@@|[-
 export function homePage(all, read, fonts) {
   const part = name => all.parts.find(one => one.name === name);
   const toAgent = name => `Read ${site}/llms.txt and add ${name} to this app.`;
-  // The parts that say the most in one look. The window of the first one starts with a request on its way.
+  // The parts that say the most in one look. The first one is full from the start and waits for a visitor to answer:
+  // a session that grows would push everything in it around.
+  const looksAround = [2400, ':down', 1100, ':down', 1100, ':up', 1100, ':up'];
+  const waiting = {window: 28, settle: 500, play: Array.from({length: 40}, () => looksAround).flat()};
   const best = [
-    ['agent-turn', 'session', {rows: 28, given: {request: 'The payment test fails about one time in five. Find out why.', pace: 0.6}}],
+    ['agent-turn', 'session', {hold: waiting, given: {request: 'The payment test fails about one time in five. Find out why.', pace: 0}}],
     ['usage-chart', 'chart'],
     ['diff-approval', 'diff'],
     ['update-card', 'update'],
@@ -237,7 +242,7 @@ export function homePage(all, read, fonts) {
   const approval = part('diff-approval');
 
   const main = `<div class="hero">
-<h1 class="mark"><span class="sr">slashui</span>${demo(part('dot-title'), read, {picture: 'mark', given: {children: 'slashui'}, more: ' data-fill aria-hidden="true"'})}</h1>
+<h1 class="mark"><span class="sr">slashui</span>${demo(part('dot-title'), read, {picture: 'mark', widths: markWidths, given: {children: 'slashui', texture: 'slashes', height: 16}, more: ' data-fill aria-hidden="true"'})}</h1>
 <div class="two">
 <div>
 <p class="lines">a UI library for the <a class="hl" href="#same">terminal</a> <br>ready-made parts for <a class="hl" href="#agents">agents</a> <a class="hl" href="#charts">charts</a> <a class="hl" href="#motion">motion</a> <br>built with Ink and React. copy the code <br>and <a class="hl" href="#change">change everything</a></p>
@@ -245,7 +250,7 @@ export function homePage(all, read, fonts) {
 ${turns('start', [{value: 'agent', text: 'agent', html: aboutShown(toAgent(first))}, {value: 'terminal', text: 'terminal', html: aboutShown(`npx slashtui ${first}`)}], 'How to start')}
 <p class="links"><a href="/parts">all ${all.parts.length} parts</a><a href="#same">why use it</a><a href="#add">add one</a></p>
 </div>
-<div>
+<div class="best">
 ${turns('hero', best.map(([name, text, more]) => ({value: name, text, html: demo(part(name), read, {columns: 48, ...more})})), 'Part to look at')}
 </div>
 </div>

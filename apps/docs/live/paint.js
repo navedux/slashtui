@@ -140,12 +140,16 @@ export function paint(canvas, terminal, {rows, size, colors, font}) {
   const pixel = Math.min(3, globalThis.devicePixelRatio || 1);
   const cell = cellOf(size);
   const [w, h] = [cell.width * pixel, cell.height * pixel];
-  const [width, height] = [Math.round(terminal.columns * w), Math.round(rows * h)];
+  // A tick or a square is wider than its cell. With room at both sides the ones at the edge are whole.
+  const edge = Math.ceil(w / 2);
+  const [width, height] = [Math.round(terminal.columns * w) + 2 * edge, Math.round(rows * h)];
   if (canvas.width !== width || canvas.height !== height) Object.assign(canvas, {width, height});
-  canvas.style.width = `${terminal.columns * cell.width}px`;
+  canvas.style.width = `${width / pixel}px`;
+  canvas.style.translate = `${-edge / pixel}px`;
   canvas.style.height = `${rows * cell.height}px`;
   const at = canvas.getContext('2d');
-  at.clearRect(0, 0, width, height);
+  at.setTransform(1, 0, 0, 1, edge, 0);
+  at.clearRect(-edge, 0, width, height);
   at.textAlign = 'center';
   const {cursor} = terminal;
   for (let y = 0; y < rows; y++) {

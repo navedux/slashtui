@@ -5,6 +5,7 @@ import {mkdirSync, readdirSync, writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {join} from 'node:path';
 import {parseArgs} from 'node:util';
+import {markWidths} from '../apps/docs/site/code.js';
 
 process.env.FORCE_COLOR = '3'; // read once, when Ink loads
 const root = join(import.meta.dirname, '..');
@@ -103,8 +104,8 @@ async function statesOf(name) {
 }
 
 const {values, positionals} = parseArgs({allowPositionals: true, options: {out: {type: 'string', default: join(root, 'apps/docs/clips')}, job: {type: 'string'}}});
-/** The name at the top of the website is a part too. */
-const all = [...parts, {...parts.find(({name}) => name === 'dot-title'), name: 'mark', options: {children: 'slashui'}}];
+/** The name at the top of the website is a part too. Its window is wide, so its signs are as big as the text of the page. */
+const all = [...parts, {...parts.find(({name}) => name === 'dot-title'), name: 'mark', options: {children: 'slashui', texture: 'slashes', height: 16}, widths: markWidths}];
 const wanted = all.filter(({name}) => positionals.length === 0 || positionals.includes(name));
 /** A few at a time: most of the work is waiting. */
 const each = (count, jobs, run) => {
@@ -119,7 +120,7 @@ const each = (count, jobs, run) => {
 if (values.job) {
   const part = all.find(({name}) => name === values.job);
   // Six seconds are enough for the longest one. Many never end by themselves.
-  const [stills, states, {out, err, code}] = await Promise.all([Promise.all(twoWidths.map(columns => record(part, columns))), statesOf(part.name), runAsLog(h(part.Demo, part.options), {ms: 6000})]);
+  const [stills, states, {out, err, code}] = await Promise.all([Promise.all((part.widths ?? twoWidths).map(columns => record(part, columns))), statesOf(part.name), runAsLog(h(part.Demo, part.options), {ms: 6000})]);
   writeFileSync(join(values.out, `${part.name}.json`), JSON.stringify({small: stills[0], normal: stills[1], states, log: {out, err, code: code ?? 0}}));
 } else {
   const unknown = positionals.filter(name => !all.some(part => part.name === name));

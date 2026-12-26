@@ -73,6 +73,14 @@ describe('big lettering', () => {
     app = await openApp(<DotTitle>café</DotTitle>);
     expect(app.text()).toMatch(/[⣿⡿]/);
   });
+
+  test('out of slashes it needs nothing but plain characters, with softer ones at the edges', async () => {
+    app = await openApp(<DotTitle texture="slashes" height={16} shine={false}>slashui</DotTitle>, {size: [140, 30]});
+    expect(Math.max(...app.text().split('\n').map(row => row.trimEnd().length))).toBeGreaterThan(120); // wider than text gets
+    expect(app.text().trim()).toMatch(/^[ /.,:'"\n]+$/);
+    expect(app.text()).toMatch(/\/{8}/);
+    expect(app.text()).toMatch(/[.,'"]/);
+  });
 });
 
 test.each(['shimmer', 'slashes', 'hexagon', 'bars', 'spinner'] as const)('a %s moves, and stands still for someone who asked for that', async kind => {

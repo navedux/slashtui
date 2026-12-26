@@ -5,7 +5,7 @@ import {pieceOf} from './pages.mjs';
 
 test('the piece of an example that uses the part, without the rest of it', () => {
   expect(pieceOf('loader', 'Loader')).toBe('<Loader kind={kind} label={label} speed={speed} />');
-  expect(pieceOf('dot-title', 'DotTitle')).toBe('<DotTitle shine={shine}>{children}</DotTitle>');
+  expect(pieceOf('dot-title', 'DotTitle')).toBe('<DotTitle texture={texture} height={height} shine={shine}>{children}</DotTitle>');
   expect(pieceOf('confirm', 'Confirm')).toBe(`<Confirm
   message={message}
   danger={danger} // starts on "Keep it"

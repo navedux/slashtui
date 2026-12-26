@@ -1,5 +1,5 @@
 // Running the parts, changing them, copying and finding. Without this file every page still says and shows everything.
-import {fillIn, themeCode} from './code.js';
+import {fillIn, markWidths, themeCode} from './code.js';
 import {copy} from './copy.js';
 
 const all = (selector, inside = document) => [...inside.querySelectorAll(selector)];
@@ -115,12 +115,16 @@ function demoOn(element) {
 
   const measure = () => {
     const width = element.clientWidth;
+    if ('fill' in dataset) {
+      // The name at the top fills its place, without the empty cells around it.
+      const isSmall = width < 560;
+      const columns = markWidths[isSmall ? 0 : 1];
+      const letters = columns - 6;
+      canvas.style.setProperty('--letters', letters);
+      return {columns, size: width / letters / 0.6, rows: isSmall ? small : normal};
+    }
     const columns = Number(dataset.columns) || (width < 560 ? 48 : 80);
-    // How wide the letters of the name are, in cells.
-    const letters = columns === 48 ? 43 : 67;
-    canvas.style.setProperty('--letters', letters);
-    // The name at the top fills its place, without the empty cells around it.
-    const size = 'fill' in dataset ? width / letters / 0.6 : Math.min(most, width / (Number(dataset.most) || columns) / 0.6);
+    const size = Math.min(most, width / (Number(dataset.most) || columns) / 0.6);
     return {columns, size, rows: columns === 48 ? small : columns === 80 ? normal : 1};
   };
   /** The line under a part is as wide as its window, and says how big that is. */
@@ -160,7 +164,7 @@ function demoOn(element) {
       const next = await mount(canvas, {
         part: dataset.part,
         ...measure(),
-        window: Number(dataset.window) || undefined,
+        ...JSON.parse(dataset.hold ?? '{}'),
         options,
         look: forKit(look),
         still: isStill,

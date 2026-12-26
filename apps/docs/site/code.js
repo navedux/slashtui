@@ -25,3 +25,6 @@ export function themeCode({theme = inCore, accent, border = 'none', spinner = 'd
   const lines = [`name: 'mine',`, `extends: ${theme === inCore ? 'slash' : 'theme'},`, accent && `accent: '${accent}',`, `border: '${border}',`, `spinner: '${spinner}',`];
   return `${from}\n\nconst mine = defineTheme({\n${lines.filter(Boolean).map(line => `  ${line}`).join('\n')}\n});\n\nrenderApp(<App />, {theme: mine, density: '${density}'});`;
 }
+
+/** How many columns the name at the top of the website has, on a phone and on the rest. */
+export const markWidths = [90, 138];

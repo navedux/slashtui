@@ -33,7 +33,7 @@ export const options: Record<string, Record<string, Option>> = {
 
   'update-card': {texture: ['slashes', 'dots', 'rings', 'shades', 'blocks', 'signs', 'hex']},
   loader: {kind: ['shimmer', 'slashes', 'hexagon', 'bars', 'spinner'], label: 'Thinking', speed: ['normal', 'slow', 'fast']},
-  'dot-title': {children: 'hello', shine: [true, false]},
+  'dot-title': {children: 'hello', texture: ['dots', 'slashes'], height: [8, 5, 14], shine: [true, false]},
 
   'split-pane': {ratio: [0.4, 0.3, 0.6]},
   box: {title: 'Deployed'},
