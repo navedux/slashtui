@@ -85,7 +85,7 @@ That teaches Claude Code, Cursor or Codex where to find a part, how to add it an
 
 ## More
 
-- [Connect your agent](https://slashui.dev/docs/connect): from a model's stream to a screen
+- [Connect your model](https://slashui.dev/docs/connect): from a model's stream to a screen
 - [Logs and CI](https://slashui.dev/docs/logs): what your app does when nobody is there
 - [Where it was checked](COMPATIBILITY.md): terminals, and the limits we know
 - [What's new](CHANGELOG.md)

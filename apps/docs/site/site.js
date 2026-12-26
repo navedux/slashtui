@@ -160,6 +160,7 @@ function demoOn(element) {
       const next = await mount(canvas, {
         part: dataset.part,
         ...measure(),
+        window: Number(dataset.window) || undefined,
         options,
         look: forKit(look),
         still: isStill,
@@ -288,7 +289,11 @@ addEventListener('input', ({target}) => {
   else if (target.closest('[data-own]')) changeOwn(target.closest('[data-own]'));
   else if (target.closest('[data-look]')) setLook({[target.name]: target.value, ...(target.name === 'theme' && {accent: ''})});
   else if (target.name === 'kind') for (const card of all('[data-kind]')) card.hidden = target.value !== '' && card.dataset.kind !== target.value;
-  else for (const turn of all(`[data-turn="${target.name}"]`)) turn.classList.toggle('later', turn.dataset.value !== target.value);
+  else {
+    for (const turn of all(`[data-turn="${target.name}"]`)) turn.classList.toggle('later', turn.dataset.value !== target.value);
+    // What there is to copy at the top is about the part that shows.
+    if (target.name === 'hero') for (const name of all('[data-picked]')) name.textContent = target.value;
+  }
 });
 addEventListener('submit', event => event.preventDefault());
 

@@ -111,6 +111,7 @@ footer .last { margin-left: auto; }
 .copy.line > button::before { inset: 0; }
 .copy:has(:focus-visible) :focus-visible { outline: none; }
 .stage + .copy { margin-top: 40px; }
+.copy + .stage { margin-top: 36px; }
 
 /* --- a terminal --- */
 
@@ -152,6 +153,7 @@ footer .last { margin-left: auto; }
 .hero { padding: 44px 0 144px; }
 .mark { font: inherit; }
 .two { display: grid; grid-template-columns: minmax(0, 620px) minmax(0, 1fr); gap: 0 64px; margin-top: 60px; }
+.two > div > .tabs:first-child { margin: -5px 0 20px; }
 .lines { line-height: 1.85; }
 .free { margin: 22px 0; color: var(--muted); }
 .free b { color: var(--accent); font-weight: 400; }

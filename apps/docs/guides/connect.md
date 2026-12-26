@@ -1,4 +1,4 @@
-# Connect your agent
+# Connect your model
 
 Parts take plain data, so any model fits. You turn what it sends into a list of entries, and the parts draw them.
 

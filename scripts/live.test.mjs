@@ -52,6 +52,12 @@ test('a part draws itself on the canvas', async () => {
   expect(canvas.width).toBeGreaterThan(300);
 });
 
+test('a lower window keeps the end of a long screen, like a terminal does', async () => {
+  const {app, shows} = await start('agent-turn', {columns: 48, window: 20, rows: 20, options: {request: 'Fix the payment test', pace: 0}});
+  await shows(/Approve/);
+  expect(app.text().split('\n')).toHaveLength(20);
+});
+
 test('it takes keys after start, and not before', async () => {
   const {app, shows} = await start('text-input', {options: {placeholder: 'my-app'}});
   await shows(/my-app/);

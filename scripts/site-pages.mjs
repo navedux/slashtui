@@ -36,12 +36,13 @@ const hintFor = part =>
   hasKeys(part) ? `<b class="js typed">${typed.has(part.name) ? 'click it and type.' : 'click it, then use the keys.'}</b>${touchKeys(part).length > 0 ? '<b class="js touched">use the keys under it.</b>' : ''}` : '';
 
 /** A part that runs. Until it does, and without JavaScript, its fullest moment stands there. */
-function demo(part, read, {picture = part.name, name = nameOf(part.title), columns, given, more = ''} = {}) {
-  const {small, normal} = read(picture);
+function demo(part, read, {picture = part.name, name = nameOf(part.title), columns, rows, given, more = ''} = {}) {
+  // With `rows` the window is that high, and like in a terminal the end of a long screen is what shows.
+  const {small, normal} = rows ? Object.fromEntries(Object.entries(read(picture)).slice(0, 2).map(([size, {screen}]) => [size, {rows, screen: screen.slice(-rows)}])) : read(picture);
   const isLive = hasKeys(part);
   const role = isLive ? ` role="application" tabindex="0" data-takes-keys aria-label="${name}, running. Its keys work while you are in it, and ${part.name === 'split-pane' ? 'Shift+Tab' : 'Tab'} leaves it."` : ` role="img" aria-label="${name} in a terminal"`;
   const touch = isLive ? touchKeys(part) : [];
-  return `<div class="stage"><div class="demo" data-part="${part.name}" data-rows="${small.rows} ${normal.rows}"${columns ? ` data-columns="${columns}"` : ''}${given ? ` data-options="${attribute(JSON.stringify(given))}"` : ''}${more}${role}${columns === 48 ? ' style="--wide:min(100%,432px)"' : ''}>${columns === 48 ? still(small.screen, 48) : stills(small.screen, normal.screen)}</div>${touch.length > 0 ? `<div class="touch js">${touch.map(keyButton).join('')}</div>` : ''}</div>`;
+  return `<div class="stage"><div class="demo" data-part="${part.name}" data-rows="${small.rows} ${normal.rows}"${columns ? ` data-columns="${columns}"` : ''}${rows ? ` data-window="${rows}"` : ''}${given ? ` data-options="${attribute(JSON.stringify(given))}"` : ''}${more}${role}${columns === 48 ? ' style="--wide:min(100%,432px)"' : ''}>${columns === 48 ? still(small.screen, 48) : stills(small.screen, normal.screen)}</div>${touch.length > 0 ? `<div class="touch js">${touch.map(keyButton).join('')}</div>` : ''}</div>`;
 }
 
 /** Choices in a row, with a line under the one that's on. */
@@ -69,8 +70,10 @@ function ownOptions(name) {
   const rows = Object.entries(options[name] ?? {}).map(([option, values]) => {
     const words = nameOf(option).toLowerCase();
     if (typeof values === 'string') return `<label for="option-${option}">${words}</label><input type="text" id="option-${option}" name="${option}" value="${attribute(values)}" maxlength="60" autocomplete="off" spellcheck="false" data-1p-ignore data-lpignore="true">`;
+    // The usual one comes first in the list. On the page numbers go up.
+    const shown = values.every(value => typeof value === 'number') ? values.toSorted((a, b) => a - b) : values;
     const wordFor = value => (value === true ? 'on' : value === false ? 'off' : String(value));
-    return `<span>${words}</span>${tabs(option, values.map(value => [value, wordFor(value)]), values[0], words)}`;
+    return `<span>${words}</span>${tabs(option, shown.map(value => [value, wordFor(value)]), values[0], words)}`;
   });
   return `<form class="opts js" data-own>${rows.join('\n')}\n<span>columns</span>${tabs('columns', [['', 'fit'], [48], [80], [120]], '', 'Columns')}</form>`;
 }
@@ -217,7 +220,17 @@ Apply this hunk to src/pay/charge.ts [y,n,q,a,d,s,e,p,?]? `).replaceAll(/^(@@|[-
 
 export function homePage(all, read, fonts) {
   const part = name => all.parts.find(one => one.name === name);
-  const toAgent = `Read ${site}/llms.txt and add the diff approval to this app.`;
+  const toAgent = name => `Read ${site}/llms.txt and add ${name} to this app.`;
+  // The parts that say the most in one look. The window of the first one starts with a request on its way.
+  const best = [
+    ['agent-turn', 'session', {rows: 28, given: {request: 'The payment test fails about one time in five. Find out why.', pace: 0.6}}],
+    ['usage-chart', 'chart'],
+    ['diff-approval', 'diff'],
+    ['update-card', 'update'],
+  ];
+  const [[first]] = best;
+  /** A line to copy about the part that shows. The script changes the name with it. */
+  const aboutShown = line => copyLine(line).replace(first, `<span data-picked>${first}</span>`);
   const chapterOf = one =>
     chapter(one, turns(one.id, one.parts.map(([name, text, line]) => ({value: name, text, html: `${say(line, hintFor(part(name)))}${demo(part(name), read)}${pieceBlock(part(name))}<p class="links"><a href="/docs/${name}">all options of ${nameOf(part(name).title).toLowerCase()}</a></p>`})), one.title));
   const [agents, charts, motion, keys] = chapters;
@@ -228,11 +241,13 @@ export function homePage(all, read, fonts) {
 <div class="two">
 <div>
 <p class="lines">a UI library for the <a class="hl" href="#same">terminal</a> <br>ready-made parts for <a class="hl" href="#agents">agents</a> <a class="hl" href="#charts">charts</a> <a class="hl" href="#motion">motion</a> <br>built with Ink and React. copy the code <br>and <a class="hl" href="#change">change everything</a></p>
-<p class="free"><b>free and open source.</b> no account, no key.</p>
-${turns('start', [{value: 'agent', text: 'agent', html: copyLine(toAgent)}, {value: 'terminal', text: 'terminal', html: copyLine('npx slashtui')}], 'How to start')}
+<p class="free"><b>free and open source.</b> no account, no key, no Tailwind, no web app.</p>
+${turns('start', [{value: 'agent', text: 'agent', html: aboutShown(toAgent(first))}, {value: 'terminal', text: 'terminal', html: aboutShown(`npx slashtui ${first}`)}], 'How to start')}
 <p class="links"><a href="/parts">all ${all.parts.length} parts</a><a href="#same">why use it</a><a href="#add">add one</a></p>
 </div>
-${demo(part('agent-run'), read, {columns: 48})}
+<div>
+${turns('hero', best.map(([name, text, more]) => ({value: name, text, html: demo(part(name), read, {columns: 48, ...more})})), 'Part to look at')}
+</div>
 </div>
 </div>
 
@@ -257,7 +272,7 @@ ${chapter(
 
 ${chapter(
   {id: 'add', title: 'Add one', text: ['the code lands in your project. change every line.']},
-  `<p class="say">with your agent</p>${copyLine(toAgent)}<p class="say with">with the command line</p>${copyLine(addCommand('diff-approval'))}<p class="say with">see them all in your own terminal first. that's slashtui, with a t.</p>${copyLine('npx slashtui')}<p class="links"><a href="/docs/start">get started</a><a href="/docs/coding-agents">how agents use it</a></p>`,
+  `<p class="say">with your agent</p>${copyLine(toAgent('diff-approval'))}<p class="say with">with the command line. it works in any Node project: no Tailwind, no web app, no components.json.</p>${copyLine(addCommand('diff-approval'))}<p class="say with">see them all in your own terminal first. that's slashtui, with a t.</p>${copyLine('npx slashtui')}<p class="links"><a href="/docs/start">get started</a><a href="/docs/coding-agents">how agents use it</a></p>`,
 )}`;
   return page(all, {title: 'slashui: a UI library for the terminal', description: `${all.parts.length} free, open source terminal parts for coding agents and command line tools, built with Ink, React and TypeScript. Copy one, change everything.`, fonts, isHome: true, main});
 }
@@ -270,7 +285,7 @@ export function partsPage(all, read, fonts) {
   const isScreen = part => part.group === groups[0];
   const card = part => `<article data-kind="${attribute(part.group)}"${isScreen(part) ? ' class="wide"' : ''}><h2><a href="${linkTo(part)}">${nameOf(part.title)}</a></h2><p>${sentence(part.line)}</p>${demo(part, read, isScreen(part) ? {} : {columns: 48})}</article>`;
   const main = `<h1>All parts</h1>
-<p class="say">${all.parts.length} of them, and each one is running. <b>pick a name to change it.</b></p>
+<p class="say">${all.parts.length} of them, and each one is running. <b>open one to change its options.</b></p>
 ${tabs('kind', [['', 'all'], ...groups.map(group => [group, group.toLowerCase()])], '', 'Kind of part')}
 <div class="gallery">
 ${all.parts.map(card).join('\n')}
@@ -310,11 +325,12 @@ export function partPage(part, all, read, fonts) {
   const hint = hintFor(part);
   const main = [
     `<h1>${nameOf(title)}</h1>`,
-    `<p class="say">${sentence([line, more].filter(Boolean).join(' '))} ${hint}</p>`,
+    `<p class="say">${sentence([line, more].filter(Boolean).join(' '))}</p>`,
+    copyLine(addCommand(name)),
+    hint && `<p class="say">${hint}</p>`,
     demo(part, read, {more: ' data-main'}),
     ownOptions(name),
     look,
-    copyLine(addCommand(name)),
     pieceBlock(part, {follows: true}),
     `<div data-own-look hidden><p class="say with">and the look you picked, for your whole app.</p>${lookCode}</div>`,
     keys.length > 0 && `<h2 id="keys">Keys</h2><p class="js">Press one here, or click the part and use your own.</p><table class="keys"><thead><tr><th scope="col">Key</th><th scope="col">What it does</th></tr></thead><tbody>${keys.map(({keys: some, does}) => `<tr><td>${keysHtml(some)}</td><td>${sentence(does)}</td></tr>`).join('')}</tbody></table>`,

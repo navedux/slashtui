@@ -33,6 +33,7 @@ function heardRow(line, columns, band) {
   return {text: clean(text), marked: clean(marked), isAt: text.includes('❯')};
 }
 
+/** More than any part needs, so all of it shows. */
 const windowRows = 44;
 const font = '"Geist Mono", ui-monospace, Menlo, monospace';
 /** Someone who finished gets a moment to look at the end. */
@@ -48,10 +49,10 @@ const playOf = part => {
 };
 
 /**
- * Starts a part on a canvas. It plays by itself until `start()` gives someone the keys, and again after `leave()`.
+ * Starts a part on a canvas. `window` is how many rows its terminal has. It plays by itself until `start()` gives someone the keys, and again after `leave()`.
  * `onFail` hears about a part that broke. `onChange` hears about every new picture: how many rows it takes, and whether someone has the keys.
  */
-export async function mount(canvas, {part, columns = 80, size = 15, rows: least = 1, options = {}, look = {}, still = false, onChange = () => {}, onLeave = () => {}, onFail = () => {}}) {
+export async function mount(canvas, {part, columns = 80, size = 15, rows: least = 1, window: high = windowRows, options = {}, look = {}, still = false, onChange = () => {}, onLeave = () => {}, onFail = () => {}}) {
   const {Demo, fillsWindow} = await parts[part]();
   await globalThis.document?.fonts?.load?.(`${size}px ${font}`);
 
@@ -93,7 +94,7 @@ export async function mount(canvas, {part, columns = 80, size = 15, rows: least 
     isDue = true;
     requestAnimationFrame(draw);
   };
-  const terminal = openTerminal(columns, fillsWindow ? 18 : windowRows, redraw);
+  const terminal = openTerminal(columns, fillsWindow ? 18 : high, redraw);
   const env = {TERM: 'xterm-256color', TERM_PROGRAM: 'vscode', COLORTERM: 'truecolor', SLASHTUI_THEME: 'dark', ...(still && {SLASHTUI_REDUCED_MOTION: '1'})};
   const app = startApp(h(App), {stdout: terminal.stdout, stderr: terminal.stdout, stdin: terminal.stdin, env}, {theme: themeOf(look), fullScreen: fillsWindow});
 

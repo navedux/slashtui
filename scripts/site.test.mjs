@@ -131,6 +131,37 @@ test('says what it is and why, and never talks about something to pay for', () =
   for (const page of pages) expect(textIn(read(page))).not.toMatch(/\bslashui pro\b|\bpricing\b/i);
 });
 
+test('the first page starts with the strongest parts, and what there is to copy is about the one that shows', () => {
+  const html = read('index.html');
+  const hero = html.slice(html.indexOf('class="hero"'), html.indexOf('id="same"'));
+  const shown = Array.from(hero.matchAll(/<div class="turn( later)?" data-turn="hero" data-value="([^"]+)">/g), ([, later, name]) => [name, !later]);
+  expect(shown).toEqual([['agent-turn', true], ['usage-chart', false], ['diff-approval', false], ['update-card', false]]);
+  for (const [name] of shown) expect(hero).toContain(`data-part="${name}"`);
+  expect(textIn(hero)).toContain('Read https://slashui.dev/llms.txt and add agent-turn to this app.');
+  expect(textIn(hero)).toContain('npx slashtui agent-turn');
+  expect(hero.match(/<span data-picked>agent-turn<\/span>/g)).toHaveLength(2);
+});
+
+test('the first page says early that a project needs no Tailwind and no web app', () => {
+  const text = textIn(read('index.html'));
+  expect(text.slice(0, text.indexOf('Same edit'))).toContain('no Tailwind, no web app');
+  expect(text.slice(text.indexOf('Add one'))).toContain('components.json');
+});
+
+test('the command stands above the part, so nobody has to look for it', () => {
+  for (const {name} of parts) {
+    const html = read(`docs/${name}.html`);
+    const at = html.indexOf(`r/${name}.json</code>`);
+    expect(at, name).toBeGreaterThan(html.indexOf('<h1'));
+    expect(at, name).toBeLessThan(html.indexOf('data-main'));
+  }
+});
+
+test('numbers to choose from go up, and the usual one is on', () => {
+  const [, row] = /<span>height<\/span>(<div class="tabs[^]*?<\/div>)/.exec(read('docs/usage-chart.html'));
+  expect(Array.from(row.matchAll(/value="(\d+)"( checked)?/g), ([, value, on]) => [value, Boolean(on)])).toEqual([['5', false], ['8', true], ['12', false]]);
+});
+
 test('compares with git the way git looks, in its colours', () => {
   const [, bare] = /<pre class="bare">([^]*?)<\/pre>/.exec(read('index.html'));
   expect(bare).toContain('<span class="c-danger">-export async function charge(cart) {</span>');

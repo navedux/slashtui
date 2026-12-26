@@ -107,6 +107,6 @@ To see what's new in a part you've copied, run its `add` command again with `--d
 
 ## Next
 
-- [Connect your agent](https://slashui.dev/docs/connect.md): from a model's stream to a screen.
+- [Connect your model](https://slashui.dev/docs/connect.md): from a model's stream to a screen.
 - [Logs and CI](https://slashui.dev/docs/logs.md): what your app does when nobody is there.
 - [Themes](https://slashui.dev/docs/themes.md): your colours, in every terminal.
