@@ -3,8 +3,12 @@ import {safeText, useLog, useTheme, useWidth, wrapText} from '@slashtui/core';
 import {Box} from './box.js';
 import {Text} from './text.js';
 
+export interface SkeletonProps {
+  rows?: number;
+}
+
 /** Lines where text will be. It's as high as what comes, so nothing moves when it's there. */
-export function Skeleton({rows = 3}: {rows?: number}) {
+export function Skeleton({rows = 3}: SkeletonProps) {
   const {icons} = useTheme();
   const {columns} = useWidth();
   if (useLog({to: 'reader', text: 'Loading'})) return null;

@@ -34,7 +34,7 @@ export interface PromptMessage {
 export interface PromptOptions {
   /** Cells for the text itself, without frame and pointer. */
   width: number;
-  /** More rows than this scroll. */
+  /** More rows than this scroll. 8 when nobody says it. */
   maxRows?: number;
   onSubmit(message: PromptMessage): void;
   value?: string;

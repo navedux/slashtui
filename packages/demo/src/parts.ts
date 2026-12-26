@@ -2,6 +2,7 @@ import type {Step} from '@slashtui/core';
 import type {ComponentType} from 'react';
 import blocks from '../../../registry/blocks/registry.json' with {type: 'json'};
 import {plays} from '../../../registry/examples/plays.js';
+import groups from '../../../registry/groups.json' with {type: 'json'};
 import ui from '../../../registry/ui/registry.json' with {type: 'json'};
 
 export interface Part {
@@ -19,7 +20,7 @@ export interface Part {
   fillsWindow: boolean;
 }
 
-const groups: Record<string, string> = {blocks: 'Whole screens', agent: 'Agent', inputs: 'Questions', data: 'Data', layout: 'Layout', basics: 'Basics', support: 'To build your own'};
+const nameOfGroup: Record<string, string> = groups;
 
 /** Every part there is. A new one in the registry is here by itself. */
 export const parts: readonly Part[] = await Promise.all(
@@ -30,7 +31,7 @@ export const parts: readonly Part[] = await Promise.all(
     return {
       name,
       title,
-      group: groups[group] ?? group,
+      group: nameOfGroup[group] ?? group,
       line: description.split(/(?<=\.) /)[0]!,
       Demo: module[isBlock ? title : `${title}Demo`]!,
       play: plays[name] ?? [],

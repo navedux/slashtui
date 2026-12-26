@@ -19,6 +19,7 @@ if (build.ok) {
     ...(await Promise.all([
       run('lint', 'pnpm lint'),
       run('text', 'node scripts/check-text.mjs'),
+      run('free stays free', 'node scripts/check-free.mjs'),
       run('tests', 'pnpm test'),
     ])),
   );

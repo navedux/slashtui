@@ -13,7 +13,7 @@
     "lint": "oxlint --deny-warnings",
     "test": "vitest run",
     "test:install": "pnpm build && node scripts/install-test.mjs",
-    "registry": "node scripts/registry.mjs",
+    "registry": "node scripts/pages.mjs",
     "example": "node scripts/example.mjs",
     "spike": "pnpm build && node packages/core/dist/spike/main.js",
     "verify": "node scripts/verify.mjs",

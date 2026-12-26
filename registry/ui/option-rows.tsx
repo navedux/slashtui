@@ -62,8 +62,16 @@ export function OptionRows({rows, above, below, labelWidth, height}: OptionRowsP
   );
 }
 
+export interface SearchRowProps {
+  /** What the hook of the list gives you, with where the cursor is. */
+  query: {text: string; x: number};
+  placeholder: string;
+  /** It has the keys, so the cursor is here. */
+  active?: boolean;
+}
+
 /** What someone searches for, above the list. */
-export function SearchRow({query: {text, x}, placeholder, active = true}: {query: {text: string; x: number}; placeholder: string; active?: boolean}) {
+export function SearchRow({query: {text, x}, placeholder, active = true}: SearchRowProps) {
   const {columns} = useWidth();
   // The end of a long search shows, because that's where someone types.
   let shown = text;

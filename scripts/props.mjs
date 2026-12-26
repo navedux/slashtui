@@ -35,15 +35,46 @@ export function interfacesIn(source) {
   return found;
 }
 
-/** `A, Omit<B, 'c' | 'd'>` in two. */
+/** Every `type X = …` in a file, as it's written, with what stands for a type in it. */
+export function aliasesIn(source) {
+  const found = new Map();
+  for (const {0: head, 1: name, 2: takes = '', index} of source.matchAll(/^(?:export )?type (\w+)(?:<([^=]*)>)? =\s*/gm)) {
+    const start = index + head.length;
+    let end = start;
+    for (let depth = 0; depth > 0 || source[end] !== ';'; end++) {
+      if ('{(['.includes(source[end])) depth++;
+      if ('})]'.includes(source[end])) depth--;
+    }
+    found.set(name, {takes: splitTop(takes).map(part => /^\w+/.exec(part)[0]), code: source.slice(index, end + 1).replace(/^export /, '')});
+  }
+  return found;
+}
+
+/** What each function gives a prop that nobody passes, under the name of its props. `false`, nothing and "no limit" say nothing new. */
+export function defaultsIn(source) {
+  const found = new Map();
+  for (const [, taken, name] of source.matchAll(/^(?:export )?function \w+(?:<[^(]*>)?\(\{(.*)\}: (\w+)/gm)) {
+    const pairs = splitTop(taken).flatMap(part => {
+      const [, prop, value] = /^(\w+) = ([\s\S]+)$/.exec(part) ?? [];
+      return !prop || /^(false|''|\[\]|\{\}|undefined|Infinity)$|=>/.test(value) ? [] : [[prop, value]];
+    });
+    if (pairs.length > 0) found.set(name, new Map([...(found.get(name) ?? []), ...pairs]));
+  }
+  return found;
+}
+
+/** `A, Omit<B, 'c' | 'd'>` in two. A comma inside brackets or quotes doesn't count. */
 function splitTop(text) {
   const parts = [];
   let depth = 0;
+  let quote = '';
   let part = '';
-  for (const character of text) {
-    if (character === '<') depth++;
-    if (character === '>') depth--;
-    if (character === ',' && depth === 0) {
+  for (const [i, character] of [...text].entries()) {
+    if (quote) quote = character === quote ? '' : quote;
+    else if (`'"\``.includes(character)) quote = character;
+    else if ('<{([]'.includes(character) && character !== ']') depth++;
+    else if ('})]'.includes(character) || (character === '>' && text[i - 1] !== '=')) depth--;
+    if (character === ',' && depth === 0 && !quote) {
       parts.push(part.trim());
       part = '';
     } else part += character;
@@ -61,7 +92,7 @@ function readParent(text) {
 
 /** All props of one interface, with what it takes over from others. `ink` says which of Ink's own it also takes. */
 export function propsOf(name, interfaces, types = []) {
-  const {takes, parents, members} = interfaces.get(name);
+  const {takes, parents, members, defaults} = interfaces.get(name);
   // `Value` becomes what it stands for here.
   const fill = text => takes.reduce((filled, take, i) => (types[i] ? filled.replaceAll(new RegExp(`\\b${take}\\b`, 'g'), types[i]) : filled), text);
   const props = members.map(member => ({...member, type: fill(member.type)}));
@@ -77,5 +108,6 @@ export function propsOf(name, interfaces, types = []) {
     const taken = propsOf(base, interfaces, given.map(fill)).props;
     props.push(...taken.filter(prop => !own.has(prop.name) && (!how || named.includes(prop.name) === (how === 'Pick'))));
   }
-  return {props: [...props.filter(({required}) => required), ...props.filter(({required}) => !required)], ink};
+  const all = props.map(prop => (defaults?.has(prop.name) ? {...prop, default: defaults.get(prop.name)} : prop));
+  return {props: [...all.filter(({required}) => required), ...all.filter(({required}) => !required)], ink};
 }

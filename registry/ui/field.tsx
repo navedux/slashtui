@@ -56,8 +56,13 @@ function Under({text, mark, tone}: {text: string; mark?: string; tone: 'danger' 
   );
 }
 
+export interface AnsweredProps {
+  label: string;
+  value: string;
+}
+
 /** A question that has its answer: `✓ Project name  atlas`. */
-export function Answered({label, value}: {label: string; value: string}) {
+export function Answered({label, value}: AnsweredProps) {
   const {icons} = useTheme();
   return <Row mark={icons.success} label={label} value={value} tone="success" />;
 }
@@ -81,8 +86,14 @@ function Row({mark, label, value, tone}: {mark: string; label: string; value: st
   );
 }
 
+export interface TypedProps {
+  /** What useTextEntry() gives you. */
+  entry: Pick<TextEntry, 'rows' | 'empty' | 'caret' | 'above'>;
+  placeholder?: string;
+}
+
 /** What someone types, with the terminal's own cursor in it. */
-export function Typed({entry: {rows, empty, caret, above}, placeholder = ''}: {entry: Pick<TextEntry, 'rows' | 'empty' | 'caret' | 'above'>; placeholder?: string}) {
+export function Typed({entry: {rows, empty, caret, above}, placeholder = ''}: TypedProps) {
   const {icons} = useTheme();
   const {columns} = useWidth();
   const box = useCaret(caret && {x: caret.x + 2, y: caret.y});

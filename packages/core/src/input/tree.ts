@@ -28,7 +28,7 @@ export interface TreeOptions {
   onChange?(id: string): void;
   /** Enter. */
   onSelect?(node: TreeNode): void;
-  /** Rows to show at once, with "3 more" counted in. A low window shows fewer. */
+  /** Rows to show at once, with "3 more" counted in. 12 when nobody says it. A low window shows fewer. */
   visibleCount?: number;
   disabled?: boolean;
   autoFocus?: boolean;

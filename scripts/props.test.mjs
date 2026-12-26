@@ -1,5 +1,5 @@
 import {expect, test} from 'vitest';
-import {interfacesIn, propsOf} from './props.mjs';
+import {aliasesIn, defaultsIn, interfacesIn, propsOf} from './props.mjs';
 
 const source = `
 export interface Base<Value> {
@@ -47,4 +47,29 @@ test('another name for the same props has them too', () => {
 test('props that come from somewhere it does not know are an error, because nobody would miss them', () => {
   const lost = interfacesIn('export interface TagProps extends Nowhere {\n  tone?: string;\n}\n');
   expect(() => propsOf('TagProps', lost)).toThrow('Nowhere');
+});
+
+test('what a prop is when nobody says it, from the line that takes the props', () => {
+  const found = defaultsIn(`
+export function useList<Item extends string>({options, visibleCount = 8, filter = () => true, isOpen = false, label = ''}: PickOptions<Item>): void {}
+export function City({cities, hint = 'North, or south', ...rest}: CityProps) {}
+`);
+  expect(found.get('PickOptions')).toEqual(new Map([['visibleCount', '8']]));
+  expect(found.get('CityProps')).toEqual(new Map([['hint', "'North, or south'"]]));
+
+  // What a part says itself wins from what it takes over.
+  const named = interfacesIn(source);
+  named.get('PickProps').defaults = new Map([['hint', "'Any'"], ['value', '3']]);
+  named.get('CityProps').defaults = found.get('CityProps');
+  const of = name => Object.fromEntries(propsOf(name, named).props.flatMap(prop => (prop.default ? [[prop.name, prop.default]] : [])));
+  expect(of('PickProps')).toEqual({hint: "'Any'", value: '3'});
+  expect(of('CityProps')).toEqual({hint: "'North, or south'", value: '3'});
+});
+
+test('a type with a name, as it is written, also over several lines', () => {
+  const found = aliasesIn("export type Size = 's' | 'm';\ntype Row<Cell> =\n  | {id: string; cells: Cell[]}\n  | {\n      gap: number;\n    };\nconst x = 1;\n");
+  expect([...found.keys()]).toEqual(['Size', 'Row']);
+  expect(found.get('Size')).toEqual({takes: [], code: "type Size = 's' | 'm';"});
+  expect(found.get('Row').takes).toEqual(['Cell']);
+  expect(found.get('Row').code.endsWith('gap: number;\n    };')).toBe(true);
 });

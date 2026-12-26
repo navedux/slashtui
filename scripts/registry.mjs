@@ -4,22 +4,35 @@ import {mkdirSync, readdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {plays} from '../registry/examples/plays.ts';
-import {interfacesIn, propsOf} from './props.mjs';
+import {aliasesIn, defaultsIn, interfacesIn, propsOf} from './props.mjs';
 
 const root = join(import.meta.dirname, '..');
-const site = 'https://slashui.dev';
+export const site = 'https://slashui.dev';
 const read = path => readFileSync(join(root, path), 'utf8');
 const json = path => JSON.parse(read(path));
 
 const folders = ['ui', 'blocks', 'themes'];
-/** Every interface of core and of the parts, because a part can take props over from core. */
-const interfaces = new Map(
-  ['packages/core/src', 'registry/ui', 'registry/blocks'].flatMap(folder =>
-    readdirSync(join(root, folder), {recursive: true})
-      .filter(file => /\.tsx?$/.test(file))
-      .flatMap(file => [...interfacesIn(read(join(folder, file)))]),
-  ),
-);
+/** Everything core and the parts have a name for. A part can take props over from core. One that is exported wins from one that isn't. */
+function namesIn(find) {
+  const found = new Map();
+  for (const folder of ['packages/core/src', 'registry/ui', 'registry/blocks']) {
+    for (const file of readdirSync(join(root, folder), {recursive: true}).filter(name => /\.tsx?$/.test(name))) {
+      const source = read(join(folder, file));
+      for (const [name, value] of find(source)) {
+        const isExported = new RegExp(`^export (interface|type) ${name}\\b`, 'm').test(source);
+        const other = found.get(name);
+        if (other?.isExported && !isExported) continue;
+        found.set(name, {...value, isExported, isTwice: other?.isExported === isExported});
+      }
+    }
+  }
+  return found;
+}
+export const aliases = namesIn(aliasesIn);
+export const interfaces = namesIn(interfacesIn);
+for (const [name, {defaults}] of namesIn(source => [...defaultsIn(source)].map(([props, defaults]) => [props, {defaults}]))) {
+  if (interfaces.has(name)) interfaces.get(name).defaults = defaults;
+}
 
 /** Which files an item copies, and where they land. */
 function filesOf(folder, name) {
@@ -29,10 +42,6 @@ function filesOf(folder, name) {
     .filter(file => /\.tsx?$/.test(file) && isOwn(file))
     .toSorted((a, b) => a.length - b.length)
     .map(file => ({path: `registry/${folder}/${file}`, target: `components/slashtui/${file}`}));
-}
-
-export function propsFor({name, title}) {
-  return interfaces.has(`${title}Props`) ? {name, ...propsOf(`${title}Props`, interfaces)} : undefined;
 }
 
 function describe({title, description, categories}) {

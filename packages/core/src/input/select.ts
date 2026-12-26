@@ -16,7 +16,7 @@ export interface Option<Value extends string = string> {
 
 interface Listed<Value extends string> {
   options: readonly Option<Value>[];
-  /** Rows to show at once, with "3 more" counted in. A low window shows fewer. */
+  /** Rows to show at once, with "3 more" counted in. 7 when nobody says it. A low window shows fewer. */
   visibleCount?: number;
   /** After the last one comes the first. */
   loop?: boolean;

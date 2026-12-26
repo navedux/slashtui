@@ -11,6 +11,7 @@ export interface TextProps extends InkTextProps {
   maxWidth?: number;
 }
 
+/** Ink's Text, with a meaning instead of a colour. */
 export function Text({tone = 'default', truncate, maxWidth, children, ...props}: TextProps) {
   const {style, unicode} = useTheme();
   const {full} = useWidth();
@@ -22,8 +23,12 @@ export function Text({tone = 'default', truncate, maxWidth, children, ...props}:
   );
 }
 
+export interface LineProps {
+  spans: readonly Span[];
+}
+
 /** One row of coloured pieces, the way core hands them out. */
-export function Line({spans}: {spans: readonly Span[]}) {
+export function Line({spans}: LineProps) {
   const {style} = useTheme();
   return (
     <InkText wrap="truncate">

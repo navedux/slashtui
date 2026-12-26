@@ -29,6 +29,7 @@ export function useInside(border?: Border, padding?: number): number {
   return useWidth().columns - sides[border ?? theme.border] - 2 * (padding ?? theme.pad);
 }
 
+/** Ink's Box, with a frame from the theme and a title in the frame. */
 export function Box({border = false, tone = 'subtle', focused = false, padding, title, titleRight = [], children, ...props}: BoxProps) {
   const theme = useTheme();
   const kind = border === true ? theme.border : border || 'none';

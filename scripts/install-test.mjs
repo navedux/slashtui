@@ -7,6 +7,7 @@ import {createServer} from 'node:http';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {promisify} from 'node:util';
+import {buildPages} from './pages.mjs';
 import {buildRegistry} from './registry.mjs';
 
 const shadcn = 'shadcn@4.24.1';
@@ -72,15 +73,33 @@ const app = renderApp(
 );
 setTimeout(() => app.unmount(), 100);
 `);
+  // Everything the docs show, where a reader would paste it
+  const {parts, files} = buildPages();
+  const samplesIn = text => Array.from(text.matchAll(/```tsx\n([^]*?)```/g), ([, code]) => code);
+  for (const {name, example} of parts) put(`page-${name}.tsx`, example.code);
+  let samples = parts.length;
+  for (const name of ['start', 'connect', 'coding-agents', 'keys', 'logs', 'themes', 'testing']) {
+    for (const [i, code] of samplesIn(files.get(`docs/${name}.md`)).entries()) {
+      put(`guide-${name}-${i + 1}.tsx`, code);
+      samples++;
+    }
+  }
+  mkdirSync(join(project, 'skill'));
+  put('skill/app.tsx', 'export function App() {\n  return null;\n}\n');
+  put('skill/look.tsx', samplesIn(files.get('.well-known/agent-skills/slashtui/SKILL.md'))[0]);
+  await run('npm', ['install', '--save-dev', '@types/node', '@xterm/headless', '@xterm/addon-unicode11'], {cwd: project, env});
+
+  // The settings the first guide gives
+  const {compilerOptions} = JSON.parse(/```json\n([^]*?)```/.exec(files.get('docs/start.md'))[1]);
   const settings = (module, more) => ({
-    compilerOptions: {strict: true, target: 'es2023', jsx: 'react-jsx', skipLibCheck: true, rootDir: '.', ...module, ...more},
-    include: ['*.tsx', 'components'],
+    compilerOptions: {...compilerOptions, rootDir: '.', ...module, ...more},
+    include: ['*.tsx', 'components', 'skill'],
   });
-  put('tsconfig.json', settings({module: 'nodenext', moduleResolution: 'nodenext'}, {outDir: 'out'}));
+  put('tsconfig.json', settings({}, {outDir: 'out'}));
   put('tsconfig.bundler.json', settings({module: 'esnext', moduleResolution: 'bundler'}, {noEmit: true}));
   const tsc = join(root, 'node_modules/typescript/bin/tsc');
   await Promise.all(['tsconfig.json', 'tsconfig.bundler.json'].map(file => run('node', [tsc, '-p', file], {cwd: project})));
-  say('compiles with nodenext and with bundler');
+  say(`compiles with nodenext and with bundler, and so do ${samples + 1} samples from the docs`);
 
   const {stdout, stderr} = await run('node', ['out/app.js'], {cwd: project});
   if (stdout !== 'It **works**.\n' || stderr !== '[ok] Read src/pay.ts (12ms)\n') throw new Error(`Not what a log should get:\n${JSON.stringify({stdout, stderr})}`);
@@ -107,6 +126,15 @@ setTimeout(() => app.unmount(), 100);
   const {stdout: facts} = await run('npx', ['--yes', 'tsx', 'components/slashtui/examples/key-value-list-demo.tsx'], {cwd: project, env});
   if (!facts.includes('Region: Frankfurt')) throw new Error(`npx tsx should print the facts:\n${facts}`);
   say('npx tsx runs one as it is');
+
+  // What the docs tell a coding agent to do: open the app in a small terminal and read the screen.
+  const {stdout: screen} = await run('npx', ['--yes', 'tsx', 'guide-testing-1.tsx'], {cwd: project, env});
+  if (!/Template/.test(screen) || !/❯ Website/.test(screen)) throw new Error(`An agent should see the screen:\n${screen}`);
+  const asked = await run('node', ['out/guide-logs-1.js'], {cwd: project}).catch(error => error);
+  const answered = await run('node', ['out/guide-logs-1.js', '--template', 'site'], {cwd: project});
+  const says = files.get('docs/logs.md').split('\n').find(line => line.startsWith('[waiting]'));
+  if (asked.code !== 1 || !asked.stderr.includes(says) || !answered.stderr.includes('Template: Website')) throw new Error(`Not what the page about logs says:\n${says}\n${asked.stderr}\n${answered.stderr}`);
+  say('the samples do what the pages say');
 } catch (error) {
   failed = true;
   console.error(`FAIL  ${error.message}\n${error.stdout ?? ''}\n${error.stderr ?? ''}\nThe project is still there: ${project}`);
