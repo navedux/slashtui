@@ -65,7 +65,8 @@ describe.concurrent('one whole turn', () => {
   });
 
   test.concurrent('a message written while it works goes out when it is done', async () => {
-    const app = await openApp(<AgentTurn pace={0.1} />);
+    // Slow enough to still be working when we look. Its first question takes the prompt's place, and the queue with it.
+    const app = await openApp(<AgentTurn pace={0.5} />);
     await app.press(keys.enter, 100, 'also the refund path', keys.enter);
     expect(app.screen().join('\n')).toMatch(/○ also the refund path +queued/);
     await until(app, 'Approve');
