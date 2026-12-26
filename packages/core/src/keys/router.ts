@@ -79,7 +79,11 @@ export interface Layer {
   extraHints?: readonly Hint[];
 }
 
-/** Keyboards repeat a held key every 30 to 90 ms. */
+/** These do something once, however long they're down. */
+const once = new Set(['enter', 'esc']);
+/** Keyboards wait up to this long before they repeat a key that's held down… */
+export const holdMs = 700;
+/** … and then repeat it every 30 to 90 ms. */
 const repeatMs = 100;
 
 const byOrder = (a: {order: number}, b: {order: number}) => a.order - b.order;
@@ -97,10 +101,8 @@ export class Router {
   private lastRegion = this.root;
   /** Keys nobody else wanted. */
   globals: Record<string, () => void> = {};
-  /** The last key in the whole app. It could still be down when something else takes the keys. */
-  last = {name: '', at: 0};
-  /** The key that is being handled came right after the same one. Nobody presses that fast, so it's held down. */
-  isRepeat = false;
+  /** The last key in the whole app, and what had the focus then. It could still be down when something else takes the keys. */
+  last: {name: string; at: number; target?: Target} = {name: '', at: 0};
 
   /** Handed out while drawing, so it follows the order on screen. */
   nextOrder(): number {
@@ -150,6 +152,11 @@ export class Router {
     return targets.find(target => target === region.chosen) ?? targets[0];
   }
 
+  /** Where someone types, if this is a place for that. */
+  fieldOf(target: Target | undefined): Layer | undefined {
+    return target && this.layersIn(target.scope.region).find(layer => layer.type && layer.target === target);
+  }
+
   /** Is what has the focus inside this one? */
   holdsFocus(scope: Scope): boolean {
     return isInside(this.focused(scope.region)?.scope, scope);
@@ -191,6 +198,7 @@ export class Router {
     // A card may be under what just closed. A key meant for that can't answer it.
     if (region !== this.lastRegion) region.attention.disarm();
     this.lastRegion = region;
+    region.attention.check();
     for (let scope = this.focused(region)?.scope; scope?.parent; scope = scope.parent) if (scope.pane) scope.parent.lastPane = scope;
     const hints = this.list(region, ({description}) => description);
     if (JSON.stringify(hints) !== JSON.stringify(this.shown)) this.shown = hints;
@@ -199,12 +207,19 @@ export class Router {
 
   press(press: KeyPress): void {
     const region = this.region();
+    const target = this.focused(region);
     region.attention.beforePress(press);
-    this.isRepeat = press.name !== '' && press.name === this.last.name && Date.now() - this.last.at < repeatMs;
-    this.last = {name: press.name, at: Date.now()};
+    const isDown = this.isDown(press.name, target);
+    this.last = {name: press.name, at: Date.now(), target};
+    if (isDown) return;
     this.dispatch(press, region);
     this.changed();
-    region.attention.check();
+  }
+
+  /** An Enter that closed a palette or answered a question isn't meant for what has the keys now. Pressed again, it is. */
+  private isDown(name: string, target: Target | undefined): boolean {
+    const {last} = this;
+    return once.has(name) && name === last.name && Date.now() - last.at < (target === last.target ? repeatMs : holdMs);
   }
 
   private dispatch(press: KeyPress, region: Scope): void {
@@ -225,6 +240,7 @@ export class Router {
       }
     }
     if (press.text) field?.type!(press);
+    else if (press.name === 'tab' && region.attention.answer()) return;
     else if (press.name === 'tab') this.move(region, 1);
     else if (press.name === 'shift+tab') this.move(region, -1);
     else if (press.name === 'esc' && this.escape(region)) return;

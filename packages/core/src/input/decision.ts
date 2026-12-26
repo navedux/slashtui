@@ -90,7 +90,7 @@ export function useDecision<V extends string>(input: DecisionInput<V>): Decision
   const isFirst = useSyncExternalStore(router.subscribe, () => attention.placeOf(card) === 1);
   const active = useSyncExternalStore(router.subscribe, () => attention.hasKeys(card));
   const waiting = useSyncExternalStore(router.subscribe, () => attention.count);
-  const hasPrompt = useSyncExternalStore(router.subscribe, () => attention.hasPrompt);
+  const hasField = useSyncExternalStore(router.subscribe, () => attention.hasField);
   useLayoutEffect(() => (isAsking ? attention.attach(card) : undefined), [attention, card, isAsking]);
   useLayoutEffect(() => {
     if (isAsking) attention.renew(card);
@@ -184,8 +184,8 @@ export function useDecision<V extends string>(input: DecisionInput<V>): Decision
         store.patch({why: edit(store.get().why, command as EditCommand)});
       } else run(command as Command);
     },
-    type: hasPrompt || state.writing ? press => {
-      // Letters never answer a card. They go to the line that's open, or to the prompt.
+    type: hasField || state.writing ? press => {
+      // Letters never answer a card. They go to the line that's open, or to where someone was typing.
       if (isWriting()) store.patch({why: insert(store.get().why, press.text.replaceAll(/\s*[\r\n]\s*/g, ' '))});
       else attention.typed(press);
     } : undefined,

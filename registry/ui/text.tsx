@@ -1,5 +1,5 @@
 // slashtui text 0.1.0 https://slashui.dev/docs/text
-import {truncateText, useTheme, useWidth, type Span, type Tone} from '@slashtui/core';
+import {oneLine, truncateText, useTheme, useWidth, type Span, type Tone} from '@slashtui/core';
 import {Text as InkText, type TextProps as InkTextProps} from 'ink';
 
 export interface TextProps extends InkTextProps {
@@ -14,7 +14,7 @@ export interface TextProps extends InkTextProps {
 export function Text({tone = 'default', truncate, maxWidth, children, ...props}: TextProps) {
   const {style, unicode} = useTheme();
   const {full} = useWidth();
-  const cut = (text: string) => truncateText(text, maxWidth ?? full, {position: truncate, ascii: !unicode});
+  const cut = (text: string) => truncateText(oneLine(text), maxWidth ?? full, {position: truncate, ascii: !unicode});
   return (
     <InkText {...style(tone)} {...(truncate && {wrap: 'truncate'})} {...props}>
       {truncate && typeof children === 'string' ? cut(children) : children}

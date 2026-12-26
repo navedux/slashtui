@@ -207,7 +207,17 @@ export function startApp(app: ReactNode, streams: Streams, options: AppOptions =
     return ink.waitUntilExit();
   };
 
-  const finished = run().finally(() => {
+  // Nobody reads the rest, like after `| head`. That's no crash, only the end.
+  const closed = (error: NodeJS.ErrnoException) => {
+    if (error.code !== 'EPIPE') throw error;
+    leave();
+  };
+  if (logs) for (const stream of [stdout, stderr]) stream.on('error', closed);
+
+  const finished = run().finally(async () => {
+    // A pipe can close long after the last line was written, as long as it isn't read.
+    if (logs) await Promise.all([stdout, stderr].map(stream => new Promise<void>(done => void stream.write('', () => done()))));
+    for (const stream of [stdout, stderr]) stream.off('error', closed);
     screen.close();
     keyboard?.close();
     if (source !== stdin) source?.destroy();

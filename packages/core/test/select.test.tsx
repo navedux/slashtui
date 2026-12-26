@@ -2,7 +2,7 @@ import {Box, Text} from 'ink';
 import {useState} from 'react';
 import {describe, expect, test} from 'vitest';
 import {useMultiSelect, useSelect, type MultiSelectOptions, type Option, type SelectOptions} from '../src/input/select.js';
-import {useHints} from '../src/keys/hooks.js';
+import {useHints, useKeys} from '../src/keys/hooks.js';
 import {keys, open, runAsLog} from './app.js';
 
 type Say = (line: string) => void;
@@ -16,7 +16,7 @@ function One({say, ...more}: Partial<SelectOptions<string>> & {say: Say}) {
     <Box flexDirection="column">
       {select.query && <Text>search {select.query.text}</Text>}
       {select.above > 0 && <Text>{select.above} above</Text>}
-      {select.rows.map(({option, focused}) => <Text key={option.value}>{focused ? '❯' : '-'}{option.label}</Text>)}
+      {select.rows.map(({option, focused}, i) => <Text key={i}>{focused ? '❯' : '-'}{option.label}</Text>)}
       {select.below > 0 && <Text>{select.below} below</Text>}
       {select.total === 0 && <Text>nothing</Text>}
       {select.error && <Text>wrong: {select.error}</Text>}
@@ -133,6 +133,20 @@ describe.concurrent('one of a list', () => {
     expect(seen[0]).toEqual(['❯Delhi', '-Berlin', '-Lagos', '-Lima', '4 below']);
     expect(seen[7]).toEqual(['4 above', '-Oslo', '-Quito', '-Seoul', '❯Turin']);
     expect(seen.every(rows => rows.some(row => row.startsWith('❯')))).toBe(true);
+  });
+
+  test('two with the same value: the pointer gets past them', async () => {
+    const {say} = listen();
+    const twice = [cities[0]!, cities[1]!, {...cities[1]!, label: 'Berlin again'}, cities[2]!];
+    const app = await open(<One say={say} options={twice} />);
+    const seen = [];
+    for (let i = 0; i < 3; i++) {
+      await app.press(down);
+      seen.push(pointer(app));
+    }
+    await app.press(up);
+    expect([...seen, pointer(app)]).toEqual(['Berlin', 'Berlin again', 'Lagos', 'Berlin again']);
+    await app.stop();
   });
 
   test('fits a low window', async () => {
@@ -277,6 +291,24 @@ describe.concurrent('several of a list', () => {
     expect(app.text()).not.toContain('wrong');
     await app.press(enter);
     expect(said).toEqual(['sent:delhi']);
+    await app.stop();
+  });
+
+  test('one that is always on stays on, and one that has gone no longer counts', async () => {
+    const {said, say} = listen();
+    const all = cities.slice(0, 4).map((city, i) => ({...city, disabled: i === 0}));
+    const always = await open(<Many say={say} options={all} defaultValue={['delhi']} />);
+    await always.press(' ', enter);
+    expect(said).toEqual(['sent:delhi+berlin']);
+    await always.stop();
+    function Shrinks() {
+      const [options, setOptions] = useState(cities.slice(0, 3));
+      useKeys([{keys: ['x'], command: 'x'}], () => setOptions(cities.slice(0, 2)));
+      return <Many say={say} options={options} defaultValue={['berlin', 'lagos']} max={2} />;
+    }
+    const app = await open(<Shrinks />);
+    await app.press('x', ' ', enter);
+    expect(said.at(-1)).toBe('sent:delhi+berlin');
     await app.stop();
   });
 

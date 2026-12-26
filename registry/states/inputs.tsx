@@ -82,7 +82,7 @@ export const states: States = {
   'still loading': {part: 'searchable-select', app: <SearchableSelect label="Branch" options={[]} loading />},
   'the first question': {part: 'wizard', app: <>{wizard}<Status /></>},
   'the third question': {part: 'wizard', app: <>{wizard}<Status /></>, press: ['atlas-api', enter, 150, down, enter, 150, ' ', down, ' '], keeps: ['Project name atlas-api', 'Step 3 of 4'], spoken: ['Project name: atlas-api', 'New project, step 3 of 4']},
-  'the last look': {part: 'wizard', app: <>{wizard}<Status /></>, press: ['atlas-api', enter, 150, enter, keys.tab, 'atl_4f9c2', enter], keeps: ['Access token ********', '❯ Yes'], spoken: ['Access token: hidden', '❯ Yes']},
+  'the last look': {part: 'wizard', app: <>{wizard}<Status /></>, press: ['atlas-api', enter, 750, enter, keys.tab, 'atl_4f9c2', enter], keeps: ['Access token ********', '❯ Yes'], spoken: ['Access token: hidden', '❯ Yes']},
   'the wizard stops in a log': {part: 'wizard', app: <Wizard<Project> steps={steps} answers={{name: 'atlas-api', template: 'api'}} onComplete={noop} />},
   models: {part: 'model-selector', app: <><ModelSelector models={models} onSubmit={noop} /><Status /></>, press: [right, down]},
 };

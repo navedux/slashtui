@@ -99,14 +99,15 @@ export function useList<Row extends ListRow>(options: ListOptions<Row>): List<Ro
   /** -1 when there's nothing the pointer can be on. When its row is gone, it goes to the one that took its place. */
   const indexIn = (rows: readonly Row[]) => {
     const {at: id, index} = store.get();
-    const placeOf = (one: string | undefined) => rows.findIndex(row => row.id === one);
+    // Two rows can have the same id. The place says which of them it is.
+    const placeOf = (one: string | undefined) => (rows[index]?.id === one ? index : rows.findIndex(row => row.id === one));
     const found = placeOf(id);
     const other = found === -1 && id !== undefined ? placeOf(options.standIn?.(id)) : found;
     return nearest(rows, other === -1 ? index : other);
   };
   const point = (rows: readonly Row[], index: number) => {
     const row = rows[index];
-    if (!row || row.id === store.get().at) return;
+    if (!row || (row.id === store.get().at && index === store.get().index)) return;
     store.patch({at: row.id, index});
     onMove?.(row);
   };

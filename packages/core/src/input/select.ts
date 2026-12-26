@@ -121,7 +121,8 @@ export function useMultiSelect<Value extends string>(input: MultiSelectOptions<V
       value: value && inOrder(value),
       defaultValue: defaultValue && inOrder(defaultValue),
       validate(next) {
-        const unknown = next.find(one => !canBe(options, one));
+        // One that's off can only be here because the app ticked it, like "Core, always on".
+        const unknown = next.find(one => !options.some(option => option.value === one));
         if (unknown) return notThere(unknown);
         if (next.length < min) return `Choose at least ${min}`;
         if (next.length > max) return `At most ${max}`;
@@ -130,6 +131,8 @@ export function useMultiSelect<Value extends string>(input: MultiSelectOptions<V
     },
     {inWords: next => labelsOf(options, next) || 'none'},
   );
+  /** What has left the list doesn't count, and is back when the list is. */
+  const now = () => store.get().filter(one => options.some(option => option.value === one));
   const set = (next: Value[]) => {
     store.set(inOrder(next));
     onChange?.(inOrder(next));
@@ -145,17 +148,17 @@ export function useMultiSelect<Value extends string>(input: MultiSelectOptions<V
       {keys: ['a'], command: 'tickAll', description: 'all'},
     ],
     onMore(command, row) {
-      const now = [...store.get()];
+      const before = now();
       if (command === 'tickAll') {
         const all = options.filter(({disabled}) => !disabled).map(option => option.value);
-        const hasAll = all.every(one => now.includes(one));
-        if (!hasAll && all.length > max) changed(now, `At most ${max}`);
-        else set(hasAll ? now.filter(one => !all.includes(one)) : [...now, ...all.filter(one => !now.includes(one))]);
-      } else if (row && now.includes(row.option.value)) set(now.filter(one => one !== row.option.value));
-      else if (now.length >= max) changed(now, `At most ${max}. Untick one first`);
-      else if (row) set([...now, row.option.value]);
+        const hasAll = all.every(one => before.includes(one));
+        if (!hasAll && all.length > max) changed(before, `At most ${max}`);
+        else set(hasAll ? before.filter(one => !all.includes(one)) : [...before, ...all.filter(one => !before.includes(one))]);
+      } else if (row && before.includes(row.option.value)) set(before.filter(one => one !== row.option.value));
+      else if (before.length >= max) changed(before, `At most ${max}. Untick one first`);
+      else if (row) set([...before, row.option.value]);
     },
-    onPick: () => submit([...store.get()]),
+    onPick: () => submit(now()),
     onCancel,
     target,
     active: isOpen,
@@ -168,6 +171,6 @@ export function useMultiSelect<Value extends string>(input: MultiSelectOptions<V
     total: list.total,
     height: Math.min(height, options.length),
     current: list.current?.option,
-    count: ticked.length,
+    count: now().length,
   };
 }

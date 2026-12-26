@@ -25,3 +25,13 @@ test('a line that opens later has the cursor in it, also when nothing draws afte
   expect(app.cursor()).toMatchObject({x: 2, row: expect.stringMatching(/^> *$/)});
   await app.stop();
 });
+
+test('a cursor above the window is hidden, and every row stays what it is', async () => {
+  function Field() {
+    return <Box ref={useCaret({x: 1, y: 0})}><Text>field</Text></Box>;
+  }
+  const app = await openApp(<Box flexDirection="column" flexShrink={0}><Field />{Array.from({length: 40}, (_, i) => <Text key={i}>row {i}</Text>)}</Box>, {size: [80, 12]});
+  expect(app.text()).not.toContain('undefined');
+  expect(app.rows().slice(-3)).toEqual(['row 37', 'row 38', 'row 39']);
+  await app.stop();
+});

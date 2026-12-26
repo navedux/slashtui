@@ -90,8 +90,9 @@ export async function runAsLog(
     let text = '';
     const stream = {
       isTTY: false,
-      write(chunk: string) {
+      write(chunk: string, done?: () => void) {
         text += chunk;
+        done?.();
         return true;
       },
       on() {},

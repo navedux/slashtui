@@ -305,6 +305,8 @@ export class LiveArea {
     for (const [, count] of codes.matchAll(/\x1b\[(\d*)A/g)) row -= Number(count || 1);
     const [, lastColumn] = Array.from(codes.matchAll(/\x1b\[(\d*)G/g)).at(-1) ?? [];
     const column = Number(lastColumn || 1) - 1;
+    // Something taller than the window is below it, so there's no place for the cursor.
+    if (row < 0) return {rows, cursor: undefined};
     // Terminal.app moves a cursor that stands past the end of its row to the next row on every resize. So it always stands on a character.
     const missing = column + 1 - textWidth(rows[row] ?? '');
     return {rows: missing > 0 ? rows.with(row, rows[row] + ' '.repeat(missing)) : rows, cursor: {row, column}};

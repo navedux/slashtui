@@ -1,5 +1,5 @@
 // slashtui tool-call-tree 0.1.0 https://slashui.dev/docs/tool-call-tree
-import {formatDuration, safeText, spansWidth, textWidth, truncateText, useElapsed, useLog, useTheme, useWidth, wrapText, type ActiveTheme, type Span} from '@slashtui/core';
+import {formatDuration, oneLine, safeText, spansWidth, textWidth, truncateText, useElapsed, useLog, useTheme, useWidth, wrapText, type ActiveTheme, type Span} from '@slashtui/core';
 import {Box} from './box.js';
 import {Spinner} from './spinner.js';
 import {Line, Text} from './text.js';
@@ -117,7 +117,6 @@ function CallRow({call, width, column, moves, guide}: {call: ToolCall; width: nu
   );
 }
 
-const oneLine = (text: string) => safeText(text).replaceAll(/\s*\n\s*/g, ' ');
 
 function rightSide({changes, result, status}: ToolCall, time: string | false, {icons}: ActiveTheme): Span[] {
   const words = [result, status === 'cancelled' && !result && 'stopped', time].filter(Boolean).join('  ');

@@ -101,6 +101,27 @@ describe.concurrent('tabs', () => {
     await app.stop();
   });
 
+  test('tabs that come late, and an open one that goes', async () => {
+    const {said, say} = listen();
+    function Loads() {
+      const [tabs, setTabs] = useState<typeof issues>([]);
+      useKeys([{keys: ['a'], command: 'all'}, {keys: ['x'], command: 'less'}], command => setTabs(command === 'all' ? issues : issues.slice(0, 1)));
+      return <Bar tabs={tabs} onChange={say} />;
+    }
+    const app = await open(<Loads />);
+    await app.press('a');
+    expect(app.rows()[0]).toBe('open 1');
+    await app.press(right, 'x');
+    expect(app.rows()[0]).toBe('open 1');
+    // The app shows what belongs to a tab, so it has to hear about each of them.
+    expect(said).toEqual(['open', 'mine', 'open']);
+    await app.stop();
+    const unknown = await open(<Bar activeId="gone" onChange={say} />);
+    expect(unknown.rows()[0]).toBe('open 1');
+    expect(said).toHaveLength(3);
+    await unknown.stop();
+  });
+
   test('a tree beside it keeps its own left and right', async () => {
     function Files() {
       const tree = useTree({nodes: [{id: 'src', label: 'src', children: [{id: 'a', label: 'a.ts'}]}], onSelect: () => {}});

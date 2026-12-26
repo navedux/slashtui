@@ -11,6 +11,8 @@ export interface StepField<Value> {
   flag?: string;
   /** What was answered or typed here before. */
   defaultValue: Value | undefined;
+  /** It has its answer already, from the command line. Every input knows this one. */
+  answered: boolean;
   validate(value: Value): string | undefined;
   onChange(value: Value): void;
   onSubmit(value: Value): void;
@@ -25,6 +27,8 @@ export type StepOf<Answers> = {
     optional?: boolean;
     /** The command line option that answers it. Logs name it. */
     flag?: string;
+    /** Asked only when this says yes to the answers so far. */
+    when?(answers: Partial<Answers>): boolean;
     validate?(value: NonNullable<Answers[Id]>, answers: Partial<Answers>): string | undefined;
     render(field: StepField<NonNullable<Answers[Id]>>): ReactNode;
   };
@@ -32,7 +36,7 @@ export type StepOf<Answers> = {
 
 export interface StepsOptions<Answers> {
   steps: readonly StepOf<Answers>[];
-  /** Answers the app already has, from the command line or a file. They aren't asked again. */
+  /** Answers the app already has, from the command line or a file. They stand there and aren't asked, and someone can go back to them. */
   answers?: Partial<Answers>;
   onComplete(answers: Answers): void;
   /** Esc on the first question. */
@@ -55,6 +59,7 @@ interface AnyStep {
   title: string;
   optional?: boolean;
   flag?: string;
+  when?(answers: Record<string, unknown>): boolean;
   validate?(value: unknown, answers: Record<string, unknown>): string | undefined;
   render(field: StepField<unknown>): ReactNode;
 }
@@ -66,27 +71,41 @@ const isNothing = (value: unknown) => value === undefined || (typeof value === '
 export function useSteps<Answers extends object>({steps, answers = {}, onComplete, onCancel}: StepsOptions<Answers>): Steps {
   const {logs} = useSession();
   const all = steps as unknown as readonly AnyStep[];
-  const given = answers as Known;
-  // A log prints every answer, so there every step is drawn. In a terminal the person just typed them.
-  const [asked] = useState(() => all.filter(({id, validate}) => logs || given[id] === undefined || validate?.(given[id], given)).map(({id}) => id));
-  const [state, store] = useStore(() => ({at: 0, answers: given, drafts: given, rounds: {} as Record<string, number>, isDone: false}));
-  const stepAt = (at: number) => all.find(({id}) => id === asked[at]);
+  const [given] = useState(answers as Known);
+  const [state, store] = useStore(() => ({
+    // A log goes through every question, because there the inputs write their answers down.
+    done: logs ? [] : all.filter(({id, validate}) => given[id] !== undefined && !validate?.(given[id], given)).map(({id}) => id),
+    answers: given,
+    drafts: given,
+    rounds: {} as Record<string, number>,
+    isDone: false,
+  }));
+  /** An answer can bring a question or take one away, so this is looked at every time. */
+  const askedNow = () => all.filter(({when}) => when?.(store.get().answers) !== false);
+  /** The first one without an answer. Behind the last one comes the review. */
+  const placeNow = () => {
+    const asked = askedNow();
+    const at = asked.findIndex(({id}) => !store.get().done.includes(id));
+    return {asked, at: at === -1 ? asked.length : at};
+  };
 
   const answer = (id: string, value: unknown) => {
-    const {[id]: _old, ...others} = store.get().answers;
-    store.patch({at: asked.indexOf(id) + 1, answers: isNothing(value) ? others : {...others, [id]: value}});
+    const {done, answers: {[id]: _old, ...others}} = store.get();
+    store.patch({done: [...done, id], answers: isNothing(value) ? others : {...others, [id]: value}});
   };
   const back = () => {
-    const {at, rounds} = store.get();
-    const before = stepAt(at - 1);
+    const {asked, at} = placeNow();
+    const before = asked[at - 1];
+    if (!before) return onCancel?.();
+    const {done, rounds} = store.get();
     // Drawn as new, so it's open again.
-    if (before) store.patch({at: at - 1, rounds: {...rounds, [before.id]: (rounds[before.id] ?? 0) + 1}});
-    else onCancel?.();
+    store.patch({done: done.filter(id => id !== before.id), rounds: {...rounds, [before.id]: (rounds[before.id] ?? 0) + 1}});
   };
-  const fieldOf = ({id, title, flag, optional, validate}: AnyStep): StepField<unknown> => ({
+  const fieldOf = ({id, title, flag, optional, validate}: AnyStep, answered: boolean): StepField<unknown> => ({
     label: title,
     flag,
     defaultValue: state.drafts[id] ?? state.answers[id],
+    answered,
     validate: value => (!isNothing(value) ? validate?.(value, store.get().answers) : optional ? undefined : 'Needs an answer'),
     onChange: value => store.patch({drafts: {...store.get().drafts, [id]: value}}),
     onSubmit: value => {
@@ -95,13 +114,12 @@ export function useSteps<Answers extends object>({steps, answers = {}, onComplet
     },
   });
 
-  const current = stepAt(state.at);
+  const {asked, at} = placeNow();
+  const current = asked[at];
   const skip = () => {
-    const step = stepAt(store.get().at);
-    if (!step?.optional) return;
-    const {[step.id]: _draft, ...drafts} = store.get().drafts;
-    store.patch({drafts});
-    answer(step.id, undefined);
+    const place = placeNow();
+    const step = place.asked[place.at];
+    if (step?.optional) answer(step.id, undefined);
   };
   const isLeftOut = logs && current?.optional === true && given[current.id] === undefined;
   useEffect(() => {
@@ -110,12 +128,17 @@ export function useSteps<Answers extends object>({steps, answers = {}, onComplet
 
   const bindings: KeyBinding<'skip' | 'back'>[] = [
     ...(current?.optional ? [{keys: ['tab'], command: 'skip', description: 'skip'} as const] : []),
-    ...(state.at > 0 || onCancel ? [{keys: ['esc'], command: 'back', description: state.at > 0 ? 'back' : 'cancel'} as const] : []),
+    ...(at > 0 || onCancel ? [{keys: ['esc'], command: 'back', description: at > 0 ? 'back' : 'cancel'} as const] : []),
   ];
   useKeys(bindings, command => (command === 'skip' ? skip() : back()), {active: current !== undefined});
 
+  /** Only what was asked, and what the app had without a question for it. */
+  const answersNow = () => {
+    const {asked: last} = placeNow();
+    return Object.fromEntries(Object.entries(store.get().answers).filter(([id]) => last.some(step => step.id === id) || (id in given && !all.some(step => step.id === id))));
+  };
   const review = useDecision<'yes' | 'back'>({
-    id: `review ${state.at}`,
+    id: `review ${at}`,
     options: [
       {value: 'yes', label: 'Yes'},
       {value: 'back', label: 'No, go back', cancels: true},
@@ -125,18 +148,16 @@ export function useSteps<Answers extends object>({steps, answers = {}, onComplet
     onDecide(choice) {
       if (choice === 'back') return back();
       store.patch({isDone: true});
-      onComplete(store.get().answers as Answers);
+      onComplete(answersNow() as Answers);
     },
   });
 
   return {
-    shown: asked.slice(0, state.at + 1).flatMap((id, i) => {
-      const step = all.find(one => one.id === id);
-      if (!step) return [];
-      const skipped = i < state.at ? isNothing(state.answers[id]) : isLeftOut;
-      return [{id, key: `${id} ${state.rounds[id] ?? 0}`, title: step.title, skipped, content: skipped ? null : step.render(fieldOf(step))}];
+    shown: asked.slice(0, at + 1).map((step, i) => {
+      const skipped = i < at ? isNothing(state.answers[step.id]) : isLeftOut;
+      return {id: step.id, key: `${step.id} ${state.rounds[step.id] ?? 0}`, title: step.title, skipped, content: skipped ? null : step.render(fieldOf(step, i < at))};
     }),
-    at: Math.min(state.at + 1, asked.length),
+    at: Math.min(at + 1, asked.length),
     count: asked.length,
     review,
   };

@@ -10,7 +10,8 @@ const {values} = parseArgs({
   options: {env: {type: 'string'}, checks: {type: 'string'}, yes: {type: 'boolean', short: 'y'}, help: {type: 'boolean', short: 'h'}},
 });
 const checks = values.checks?.split(',').filter(Boolean);
-const wrong = checks?.find(check => !known.some(({value}) => value === check));
+// An empty one is a variable nobody has set, and not "check nothing".
+const wrong = checks?.length === 0 ? '' : checks?.find(check => !known.some(({value}) => value === check));
 
 function stop(why: string) {
   console.error(`[error] ${why}`);
@@ -23,6 +24,6 @@ if (values.help) {
   --env     where to
   --checks  what to check first
   --yes     deploy to production without a question`);
-} else if (values.env !== undefined && !(values.env in places)) stop(`--env is staging or production, not "${values.env}"`);
-else if (wrong) stop(`--checks takes types, lint, tests and browser, not "${wrong}"`);
+} else if (values.env !== undefined && !Object.hasOwn(places, values.env)) stop(`--env is staging or production, not "${values.env}"`);
+else if (wrong !== undefined) stop(`--checks takes types, lint, tests and browser, not "${wrong}"`);
 else renderApp(<Deploy env={values.env as Place | undefined} checks={checks as Check[] | undefined} yes={values.yes} />);

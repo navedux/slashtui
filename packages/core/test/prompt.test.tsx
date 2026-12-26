@@ -219,7 +219,7 @@ describe.concurrent('menus', () => {
     await app.press('/re', keys.enter);
     expect(app.said).toEqual([]);
     expect(app.rows()[0]).toBe('/review |fix the bug');
-    await app.press(keys.enter);
+    await app.press(100, keys.enter);
     expect(app.said).toEqual(['sent:/review fix the bug']);
     await app.stop();
   });
@@ -228,7 +228,7 @@ describe.concurrent('menus', () => {
     const app = await start({mentions: () => [{id: 'raw', label: 'a\x1b[2J\nb.ts'}]});
     await app.press('@', 60);
     expect(app.rows()[1]).toBe('mentions: [a b.ts]');
-    await app.press(keys.enter, keys.enter);
+    await app.press(keys.enter, 100, keys.enter);
     expect(app.said).toEqual(['sent:@a b.ts <raw>']);
     await app.stop();
   });

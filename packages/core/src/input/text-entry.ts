@@ -1,13 +1,13 @@
 import {useLayer} from '../keys/hooks.js';
 import type {KeyBinding} from '../keys/router.js';
 import {useStore} from '../store.js';
-import {draftOf, edit, editKeys, insert, moveRow, plainInput, useDraftRows, type Draft, type EditCommand} from './draft.js';
+import {draftOf, edit, editKeys, insert, moveRow, plainInput, replaceText, useDraftRows, type Draft, type EditCommand} from './draft.js';
 import {useKept, useQuestion, type InputOptions, type Question} from './question.js';
 
 export interface TextEntryOptions extends InputOptions<string> {
   /** Cells for the text itself. */
   width: number;
-  /** Shown for every character. Then the text itself never reaches the screen or a log. */
+  /** Shown for every character, or `""` for nothing. Then the text itself never reaches the screen or a log. */
   mask?: string;
   /** Ctrl+R shows what's behind the mask, and hides it again. */
   revealToggle?: boolean;
@@ -36,9 +36,10 @@ type Command = EditCommand | 'submit' | 'cancel' | 'newLine' | 'up' | 'down' | '
 export function useTextEntry(options: TextEntryOptions): TextEntry {
   const {width, value, defaultValue = '', onChange, onCancel, mask, revealToggle = false, multiline = false, maxRows = multiline ? 8 : 3} = options;
   const clean = (text: string) => (multiline ? plainInput(text) : plainInput(text).replaceAll(/\s*\n\s*/g, ' '));
-  const {question, target, isOpen, submit, changed} = useQuestion(options, {inWords: text => (mask ? hiddenText : clean(text)), spoken: mask && 'hidden'});
+  const isSecret = mask !== undefined;
+  const {question, target, isOpen, submit, changed} = useQuestion(options, {inWords: text => (isSecret ? hiddenText : clean(text)), spoken: isSecret ? 'hidden' : undefined});
   const [state, store] = useStore((): {draft: Draft; goal?: number; revealed: boolean} => ({draft: draftOf(clean(value ?? defaultValue)), revealed: false}));
-  const show = mask && !state.revealed ? () => mask : undefined;
+  const show = isSecret && !state.revealed ? () => mask : undefined;
 
   const change = (draft: Draft) => {
     const before = store.get().draft.text;
@@ -47,7 +48,7 @@ export function useTextEntry(options: TextEntryOptions): TextEntry {
     onChange?.(draft.text);
     changed(draft.text);
   };
-  useKept(value === undefined ? undefined : clean(value), () => store.get().draft.text, text => store.patch({draft: draftOf(text)}));
+  useKept(value === undefined ? undefined : clean(value), () => store.get().draft.text, text => store.patch({draft: replaceText(store.get().draft, text)}));
 
   const move = (by: 1 | -1) => {
     const {draft, goal} = store.get();
@@ -67,7 +68,7 @@ export function useTextEntry(options: TextEntryOptions): TextEntry {
   const bindings: KeyBinding<Command>[] = [
     {keys: ['enter'], command: 'submit', description: 'confirm'},
     ...(multiline ? [{keys: ['ctrl+j', 'alt+enter', 'shift+enter'], command: 'newLine', description: 'new line'} as const] : []),
-    ...(mask && revealToggle ? [{keys: ['ctrl+r'], command: 'reveal', description: state.revealed ? 'hide' : 'show'} as const] : []),
+    ...(isSecret && revealToggle ? [{keys: ['ctrl+r'], command: 'reveal', description: state.revealed ? 'hide' : 'show'} as const] : []),
     ...(onCancel ? [{keys: ['esc'], command: 'cancel', description: 'cancel'} as const] : []),
     {keys: ['up'], command: 'up'},
     {keys: ['down'], command: 'down'},

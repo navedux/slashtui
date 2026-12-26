@@ -38,5 +38,8 @@ describe.concurrent('deploy, with its output in a file', () => {
   test('an option it does not know', async () => {
     expect(await run('deploy', '--env', 'moon')).toMatchObject({stdout: '', stderr: '[error] --env is staging or production, not "moon"\n', code: 1});
     expect(await run('deploy', '--env', 'staging', '--checks', 'types,taste')).toMatchObject({stdout: '', stderr: '[error] --checks takes types, lint, tests and browser, not "taste"\n', code: 1});
+    // A word every object knows, and a variable that isn't set.
+    expect(await run('deploy', '--env', 'toString')).toMatchObject({stdout: '', stderr: '[error] --env is staging or production, not "toString"\n', code: 1});
+    expect(await run('deploy', '--env', 'staging', '--checks', '')).toMatchObject({stdout: '', stderr: '[error] --checks takes types, lint, tests and browser, not ""\n', code: 1});
   });
 });

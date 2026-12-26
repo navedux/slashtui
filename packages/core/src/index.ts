@@ -84,6 +84,6 @@ export {codeLines, languageOf} from './text/code.js';
 export {diffLines, type Diff, type DiffGap, type DiffLine, type DiffNote, type DiffOptions, type DiffRow, type DiffSource} from './text/diff.js';
 export {markdownLines, plainMarkdown, type Line, type MarkdownAt} from './text/markdown.js';
 export {formatCost, formatCount, formatDuration} from './text/numbers.js';
-export {safeText, type SafeOptions} from './text/safe.js';
+export {oneLine, safeText, type SafeOptions} from './text/safe.js';
 export {plainText, sliceSpans, spansWidth, wrapHanging, wrapSpans, type Span, type SpanRow} from './text/spans.js';
 export {splitCharacters, textWidth, truncateText, wrapText, type Row, type TruncateOptions} from './text/width.js';

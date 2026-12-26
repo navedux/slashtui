@@ -11,6 +11,18 @@ export interface Draft {
 export const emptyDraft: Draft = {text: '', at: 0};
 export const draftOf = (text: string): Draft => ({text, at: text.length});
 
+/** The app put another text in its place. What stands after the cursor stays after it. */
+export function replaceText({text: before, at}: Draft, text: string): Draft {
+  const after = before.slice(at);
+  if (text.endsWith(after)) return {text, at: text.length - after.length};
+  let place = 0;
+  for (const character of splitCharacters(text)) {
+    if (place + character.length > at) break;
+    place += character.length;
+  }
+  return {text, at: place};
+}
+
 export type EditCommand =
   | 'left'
   | 'right'

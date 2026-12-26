@@ -1,5 +1,5 @@
 // slashtui option-rows 0.1.0 https://slashui.dev/docs/option-rows
-import {textWidth, truncateText, useCaret, useTheme, useWidth, type Span} from '@slashtui/core';
+import {oneLine, textWidth, truncateText, useCaret, useTheme, useWidth, type Span} from '@slashtui/core';
 import {Box} from './box.js';
 import {Text} from './text.js';
 
@@ -32,7 +32,7 @@ export interface OptionRowsProps {
 export function OptionRows({rows, above, below, labelWidth, height}: OptionRowsProps) {
   const {icons, unicode} = useTheme();
   const {columns} = useWidth();
-  const cut = (text: string, width: number) => truncateText(text, width, {ascii: !unicode});
+  const cut = (text: string, width: number) => truncateText(oneLine(text), width, {ascii: !unicode});
   const marks = Math.max(0, ...rows.map(({mark}) => (mark ? textWidth(mark.text) + 1 : 0)));
   const right = Math.max(0, ...rows.map(row => (row.right ? textWidth(row.right) + 2 : 0)));
   const longest = Math.min(labelWidth, rows.some(({hint}) => hint) ? Math.floor(columns / 2) : columns - 2 - marks - right);
@@ -40,14 +40,14 @@ export function OptionRows({rows, above, below, labelWidth, height}: OptionRowsP
   return (
     <Box flexDirection="column" minHeight={height} flexShrink={0}>
       {above > 0 && <Text tone="muted">{`  ${above} more`}</Text>}
-      {rows.map(({id, label, hint, mark, focused, disabled, heading, ...row}) => {
-        if (heading) return <Text key={id} tone="muted" wrap="truncate">{cut(label, columns)}</Text>;
+      {rows.map(({label, hint, mark, focused, disabled, heading, ...row}, i) => {
+        if (heading) return <Text key={i} tone="muted" wrap="truncate">{cut(label, columns)}</Text>;
         const name = cut(label, longest);
         const tone = focused ? 'accent' : disabled ? 'muted' : 'default';
         const more = hint && hintWidth >= 8 ? `    ${cut(hint, hintWidth)}` : '';
         const used = 2 + marks + longest + textWidth(more);
         return (
-          <Text key={id} wrap="truncate">
+          <Text key={i} wrap="truncate">
             <Text tone={tone} bold={focused}>{focused ? `${icons.pointer} ` : '  '}</Text>
             {mark && <Text tone={mark.tone}>{`${mark.text} `}</Text>}
             <Text tone={tone} bold={focused}>{name}</Text>
@@ -77,4 +77,4 @@ export function SearchRow({query: {text, x}, placeholder, active = true}: {query
 }
 
 /** For `labelWidth`. */
-export const longestOf = (labels: readonly string[]) => Math.max(0, ...labels.map(label => textWidth(label)));
+export const longestOf = (labels: readonly string[]) => Math.max(0, ...labels.map(label => textWidth(oneLine(label))));

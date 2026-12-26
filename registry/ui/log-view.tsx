@@ -1,5 +1,5 @@
 // slashtui log-view 0.1.0 https://slashui.dev/docs/log-view
-import {safeText, truncateText, useLogLines, useScroll, useTheme, useWidth, type Tone} from '@slashtui/core';
+import {oneLine, truncateText, useLogLines, useScroll, useTheme, useWidth, type Tone} from '@slashtui/core';
 import {Box} from './box.js';
 import {Text} from './text.js';
 
@@ -34,7 +34,7 @@ export function LogView({lines, height = 10, follow = false, filter = () => true
   const view = useScroll({length: shown.length, height, follow, autoFocus});
   if (useLogLines(shown, ({time, level, text}) => [time, level, text].filter(Boolean).join(' '), logTo)) return null;
   const hasLevel = lines.some(({level}) => level);
-  const timeWidth = Math.max(0, ...shown.slice(view.from, view.to).map(({time = ''}) => time.length));
+  const timeWidth = Math.max(0, ...shown.slice(view.from, view.to).map(({time = ''}) => oneLine(time).length));
   const room = full - 4 - (timeWidth ? timeWidth + 2 : 0) - (hasLevel ? 7 : 0);
   return (
     <Box flexDirection="column" flexShrink={0}>
@@ -42,9 +42,9 @@ export function LogView({lines, height = 10, follow = false, filter = () => true
         {shown.length === 0 && <Text tone="muted">  No lines yet</Text>}
         {shown.slice(view.from, view.to).map(({time = '', level, text}, i) => (
           <Text key={view.from + i} wrap="truncate">
-            {timeWidth > 0 && <Text tone="muted">{`  ${time.padEnd(timeWidth)}`}</Text>}
+            {timeWidth > 0 && <Text tone="muted">{`  ${oneLine(time).padEnd(timeWidth)}`}</Text>}
             {hasLevel && <Text tone={level && tones[level]}>{`  ${(level ?? '').padEnd(5)}`}</Text>}
-            <Text tone={level === 'debug' ? 'muted' : 'default'}>{`  ${truncateText(safeText(text).replaceAll('\n', ' '), room, {ascii: !unicode})}`}</Text>
+            <Text tone={level === 'debug' ? 'muted' : 'default'}>{`  ${truncateText(oneLine(text), room, {ascii: !unicode})}`}</Text>
           </Text>
         ))}
       </Box>

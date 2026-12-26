@@ -1,5 +1,5 @@
 // slashtui states 0.1.0 https://slashui.dev/docs/states
-import {useLog, useTheme, useWidth, wrapText} from '@slashtui/core';
+import {safeText, useLog, useTheme, useWidth, wrapText} from '@slashtui/core';
 import {Box} from './box.js';
 import {Text} from './text.js';
 
@@ -29,8 +29,8 @@ export function EmptyState({title, hint = ''}: EmptyStateProps) {
   if (useLog([title, hint].filter(Boolean).join('. '))) return null;
   return (
     <Box flexDirection="column" paddingLeft={2}>
-      {wrapText(title, columns - 4).map(({text}, i) => <Text key={i}>{text}</Text>)}
-      {hint && wrapText(hint, columns - 4).map(({text}, i) => <Text key={i} tone="muted">{text}</Text>)}
+      {wrapText(safeText(title), columns - 4).map(({text}, i) => <Text key={i}>{text}</Text>)}
+      {hint && wrapText(safeText(hint), columns - 4).map(({text}, i) => <Text key={i} tone="muted">{text}</Text>)}
     </Box>
   );
 }
@@ -49,13 +49,13 @@ export function ErrorState({title, detail = ''}: ErrorStateProps) {
   if (useLog(`[error] ${[title, detail].filter(Boolean).join(': ')}`)) return null;
   return (
     <Box flexDirection="column">
-      {wrapText(title, columns - 4).map(({text}, i) => (
+      {wrapText(safeText(title), columns - 4).map(({text}, i) => (
         <Text key={i}>
           <Text tone="danger">{i === 0 ? `${icons.error} ` : '  '}</Text>
           {text}
         </Text>
       ))}
-      {detail && wrapText(detail, columns - 4).map(({text}, i) => <Text key={i} tone="muted">{`  ${text}`}</Text>)}
+      {detail && wrapText(safeText(detail), columns - 4).map(({text}, i) => <Text key={i} tone="muted">{`  ${text}`}</Text>)}
     </Box>
   );
 }

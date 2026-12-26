@@ -60,6 +60,9 @@ export function safeText(text: string, {colors = false, tabs = false, reveal = f
   return (tabs ? safe : expandTabs(safe)) + (hasColors ? '\x1b[0m' : '');
 }
 
+/** The same, for a place that has one row. */
+export const oneLine = (text: string): string => safeText(text).replaceAll(/\s*\n\s*/g, ' ');
+
 const mark = (character: string) => `⟨U+${character.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}⟩`;
 
 /** Drop "hidden" (8) from a colour code, stepping over the numbers that belong to 38, 48 and 58. */

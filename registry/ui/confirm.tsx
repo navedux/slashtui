@@ -1,5 +1,5 @@
 // slashtui confirm 0.1.0 https://slashui.dev/docs/confirm
-import {textWidth, useDecision, useLog, wrapText} from '@slashtui/core';
+import {safeText, textWidth, useDecision, useLog, wrapText} from '@slashtui/core';
 import {useState} from 'react';
 import {Box, useInside} from './box.js';
 import {CardFrame, useCardRoom} from './card-frame.js';
@@ -19,13 +19,15 @@ export interface ConfirmProps {
   no?: string;
   /** The command line option that answers it. Logs name it. */
   flag?: string;
+  /** Starts as answered, with `defaultValue`. */
+  answered?: boolean;
   onConfirm(): void;
   onCancel?(): void;
 }
 
 /** A yes or a no. */
-export function Confirm({message, defaultValue, danger = false, yes = 'Yes', no = 'No', flag, onConfirm, onCancel}: ConfirmProps) {
-  const [answer, setAnswer] = useState<'yes' | 'no'>();
+export function Confirm({message, defaultValue, danger = false, yes = 'Yes', no = 'No', flag, answered = false, onConfirm, onCancel}: ConfirmProps) {
+  const [answer, setAnswer] = useState<'yes' | 'no' | undefined>(!answered || defaultValue === undefined ? undefined : defaultValue ? 'yes' : 'no');
   const inside = useInside();
   const room = useCardRoom(1);
   const isLines = useLog(undefined);
@@ -51,12 +53,13 @@ export function Confirm({message, defaultValue, danger = false, yes = 'Yes', no 
     },
   });
   if (words) return isLines ? null : <Answered label={message} value={words} />;
-  const fits = textWidth(message) + 2 <= inside;
+  const asked = safeText(message);
+  const fits = !asked.includes('\n') && textWidth(asked) + 2 <= inside;
   return (
-    <CardFrame decision={decision} title={fits ? message : 'Yes or no?'} tone={danger ? 'danger' : 'accent'} framed={room.framed}>
+    <CardFrame decision={decision} title={fits ? asked : 'Yes or no?'} tone={danger ? 'danger' : 'accent'} framed={room.framed}>
       {!fits && (
         <Box flexDirection="column" marginBottom={room.framed ? 1 : 0}>
-          {wrapText(message, inside).map(({text}, i) => <Text key={i}>{text}</Text>)}
+          {wrapText(asked, inside).map(({text}, i) => <Text key={i}>{text}</Text>)}
         </Box>
       )}
       <Choices decision={decision} />

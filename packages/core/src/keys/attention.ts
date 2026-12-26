@@ -1,12 +1,10 @@
 import type {KeyPress} from './press.js';
-import type {Scope, Target} from './router.js';
+import {holdMs, type Layer, type Scope, type Target} from './router.js';
 
 /** Nobody has touched a key for this long, so nobody is about to type. */
 const quietMs = 500;
 /** A key meant for what was there before never answers. */
 const guardMs = 300;
-/** And neither does one that is held down. Keyboards wait up to this long before they start to repeat it. */
-const holdMs = 700;
 /** An answered card that is still there after this is asking again. */
 const againMs = 400;
 
@@ -22,17 +20,19 @@ export interface PromptSide {
   interrupt(): void;
 }
 
-/** Between the prompt and the cards that need an answer: who has the keys, and since when. */
+/** Between what someone types and the cards that need an answer: who has the keys, and since when. */
 export class Attention {
   private readonly attached = new Set<Card>();
   /** The line. */
   private cards: Card[] = [];
   private prompt: PromptSide | undefined;
   private active: Card | undefined;
+  /** What had the focus before the card took the keys. It gets them back. */
+  private before: Target | undefined;
   /** The last key, or the moment a card took the keys. */
   private since = 0;
   private armed = false;
-  /** The last key before a card took the keys. It could still be down. */
+  /** The last key before a card took the keys. It could still be down, and then it never answers. */
   private held: {name: string; at: number} | undefined;
   private timer: NodeJS.Timeout | undefined;
 
@@ -61,9 +61,20 @@ export class Attention {
     return this.prompt !== undefined && !this.prompt.target.disabled;
   }
 
-  /** Nothing is written in the prompt, or there is none. */
+  /** Where someone types: the field that has the focus, or had it before the card. Or the prompt. */
+  private get field(): Pick<Layer, 'target' | 'type' | 'isEmpty'> | undefined {
+    const {router} = this.scope;
+    return router.fieldOf(this.active ? this.before : router.focused(this.scope)) ?? (this.hasPrompt ? this.prompt : undefined);
+  }
+
+  /** Letters belong there, and not to a card. */
+  get hasField(): boolean {
+    return this.field !== undefined;
+  }
+
+  /** Nothing is written there. */
   get isDraftEmpty(): boolean {
-    return this.prompt?.isEmpty() ?? true;
+    return this.field?.isEmpty?.() ?? true;
   }
 
   setPrompt(prompt: PromptSide): () => void {
@@ -130,7 +141,7 @@ export class Attention {
     this.held = this.scope.router.last;
   }
 
-  /** Tab in the prompt. */
+  /** Tab, where someone types. */
   answer(): boolean {
     const card = this.cards[0];
     if (!card || this.active) return false;
@@ -138,10 +149,12 @@ export class Attention {
     return true;
   }
 
-  /** Someone types while a card has the keys. They meant the prompt. */
+  /** Someone types while a card has the keys. They meant the field, or the prompt. */
   typed(press: KeyPress): void {
+    const {field} = this;
     this.release();
-    this.prompt?.type(press);
+    if (field?.target) this.scope.router.focus(field.target);
+    field?.type?.(press);
   }
 
   interrupt(): void {
@@ -153,8 +166,8 @@ export class Attention {
     clearTimeout(this.timer);
     const card = this.cards[0];
     if (!card || this.active) return;
-    if (this.hasPrompt) {
-      if (!this.prompt!.isEmpty()) return; // asked again after the next key
+    if (this.hasField) {
+      if (!this.isDraftEmpty) return; // asked again after the next key
       const quiet = Date.now() - this.scope.router.last.at;
       if (!atOnce && quiet < quietMs) {
         this.timer = setTimeout(() => this.check(), quietMs - quiet).unref();
@@ -165,6 +178,7 @@ export class Attention {
   }
 
   private take(card: Card): void {
+    this.before = this.scope.router.focused(this.scope);
     this.active = card;
     this.disarm();
     card.target.disabled = false;
@@ -174,6 +188,7 @@ export class Attention {
   private release(): void {
     if (this.active) this.active.target.disabled = true;
     this.active = undefined;
-    if (this.prompt) this.scope.router.focus(this.prompt.target);
+    const back = this.before && !this.before.disabled ? this.before : this.prompt?.target;
+    if (back) this.scope.router.focus(back);
   }
 }

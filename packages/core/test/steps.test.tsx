@@ -1,4 +1,5 @@
 import {Box, Text} from 'ink';
+import {useState} from 'react';
 import {describe, expect, test} from 'vitest';
 import {useSelect, type SelectOptions} from '../src/input/select.js';
 import {useSteps, type StepOf, type StepsOptions} from '../src/input/steps.js';
@@ -71,11 +72,11 @@ describe.concurrent('questions one after the other', () => {
     const app = await open(<Flow say={say} />);
     await app.press('atlas', enter, down, 150, enter, 'half', esc, 60);
     expect(app.rows().slice(0, 3)).toEqual(['Step 2 of 3', '✓Name atlas', '❯Template Next.js [Astro]']);
-    await app.press(esc, 60);
+    await app.press(calm, esc, 60);
     expect(app.rows().slice(0, 2)).toEqual(['Step 1 of 3', '❯Name atlas']);
-    await app.press('2', enter, 150, enter);
+    await app.press('2', enter, calm, enter);
     expect(app.rows().slice(0, 4)).toEqual(['Step 3 of 3', '✓Name atlas2', '✓Template Astro', '❯Region half']);
-    await app.press(150, enter, calm, enter);
+    await app.press(calm, enter, calm, enter);
     expect(said).toEqual(['{"name":"atlas2","template":"astro","region":"half"}']);
     await app.stop();
   });
@@ -85,7 +86,7 @@ describe.concurrent('questions one after the other', () => {
     const app = await open(<Flow say={say} />);
     await app.press(enter);
     expect(app.rows()[1]).toBe('❯Name  (Needs an answer)');
-    await app.press('a', 150, enter, 150, enter);
+    await app.press('a', 150, enter, calm, enter);
     expect(app.text()).toContain('keys: confirm, skip, back');
     await app.press(tab);
     expect(app.rows()[2]).toBe('✓Region skipped');
@@ -94,7 +95,7 @@ describe.concurrent('questions one after the other', () => {
     await app.stop();
     const empty = await open(<Flow say={say} answers={{name: 'a', template: 'next'}} />);
     await empty.press(enter);
-    expect(empty.rows()[0]).toBe('✓Region skipped');
+    expect(empty.rows()[2]).toBe('✓Region skipped');
     await empty.stop();
   });
 
@@ -102,9 +103,9 @@ describe.concurrent('questions one after the other', () => {
     const {said, say} = listen();
     const app = await open(<Flow say={say} answers={{name: 'a', template: 'next'}} />);
     await app.press('eu', enter, calm, keys.right, enter);
-    expect(app.rows().slice(0, 2)).toEqual(['Step 1 of 1', '❯Region eu']);
+    expect(app.rows().slice(0, 4)).toEqual(['Step 3 of 3', '✓Name a', '✓Template Next.js', '❯Region eu']);
     await app.press('!', enter, calm, esc, 60);
-    expect(app.rows()[1]).toBe('❯Region eu!');
+    expect(app.rows()[3]).toBe('❯Region eu!');
     expect(said).toEqual([]);
     await app.stop();
   });
@@ -132,11 +133,65 @@ describe.concurrent('questions one after the other', () => {
     await app.stop();
   });
 
+  test('a question that depends on an answer comes and goes with it', async () => {
+    const {said, say} = listen();
+    const some: StepOf<Project>[] = [steps[1]!, {id: 'region', title: 'Region', when: ({template}) => template === 'next', render: field => <Entry {...field} />}, steps[0]!];
+    const app = await open(<Flow say={say} steps={some} />);
+    await app.press(enter, calm);
+    expect(app.rows().slice(0, 3)).toEqual(['Step 2 of 3', '✓Template Next.js', '❯Region']);
+    await app.press('eu', enter, 'atlas', esc, 60, 400);
+    expect(app.rows()[2]).toBe('❯Region eu');
+    await app.press(400, esc, 60, down, enter);
+    expect(app.rows().slice(0, 3)).toEqual(['Step 2 of 2', '✓Template Astro', '❯Name atlas']);
+    await app.press(calm, enter, calm, enter);
+    // What was said to a question that isn't asked any more is no answer.
+    expect(said).toEqual(['{"template":"astro","name":"atlas"}']);
+    await app.stop();
+  });
+
+  test('steps that the app changes on the way: none is left out', async () => {
+    const {said, say} = listen();
+    function Changing() {
+      const [list, setList] = useState([steps[0]!, steps[1]!]);
+      const first: StepOf<Project> = {
+        id: 'name',
+        title: 'Name',
+        render: field => <Entry {...field} onSubmit={name => (field.onSubmit(name), setList([first, {id: 'region', title: 'Region', render: one => <Entry {...one} />}, steps[1]!]))} />,
+      };
+      return <Flow say={say} steps={[list[0]!.id === 'name' ? first : list[0]!, ...list.slice(1)]} />;
+    }
+    const app = await open(<Changing />);
+    await app.press('atlas', enter, 'eu', enter, calm, enter, calm, enter);
+    expect(said).toEqual(['{"name":"atlas","region":"eu","template":"next"}']);
+    await app.stop();
+  });
+
+  test('an answer the app already has stands there, and can be changed', async () => {
+    const {said, say} = listen();
+    const app = await open(<Flow say={say} answers={{name: 'atlas', template: 'astro', region: 'eu'}} />);
+    expect(app.rows().slice(0, 4)).toEqual(['✓Name atlas', '✓Template Astro', '✓Region eu', 'Right? [Yes] No, go back']);
+    await app.press(400, esc, 60);
+    expect(app.rows().slice(0, 4)).toEqual(['Step 3 of 3', '✓Name atlas', '✓Template Astro', '❯Region eu']);
+    await app.press('!', enter, calm, enter);
+    expect(said).toEqual(['{"name":"atlas","template":"astro","region":"eu!"}']);
+    await app.stop();
+  });
+
+  test('leaving one out keeps what was typed there', async () => {
+    const {say} = listen();
+    const app = await open(<Flow say={say} answers={{name: 'a', template: 'next'}} />);
+    await app.press('a long story', tab);
+    expect(app.rows()[2]).toBe('✓Region skipped');
+    await app.press(400, esc, 60);
+    expect(app.rows()[3]).toBe('❯Region a long story');
+    await app.stop();
+  });
+
   test('an answer the app already has is not asked, unless it is wrong', async () => {
     const {say} = listen();
     const strict = steps.map(step => (step.id === 'name' ? {...step, validate: (name: string) => (name === 'x' ? 'Taken' : undefined)} : step)) as StepOf<Project>[];
     const app = await open(<Flow say={say} steps={strict} answers={{name: 'x', template: 'astro'}} />);
-    expect(app.rows().slice(0, 2)).toEqual(['Step 1 of 2', '❯Name x']);
+    expect(app.rows().slice(0, 2)).toEqual(['Step 1 of 3', '❯Name x']);
     await app.press(enter);
     expect(app.rows()[1]).toBe('❯Name x (Taken)');
     await app.stop();

@@ -28,7 +28,7 @@ const listen = () => {
   return {said, say: (line: string) => void said.push(line)};
 };
 const short = (text: string) => (text.length < 3 ? 'Too short' : undefined);
-const {enter, esc, tab, ctrl} = keys;
+const {enter, esc, tab, left, ctrl} = keys;
 
 describe.concurrent('a line of text', () => {
   test('Enter sends it, and the field becomes one quiet row', async () => {
@@ -121,6 +121,20 @@ describe.concurrent('a line of text', () => {
     await app.stop();
   });
 
+  test('the cursor stays where someone types, also when the app changes the text', async () => {
+    const {said, say} = listen();
+    function Kept({change}: {change(text: string): string}) {
+      const [value, setValue] = useState('');
+      return <Entry say={say} value={value} onChange={next => setValue(change(next))} />;
+    }
+    const loud = await open(<Kept change={text => text.toUpperCase()} />);
+    await loud.press('abc', left, left, 'x', 'y', enter);
+    const digits = await open(<Kept change={text => text.replaceAll(/\D/g, '')} />);
+    await digits.press('123', left, left, 'a', '9', enter);
+    expect(said).toEqual(['Name:AXYBC', 'Name:1923']);
+    await Promise.all([loud.stop(), digits.stop()]);
+  });
+
   test('a value from outside can carry nothing a terminal acts on', async () => {
     const {said, say} = listen();
     const app = await open(<Entry say={say} defaultValue={'a\x1b[31mb\nc'} />);
@@ -158,6 +172,17 @@ describe.concurrent('a secret', () => {
     expect(app.rows()[0]).toBe('done Token=********');
     for (let from = 0; from + 4 <= secret.length; from++) expect(app.bytes()).not.toContain(secret.slice(from, from + 4));
     expect(app.bytes()).toContain('•••');
+    await app.stop();
+  });
+
+  test('an empty mask shows nothing at all', async () => {
+    const {said, say} = listen();
+    const app = await open(<Entry say={say} mask="" />);
+    await app.press('s3cret');
+    expect(app.rows()[0]).toBe('❯ Name=');
+    await app.press(enter);
+    expect(app.bytes()).not.toContain('s3');
+    expect(said).toEqual(['Name:s3cret']);
     await app.stop();
   });
 

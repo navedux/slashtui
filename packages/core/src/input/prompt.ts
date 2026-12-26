@@ -5,9 +5,9 @@ import {useFocusable, useLayer, useScope} from '../keys/hooks.js';
 import type {KeyPress} from '../keys/press.js';
 import type {Hint, KeyBinding} from '../keys/router.js';
 import {useStore} from '../store.js';
-import {safeText} from '../text/safe.js';
+import {oneLine} from '../text/safe.js';
 import {bestMatches} from './match.js';
-import {draftOf, edit, editKeys, emptyDraft, insert, moveRow, plainInput, useDraftRows, type Draft, type EditCommand} from './draft.js';
+import {draftOf, edit, editKeys, emptyDraft, insert, moveRow, plainInput, replaceText, useDraftRows, type Draft, type EditCommand} from './draft.js';
 
 export interface Command {
   id: string;
@@ -117,7 +117,6 @@ const marks = /[\u{100000}-\u{10fffd}]/gu;
 const pasteOf = (mark: string, pastes: readonly string[]) => pastes[mark.codePointAt(0)! - firstMark] ?? '';
 const wholeText = ({draft, pastes}: Pick<State, 'draft' | 'pastes'>) => draft.text.replace(marks, mark => pasteOf(mark, pastes));
 const lineCount = (text: string) => text.split('\n').length;
-const oneLine = (text: string) => safeText(text).replaceAll(/\s*\n\s*/g, ' ');
 
 /** The word the menu is about: a command at the very start, or something after @. */
 function findSearch({text, at}: Draft): {kind: PromptMenu['kind']; query: string; start: number} | undefined {
@@ -397,7 +396,7 @@ export function usePrompt(options: PromptOptions): Prompt {
   const [stable] = useState(() => ({...side}));
   useLayoutEffect(() => {
     Object.assign(stable, side);
-    if (value !== undefined && value !== wholeText(store.get())) store.patch({draft: draftOf(value), pastes: [], earlier: undefined});
+    if (value !== undefined && value !== wholeText(store.get())) store.patch({draft: replaceText(store.get().draft, value), pastes: [], earlier: undefined});
     attention.check();
   });
   useLayoutEffect(() => attention.setPrompt(stable), [attention, stable]);

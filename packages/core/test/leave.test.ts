@@ -94,3 +94,15 @@ describeIf('leaving in a real terminal', () => {
     expect({code, keyboard}).toEqual({code: 130, keyboard: true});
   });
 });
+
+test('a pipe that closes early, like `atlas list | head -1`, is no crash', async () => {
+  const app = `
+    import {print, useLog} from '@slashtui/core';
+    import {createElement} from 'react';
+    function List() { useLog({to: 'stdout', text: 'a row of the list\\n'.repeat(200000)}); return null; }
+    await print(createElement(List));
+    console.error('the rest of the command');`;
+  const {stdout, stderr} = await promisify(execFile)('bash', ['-c', 'node --input-type=module -e "$1" | head -1; echo code=${PIPESTATUS[0]}', 'bash', app], {cwd: join(root, 'registry')});
+  expect(stdout).toBe('a row of the list\ncode=0\n');
+  expect(stderr).toBe('the rest of the command\n');
+});

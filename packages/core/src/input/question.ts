@@ -22,6 +22,8 @@ export interface InputOptions<Value> {
   validate?(value: NoInfer<Value>): string | undefined;
   /** The command line option that answers it, like `--name`. Logs name it. */
   flag?: string;
+  /** Starts as answered, with `value` or `defaultValue`. For an answer from the command line that should be seen, and not asked. */
+  answered?: boolean;
   disabled?: boolean;
   autoFocus?: boolean;
 }
@@ -51,7 +53,11 @@ export function useQuestion<Value>(options: InputOptions<Value>, {inWords, spoke
   const {label, disabled = false, autoFocus, validate, onSubmit, flag} = options;
   const {logs, write, leave} = useSession();
   const {router} = useScope();
-  const [state, store] = useStore(() => ({answer: undefined as string | undefined, error: undefined as string | undefined, wasWrong: false}));
+  const given = options.value ?? options.defaultValue;
+  const [state, store] = useStore((): {answer?: string; error?: string; wasWrong: boolean} => ({
+    answer: options.answered && given !== undefined ? inWords(given) : undefined,
+    wasWrong: false,
+  }));
   const focus: Focus = useFocusable({disabled: disabled || state.answer !== undefined, autoFocus});
 
   const take = (value: Value) => {
@@ -67,9 +73,8 @@ export function useQuestion<Value>(options: InputOptions<Value>, {inWords, spoke
   );
 
   // A log can't wait for someone. It takes the answer the app has, or stops and says how to give one.
-  const given = options.value ?? options.defaultValue;
   useEffect(() => {
-    if (!logs || disabled || loading) return;
+    if (!logs || disabled || loading || store.get().answer !== undefined) return;
     const error = given === undefined ? undefined : validate?.(given);
     if (given !== undefined && !error) return take(given);
     write({
@@ -92,8 +97,7 @@ export function useQuestion<Value>(options: InputOptions<Value>, {inWords, spoke
     target: focus.target,
     isOpen: !disabled && state.answer === undefined,
     submit(value: Value) {
-      // A key that's held down answers one question, not the ones after it.
-      if (store.get().answer !== undefined || router.isRepeat) return;
+      if (store.get().answer !== undefined) return;
       const error = validate?.(value);
       if (error) store.patch({error, wasWrong: true});
       else take(value);
