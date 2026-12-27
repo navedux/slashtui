@@ -109,7 +109,7 @@
       "name": "agent-health",
       "title": "AgentHealth",
       "categories": ["agent"],
-      "description": "How each agent is doing: one strip each, with a mark for every run. Slow and failed ones have a colour, and the share that worked stands beside the name.",
+      "description": "How each agent is doing: one strip each, with a mark for every run. Slow and failed ones have a colour and a shape of their own, and the share that worked stands beside the name.",
       "meta": {"words": "uptime, status, monitor, reliability, runs", "log": "One line for each agent, on stdout: Support: 99.8% of 412 runs worked"}
     },
     {

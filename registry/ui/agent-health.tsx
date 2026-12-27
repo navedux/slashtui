@@ -21,11 +21,11 @@ export interface AgentHealthProps {
 
 const tones = {ok: 'track', slow: 'warning', failed: 'danger'} as const;
 
-/** How many of the runs worked: "98.7%". */
+/** How many of the runs worked: "98.7%". It's only 100% when nothing failed. */
 function works(runs: readonly RunResult[]): string {
   if (runs.length === 0) return 'no runs yet';
   const share = (runs.filter(run => run !== 'failed').length / runs.length) * 100;
-  return `${share.toFixed(1).replace(/\.0$/, '')}%`;
+  return `${Math.min(share, share < 100 ? 99.9 : 100).toFixed(1).replace(/\.0$/, '')}%`;
 }
 
 /** How each agent is doing: one strip each, one mark for every run. Log: a line for each agent. */
@@ -37,7 +37,7 @@ export function AgentHealth({agents, title}: AgentHealthProps) {
   if (useLog({to: 'stdout', text: lines.join('\n') || `${heading}: no runs yet`})) return null;
 
   const isPainted = unicode && edge('accent') !== undefined;
-  const signs = isPainted ? {ok: '▮', slow: '▮', failed: '▮'} : {ok: icons.dot, slow: icons.warning, failed: icons.error};
+  const signs = isPainted ? {ok: '▮', slow: '▄', failed: '█'} : {ok: icons.dot, slow: icons.warning, failed: icons.error};
   return (
     <Box flexDirection="column" paddingX={2} flexShrink={0}>
       <ChartTitle title={heading} right={works(agents.flatMap(({runs}) => runs))} />

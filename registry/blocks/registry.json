@@ -22,7 +22,17 @@
       "title": "Deploy",
       "categories": ["blocks"],
       "description": "A command that asks what it doesn't know, and wants a yes before production. It runs its steps with their times, and says where the result is. Every question has an option, so it also runs in CI. Replace useRun() with your own work.",
-      "meta": {"words": "release, pipeline, ship, steps, template, starter", "log": "Each step on stderr as it ends, and only the address on stdout. A missing answer or a failed step leaves with exit code 1."}
+      "meta": {
+        "words": "release, pipeline, ship, steps, template, starter",
+        "keys": [
+          {"keys": ["up", "down"], "does": "Moves the pointer in a list"},
+          {"keys": ["space"], "does": "Ticks a check, or takes the tick away"},
+          {"keys": ["left", "right"], "does": "Moves between the answers of the last question"},
+          {"keys": ["enter"], "does": "Takes the answer, and goes on"},
+          {"keys": ["esc"], "does": "Stops at any question. Nothing is deployed then"}
+        ],
+        "log": "Each step on stderr as it ends, and only the address on stdout. A missing answer or a failed step leaves with exit code 1."
+      }
     }
   ]
 }

@@ -96,6 +96,17 @@ test('health shows the newest runs when there are more than fit', async () => {
   expect(app.rows().at(-1)!.trim()).toMatch(/^-+$/);
 });
 
+test('a slow run and a failed one differ without their colours too', async () => {
+  app = await openApp(<AgentHealth agents={[{name: 'Support', runs: ['ok', 'slow', 'failed']}]} />, {env: {COLORTERM: 'truecolor'}});
+  expect(app.rows().at(-1)!.trim()).toBe('▮▄█');
+});
+
+test('health is only 100% when nothing failed', async () => {
+  const runs = (failed: number) => [...Array<'ok'>(3000 - failed).fill('ok'), ...Array<'failed'>(failed).fill('failed')];
+  const {out} = await runAsLog(<AgentHealth agents={[{name: 'One', runs: runs(1)}, {name: 'None', runs: runs(0)}, {name: 'Third', runs: runs(1000)}]} />, {ms: 60});
+  expect(out).toBe('One: 99.9% of 3000 runs worked\nNone: 100% of 3000 runs worked\nThird: 66.7% of 3000 runs worked\n');
+});
+
 describe('a chart that keeps moving', () => {
   /** Draws once for every step, like an app that gets a number a few times a second. */
   function Live({draw, steps}: {draw(step: number): ReactNode; steps: number}) {

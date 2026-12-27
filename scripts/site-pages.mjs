@@ -35,12 +35,17 @@ const touchKeys = part => handy.filter(key => part.keys.some(({keys}) => keys.in
 const hintFor = part =>
   hasKeys(part) ? `<b class="js typed">${typed.has(part.name) ? 'click it and type.' : 'click it, then use the keys.'}</b>${touchKeys(part).length > 0 ? '<b class="js touched">use the keys under it.</b>' : ''}` : '';
 
+/** How many rows a part takes when a visitor answers it another way than its recording does. They are free from the start, so the page never jumps. */
+export const tallest = {deploy: 18};
+const roomFor = (rows, {screen}) => ({rows, screen: Array.from({length: rows}, (_, i) => screen[i] ?? '')});
+
 const endOf = ({screen}, rows) => ({rows, screen: screen.slice(-rows)});
 /** A part that runs. Until it does, and without JavaScript, its fullest moment stands there. */
 function demo(part, read, {picture = part.name, name = nameOf(part.title), columns, widths, hold, given, more = ''} = {}) {
   const recorded = read(picture);
   // A window that is held to a number of rows shows the end of a long screen, like a terminal does.
-  const {small, normal} = hold ? {small: endOf(recorded.small, hold.window), normal: endOf(recorded.normal, hold.window)} : recorded;
+  const fit = hold ? screen => endOf(screen, hold.window) : tallest[part.name] ? screen => roomFor(tallest[part.name], screen) : screen => screen;
+  const [small, normal] = [fit(recorded.small), fit(recorded.normal)];
   const isLive = hasKeys(part);
   const role = isLive ? ` role="application" tabindex="0" data-takes-keys aria-label="${name}, running. Its keys work while you are in it, and ${part.name === 'split-pane' ? 'Shift+Tab' : 'Tab'} leaves it."` : ` role="img" aria-label="${name} in a terminal"`;
   const touch = touchKeys(part);

@@ -5,6 +5,7 @@ import {pathToFileURL} from 'node:url';
 import {afterEach, beforeAll, expect, test, vi} from 'vitest';
 import {themes} from '../packages/demo/src/themes.ts';
 import {buildLive} from './live.mjs';
+import {tallest} from './site-pages.mjs';
 
 // What a browser has and Node hasn't, as far as the engine uses it.
 globalThis.window ??= globalThis;
@@ -215,6 +216,19 @@ test('every part can be started', async () => {
     await app.stop();
   }
 });
+
+test('a deploy that fails is not higher than its picture either, so nothing under it moves', async () => {
+  for (const columns of [48, 80]) {
+    const heights = new Set();
+    const {app, shows} = await start('deploy', {columns, rows: tallest.deploy, options: {pace: 0}, onChange: ({rows}) => heights.add(rows)});
+    app.start();
+    await shows(/Production/);
+    for (const key of ['down', 'enter', 800, 'down', 'down', 'down', 'space', 'enter', 800, 'left', 'enter']) await (typeof key === 'number' ? new Promise(done => setTimeout(done, key)) : app.press(key));
+    await shows(/Nothing was deployed/);
+    expect(app.text()).toContain('/checkout');
+    expect(Array.from(heights)).toEqual([tallest.deploy]);
+  }
+}, 15_000);
 
 test('a part that breaks says so, so the page can show its picture again', async () => {
   const onFail = vi.fn();

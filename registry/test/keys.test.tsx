@@ -5,6 +5,7 @@ import {stripVTControlCharacters} from 'node:util';
 import type {ReactNode} from 'react';
 import {describe, expect, test} from 'vitest';
 import {AgentTurn} from '../blocks/agent-turn.js';
+import {Deploy} from '../blocks/deploy.js';
 import {CommandPalette} from '../ui/command-palette.js';
 import {Confirm} from '../ui/confirm.js';
 import {DiffApproval} from '../ui/diff-approval.js';
@@ -111,6 +112,9 @@ const questions = (say: Say) => (
 
 const session = (press: Check['press'], shows: string): Check => ({after: 'Approve', press: [ready, ...press], shows});
 
+/** Only the last question is left. */
+const sure = () => <Deploy pace={0} env="production" checks={['types']} />;
+
 const parts: Record<string, Part> = {
   'agent-turn': {
     app: () => <AgentTurn request="Fix the payment test" pace={0} />,
@@ -122,6 +126,18 @@ const parts: Record<string, Part> = {
       up: session([down, up, enter], 'approved'),
       down: session([down, enter], 'What should it do instead?'),
       esc: session([esc], 'rejected'),
+    },
+  },
+  deploy: {
+    app: () => <Deploy pace={0} />,
+    checks: {
+      up: {after: 'Production', press: [ready, down, up, enter, again], shows: 'Environment  Staging'},
+      down: {after: 'Production', press: [ready, down, enter, again], shows: 'Environment  Production'},
+      space: {app: () => <Deploy pace={0} env="staging" />, after: 'Browser tests', press: [ready, ' ', enter, again], shows: 'Checks  Lint, Unit tests'},
+      left: {app: sure, after: 'Not now', press: [ready, left, enter, again], shows: 'https://atlas.example.com'},
+      right: {app: sure, after: 'Not now', press: [ready, left, right, enter, again], shows: 'Nothing was deployed'},
+      enter: {after: 'Production', press: [ready, enter, again, enter, again], shows: 'https://staging.atlas.example.com'},
+      esc: {after: 'Production', press: [ready, esc, again], shows: 'Nothing was deployed'},
     },
   },
   'text-input': {

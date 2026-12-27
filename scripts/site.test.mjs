@@ -5,6 +5,7 @@ import {afterAll, beforeAll, describe, expect, test} from 'vitest';
 import {markdownToHtml} from './markdown.mjs';
 import {themes} from '../packages/demo/dist/packages/demo/src/themes.js';
 import {keysInWords} from './pages.mjs';
+import {tallest} from './site-pages.mjs';
 import {buildSite, isRecorded, serve} from './site.mjs';
 
 // Recordings take half a minute, so here every part has the same small one.
@@ -179,11 +180,19 @@ test('a phone is told what works on a phone', () => {
   expect(read('docs/select.html')).toContain('use the keys under it.');
 });
 
-test('the session can be answered wherever it runs', () => {
-  for (const page of ['index.html', 'parts.html', 'docs/agent-turn.html']) {
-    const sessions = Array.from(read(page).matchAll(/data-part="agent-turn"[^>]*>/g), ([tag]) => tag);
-    expect(sessions.length, page).toBeGreaterThan(0);
-    for (const tag of sessions) expect(tag, page).toContain('data-takes-keys');
+test.each([['agent-turn', ['index.html', 'parts.html', 'docs/agent-turn.html']], ['deploy', ['parts.html', 'docs/deploy.html']]])('%s can be answered wherever it runs', (part, places) => {
+  for (const page of places) {
+    const running = Array.from(read(page).matchAll(new RegExp(`data-part="${part}"[^>]*>`, 'g')), ([tag]) => tag);
+    expect(running.length, page).toBeGreaterThan(0);
+    for (const tag of running) expect(tag, page).toContain('data-takes-keys');
+  }
+});
+
+test('a deploy has room for its longest ending from the start', () => {
+  for (const page of ['parts.html', 'docs/deploy.html']) {
+    const [, rows, stills] = /data-part="deploy" data-rows="([^"]+)"([^]*?)<div class="touch/.exec(read(page));
+    expect(rows, page).toBe(`${tallest.deploy} ${tallest.deploy}`);
+    for (const still of stills.split('class="still').slice(1)) expect(still.match(/<div>/g), page).toHaveLength(tallest.deploy);
   }
 });
 
