@@ -179,6 +179,14 @@ test('a phone is told what works on a phone', () => {
   expect(read('docs/select.html')).toContain('use the keys under it.');
 });
 
+test('the session can be answered wherever it runs', () => {
+  for (const page of ['index.html', 'parts.html', 'docs/agent-turn.html']) {
+    const sessions = Array.from(read(page).matchAll(/data-part="agent-turn"[^>]*>/g), ([tag]) => tag);
+    expect(sessions.length, page).toBeGreaterThan(0);
+    for (const tag of sessions) expect(tag, page).toContain('data-takes-keys');
+  }
+});
+
 test('the way out it names is the one that works', () => {
   expect(read('docs/split-pane.html')).toContain('Shift+Tab leaves it');
   expect(read('docs/select.html')).toContain(' Tab leaves it');

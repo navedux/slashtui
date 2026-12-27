@@ -4,6 +4,7 @@ import {join} from 'node:path';
 import {stripVTControlCharacters} from 'node:util';
 import type {ReactNode} from 'react';
 import {describe, expect, test} from 'vitest';
+import {AgentTurn} from '../blocks/agent-turn.js';
 import {CommandPalette} from '../ui/command-palette.js';
 import {Confirm} from '../ui/confirm.js';
 import {DiffApproval} from '../ui/diff-approval.js';
@@ -29,6 +30,8 @@ process.setMaxListeners(0);
 
 type Say = (line: string) => void;
 interface Check {
+  /** What has to be on screen before the first key. */
+  after?: string;
   press: (string | number)[];
   /** What the app hears. */
   says?: string[];
@@ -106,7 +109,21 @@ const questions = (say: Say) => (
   />
 );
 
+const session = (press: Check['press'], shows: string): Check => ({after: 'Approve', press: [ready, ...press], shows});
+
 const parts: Record<string, Part> = {
+  'agent-turn': {
+    app: () => <AgentTurn request="Fix the payment test" pace={0} />,
+    options: {size: [48, 30]},
+    checks: {
+      enter: session([enter], 'approved'),
+      left: session([right, left, enter], 'approved'),
+      right: session([right, enter], 'What should it do instead?'),
+      up: session([down, up, enter], 'approved'),
+      down: session([down, enter], 'What should it do instead?'),
+      esc: session([esc], 'rejected'),
+    },
+  },
   'text-input': {
     app: text,
     checks: {
@@ -352,7 +369,8 @@ describe.concurrent('does what registry.json says', () => {
   test.concurrent.for(all)('$part: $key', async ({check}, {expect}) => {
     const said: string[] = [];
     const app = await openApp(check.app(line => said.push(line)), {pager: async text => void said.push(`pager: ${stripVTControlCharacters(text).trim()}`), ...check.options});
-    await app.press(...check.press, 40);
+    while (check.after && !app.text().includes(check.after)) await app.press(50);
+    await app.press(...check.press, check.after ? 200 : 40);
     const text = app.text();
     if (check.says) expect(said).toEqual(check.says);
     if (check.shows) expect(text).toContain(check.shows);

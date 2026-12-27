@@ -134,6 +134,27 @@ test('it takes keys after start, and not before', async () => {
   expect(app.key({key: 'v', metaKey: true})).toBe(false);
 });
 
+test('a key button gives a part the keys and presses one, also the first time', async () => {
+  const {app, shows} = await start('agent-turn', {options: {pace: 0}});
+  await shows(/payment test/);
+  app.start();
+  app.press('enter');
+  await shows(/❯ Approve|◢ Approve/);
+});
+
+test('the whole session is never higher than its picture, so nothing under it moves', async () => {
+  const heights = new Set();
+  const {app, shows} = await start('agent-turn', {columns: 48, rows: 39, options: {pace: 0}, onChange: ({rows}) => heights.add(rows)});
+  app.start();
+  app.press('enter');
+  await shows(/❯ Approve/);
+  await new Promise(resolve => setTimeout(resolve, 600));
+  app.press('enter');
+  await shows(/Run this command\?/);
+  await new Promise(resolve => setTimeout(resolve, 300));
+  expect([...heights]).toEqual([39]);
+}, 15_000);
+
 test('Esc gives the keys back when the part has no use for it', async () => {
   const onLeave = vi.fn();
   const {app, shows} = await start('loader', {onLeave});

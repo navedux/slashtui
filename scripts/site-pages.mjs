@@ -30,20 +30,20 @@ const handy = ['left', 'right', 'up', 'down', 'space', 'tab', 'enter', 'esc'];
 const keyButton = key => `<button type="button" class="key" data-key="${attribute(key)}">${escape(keyInWords(key))}</button>`;
 const hasKeys = part => part.keys.length > 0;
 /** The keys that also stand under a part as buttons, for hands without a keyboard. */
-const touchKeys = ({keys}) => handy.filter(key => keys.some(one => one.keys.includes(key)));
+const touchKeys = part => handy.filter(key => part.keys.some(({keys}) => keys.includes(key)));
 /** How to try a part. A phone has no keyboard for it, so there it's the buttons. */
 const hintFor = part =>
   hasKeys(part) ? `<b class="js typed">${typed.has(part.name) ? 'click it and type.' : 'click it, then use the keys.'}</b>${touchKeys(part).length > 0 ? '<b class="js touched">use the keys under it.</b>' : ''}` : '';
 
 const endOf = ({screen}, rows) => ({rows, screen: screen.slice(-rows)});
-/** A part that runs. Until it does, and without JavaScript, its fullest moment stands there. `answers` are the keys it takes, for one whose own page has none. */
-function demo(part, read, {picture = part.name, name = nameOf(part.title), columns, widths, hold, given, answers = part.keys, more = ''} = {}) {
+/** A part that runs. Until it does, and without JavaScript, its fullest moment stands there. */
+function demo(part, read, {picture = part.name, name = nameOf(part.title), columns, widths, hold, given, more = ''} = {}) {
   const recorded = read(picture);
   // A window that is held to a number of rows shows the end of a long screen, like a terminal does.
   const {small, normal} = hold ? {small: endOf(recorded.small, hold.window), normal: endOf(recorded.normal, hold.window)} : recorded;
-  const isLive = answers.length > 0;
+  const isLive = hasKeys(part);
   const role = isLive ? ` role="application" tabindex="0" data-takes-keys aria-label="${name}, running. Its keys work while you are in it, and ${part.name === 'split-pane' ? 'Shift+Tab' : 'Tab'} leaves it."` : ` role="img" aria-label="${name} in a terminal"`;
-  const touch = touchKeys({keys: answers});
+  const touch = touchKeys(part);
   return `<div class="stage"><div class="demo" data-part="${part.name}" data-rows="${small.rows} ${normal.rows}"${columns ? ` data-columns="${columns}"` : ''}${hold ? ` data-hold="${attribute(JSON.stringify(hold))}"` : ''}${given ? ` data-options="${attribute(JSON.stringify(given))}"` : ''}${more}${role}${columns === 48 ? ' style="--wide:min(100%,432px)"' : ''}>${columns === 48 ? still(small.screen, 48) : stills(small.screen, normal.screen, widths)}</div>${touch.length > 0 ? `<div class="touch js">${touch.map(keyButton).join('')}</div>` : ''}</div>`;
 }
 
@@ -229,8 +229,7 @@ export function homePage(all, read, fonts) {
   // A browser has the first question up after 0.4 s, and a question takes no key in its first 0.3 s.
   const waiting = {window: 28, settle: 900, play: Array.from({length: 40}, () => looksAround).flat()};
   const best = [
-    // Its two questions take the keys of the parts that ask them.
-    ['agent-turn', 'session', {answers: [...part('diff-approval').keys, ...part('permission-card').keys], hold: waiting, given: {request: 'The payment test fails about one time in five. Find out why.', pace: 0}}],
+    ['agent-turn', 'session', {hold: waiting, given: {request: 'The payment test fails about one time in five. Find out why.', pace: 0}}],
     ['usage-chart', 'chart'],
     ['diff-approval', 'diff'],
     ['update-card', 'update'],

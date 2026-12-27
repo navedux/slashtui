@@ -33,11 +33,13 @@ function heardRow(line, columns, band) {
   return {text: clean(text), marked: clean(marked), isAt: text.includes('❯')};
 }
 
-/** More than any part needs, so all of it shows. */
-const windowRows = 44;
+/** As many as in the recorded pictures, so a part is never higher than the picture it takes the place of. */
+const windowRows = 40;
 const font = '"Geist Mono", ui-monospace, Menlo, monospace';
 /** Someone who finished gets a moment to look at the end. */
 const againMs = 2200;
+/** Someone who just got the keys: the part has to start, and a question takes no key in its first 0.3 s. */
+const readyMs = 400;
 /** Before it answers a question by itself, there's time to read the question. */
 const readMs = 3500;
 /** These ask before something happens. Here the question stays, so a visitor is the one who answers. */
@@ -78,6 +80,7 @@ export async function mount(canvas, {part, columns = 80, size = 15, rows: least 
   let isStopped = false;
   let isDue = false;
   let showsFrom = performance.now() + settle;
+  let hearsFrom = 0;
   /** It starts from the beginning. What's on the canvas stays until it's ready again. */
   const startAgain = more => {
     showsFrom = performance.now() + settle;
@@ -116,8 +119,8 @@ export async function mount(canvas, {part, columns = 80, size = 15, rows: least 
     return Array.from({length: most}, (_, y) => heardRow(terminal.line(y), terminal.columns, band));
   };
   let before = [];
-  const settling = () => Math.max(0, showsFrom - performance.now());
-  /** A key from before it's full waits for what it was meant for. */
+  const settling = () => Math.max(0, hearsFrom - performance.now());
+  /** A key from before it's ready waits, or it would get lost. */
   const type = bytes => {
     if (isStopped) return;
     if (settling() > 0) return void setTimeout(type, settling(), bytes);
@@ -127,7 +130,9 @@ export async function mount(canvas, {part, columns = 80, size = 15, rows: least 
 
   function start() {
     clearTimeout(again);
-    if (!now.live) startAgain({live: true});
+    if (now.live) return;
+    startAgain({live: true});
+    hearsFrom = performance.now() + Math.max(settle, readyMs);
   }
   function leave() {
     clearTimeout(again);
@@ -148,7 +153,7 @@ export async function mount(canvas, {part, columns = 80, size = 15, rows: least 
     get takesTab() {
       return part === 'split-pane' || /\btab to answer\b/.test(this.text());
     },
-    /** How many ms until it's full. */
+    /** How many ms until it takes keys. */
     get settling() {
       return settling();
     },

@@ -6,7 +6,16 @@
       "title": "AgentTurn",
       "categories": ["blocks"],
       "description": "A whole screen for a coding agent. It has a prompt, a plan, answers, tool calls, an edit to approve, a command to allow and a status row. It comes with a pretend agent. Replace useAgent() with yours.",
-      "meta": {"words": "chat, assistant, template, starter", "log": "The answer on stdout and the work on stderr. At the first question nobody answered it leaves with exit code 1."}
+      "meta": {
+        "words": "chat, assistant, template, starter",
+        "keys": [
+          {"keys": ["enter"], "does": "Sends the message. When a question is open, it takes the answer the pointer is on"},
+          {"keys": ["left", "right"], "does": "Moves between the answers"},
+          {"keys": ["up", "down"], "does": "Moves between answers that are under each other, or scrolls a long change"},
+          {"keys": ["esc"], "does": "Says no to a question. Without one it stops the agent"}
+        ],
+        "log": "The answer on stdout and the work on stderr. At the first question nobody answered it leaves with exit code 1."
+      }
     },
     {
       "name": "deploy",
