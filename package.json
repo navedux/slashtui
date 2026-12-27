@@ -18,6 +18,7 @@
     "clips": "pnpm build && node scripts/clips.mjs",
     "film": "node scripts/film.mjs",
     "picture": "pnpm build && node scripts/readme-picture.mjs",
+    "share": "pnpm build && node scripts/share-picture.mjs",
     "site": "pnpm build && node scripts/site.mjs --show",
     "site:build": "pnpm build && node scripts/site.mjs",
     "example": "node scripts/example.mjs",

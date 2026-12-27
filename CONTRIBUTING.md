@@ -45,7 +45,7 @@ That builds everything and runs every check. Then look at it yourself, because a
 - `pnpm site` shows the website. The first time it records every part, which takes half a minute.
 - `pnpm film agent` makes a film of the example agent, when `vhs` is installed.
 
-A change in how a part looks changes its pictures in `registry/test`. Look at the difference, then accept it with `pnpm vitest run registry/test/pictures.test.tsx -u`. When the agent screen changes, `pnpm picture` draws the two pictures in the README again.
+A change in how a part looks changes its pictures in `registry/test`. Look at the difference, then accept it with `pnpm vitest run registry/test/pictures.test.tsx -u`. When the agent screen changes, `pnpm picture` draws the two pictures in the README again. `pnpm share` draws the picture people see when someone shares a link to the site.
 
 ## A new part
 
@@ -53,7 +53,8 @@ A change in how a part looks changes its pictures in `registry/test`. Look at th
 2. `registry/examples/<name>.tsx`, the smallest app that shows what it's for, and what it does by itself in `registry/examples/plays.ts`.
 3. Its states in `registry/states`.
 4. Its name in `free-forever.json`. What is free once stays free.
-5. A line in [CHANGELOG.md](CHANGELOG.md).
+5. What people type when they look for one, in `apps/docs/titles.json`. It stands behind the name on its page and in its title.
+6. A line in [CHANGELOG.md](CHANGELOG.md).
 
 Its page, its Markdown and its recording are written from those. `pnpm verify` says what's missing.
 

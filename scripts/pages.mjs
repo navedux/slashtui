@@ -199,9 +199,9 @@ function guideOf(name) {
   return {name, title, line, text};
 }
 /** In the order someone would read them. */
-const order = ['start', 'connect', 'coding-agents', 'keys', 'logs', 'themes', 'testing'];
+const order = ['start', 'connect', 'coding-agents', 'keys', 'logs', 'themes', 'testing', 'what-is-a-tui', 'react-tui-libraries'];
 
-const summary = 'Finished terminal parts for AI agents and command line tools, built with Ink, React and TypeScript.';
+const summary = 'Ready-made terminal UI components for AI agents and command line tools, built with Ink, React and TypeScript.';
 
 function shortList(parts, guides) {
   const entry = ({name, title, line, more = ''}) => `- [${title}](${site}/docs/${name}.md): ${[line, more].filter(Boolean).join(' ')}`;

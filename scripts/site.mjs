@@ -9,7 +9,7 @@ import {pathToFileURL} from 'node:url';
 import {themes} from '../packages/demo/dist/packages/demo/src/themes.js';
 import {buildLive} from './live.mjs';
 import {buildPages, writePages} from './pages.mjs';
-import {changelogPage, guidePage, homePage, notFound, partPage, partsPage} from './site-pages.mjs';
+import {addressOf, changelogPage, guidePage, homePage, notFound, partPage, partsPage} from './site-pages.mjs';
 
 const root = join(import.meta.dirname, '..');
 const clips = join(root, 'apps/docs/clips');
@@ -54,18 +54,22 @@ export function buildSite(folder = join(root, 'apps/docs/dist'), read = recorded
   for (const part of parts) put(`docs/${part.name}.html`, partPage(part, all, read, fonts));
   for (const guide of guides) put(`docs/${guide.name}.html`, guidePage(guide, all, fonts));
   put('changelog.html', changelogPage(all, fonts));
+  const addresses = ['/', '/parts', ...[...guides, ...parts].map(({name}) => `/docs/${name}`), '/changelog'];
+  put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${addresses.map(path => `<url><loc>${addressOf(path)}</loc></url>`).join('\n')}\n</urlset>\n`);
+  put('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${addressOf('/sitemap.xml')}\n`);
   put('404.html', notFound(all, fonts));
   put('icon.svg', icon);
   put('style.css', `${readFileSync(join(root, 'apps/docs/site/style.css'), 'utf8')}\n${themeStyles()}\n`);
   cpSync(join(root, 'apps/docs/site/fonts'), join(folder, 'fonts'), {recursive: true});
   // Cloudflare reads this. A typeface has its version in its name, so a browser can keep it and doesn't have to ask on every page.
-  put('_headers', '/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n');
+  // And the Markdown copy of a page says which page it belongs to, so a search shows the page.
+  put('_headers', `/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/docs/*.md\n  Link: <${addressOf('/docs/:splat')}>; rel="canonical"\n`);
   // The pictures are the README's, and npm can only show one that's online.
-  for (const file of ['site.js', 'code.js', 'copy.js', 'readme-dark.svg', 'readme-light.svg']) copyFileSync(join(root, 'apps/docs/site', file), join(folder, file));
+  for (const file of ['site.js', 'code.js', 'copy.js', 'readme-dark.svg', 'readme-light.svg', 'share.png']) copyFileSync(join(root, 'apps/docs/site', file), join(folder, file));
   return all;
 }
 
-const types = {'.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.md': 'text/markdown', '.txt': 'text/plain', '.svg': 'image/svg+xml', '.woff2': 'font/woff2'};
+const types = {'.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.md': 'text/markdown', '.txt': 'text/plain', '.svg': 'image/svg+xml', '.png': 'image/png', '.xml': 'application/xml', '.woff2': 'font/woff2'};
 
 /** The folder the way the real server shows it: `/docs/select` is `docs/select.html`. Only for this computer. */
 export async function serve(folder, port) {

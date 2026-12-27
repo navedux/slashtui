@@ -2,6 +2,7 @@
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {frames, themes} from '../packages/demo/dist/packages/demo/src/themes.js';
+import titles from '../apps/docs/titles.json' with {type: 'json'};
 import {fillIn, markWidths, themeCode, usualOf} from '../apps/docs/site/code.js';
 import {options} from '../registry/examples/options.ts';
 import {escape} from './cells.mjs';
@@ -16,6 +17,25 @@ const source = 'https://github.com/navedux/slashtui';
 const plain = text => text.replaceAll('`', '').replaceAll(/\[([^\]]+)\]\([^)]+\)/g, '$1');
 /** `DiffApproval` as people say it. */
 export const nameOf = title => title.replaceAll(/(?<=[a-z])[A-Z]/g, letter => ` ${letter.toLowerCase()}`);
+
+/** Where a page is once it's online. */
+export const addressOf = path => `${site}${path}`;
+/** Whole sentences, as many as a search result has room for. */
+export function inShort(text, most = 160) {
+  const [first, ...rest] = plain(text).split(/(?<=[.?!]) (?=[A-Z<])/);
+  let short = first;
+  for (const next of rest) {
+    if (`${short} ${next}`.length > most) break;
+    short += ` ${next}`;
+  }
+  return short;
+}
+/** Where a page stands, for a search result. */
+const trail = (...steps) => ({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [['slashui', '/'], ...steps].map(([name, path], i) => ({'@type': 'ListItem', position: i + 1, name, ...(path ? {item: addressOf(path)} : {})})),
+});
 
 // --- pieces ---
 
@@ -109,21 +129,31 @@ function finder({parts, guides}) {
 /** Before anything is drawn: the theme someone picked last time. */
 const early = `<script>{const r=document.documentElement;r.dataset.js='';try{const l=JSON.parse(localStorage.getItem('look'));if(l){r.dataset.theme=l.theme;for(const k in l.colors)r.style.setProperty(k,l.colors[k])}}catch{}}</script>`;
 
-function page(all, {title, description, markdown, fonts, isHome = false, main}) {
+function page(all, {title, description, path, markdown, data, fonts, isHome = false, main}) {
+  const about = attribute(plain(description));
   return `<!doctype html>
 <html lang="en" data-theme="slash">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escape(title)}</title>
-<meta name="description" content="${attribute(plain(description))}">
+<meta name="description" content="${about}">
+${path ? `<link rel="canonical" href="${addressOf(path)}">\n<meta property="og:url" content="${addressOf(path)}">\n` : ''}<meta property="og:type" content="website">
+<meta property="og:site_name" content="slashui">
+<meta property="og:title" content="${attribute(title)}">
+<meta property="og:description" content="${about}">
+<meta property="og:image" content="${addressOf('/share.png')}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="slashui, a terminal UI library">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icon.svg">
 ${fonts.map(file => `<link rel="preload" href="/fonts/${file}" as="font" type="font/woff2" crossorigin>`).join('\n')}
 <link rel="stylesheet" href="/style.css">
 ${markdown ? `<link rel="alternate" type="text/markdown" href="${markdown}">\n` : ''}${early}
 <script type="module" src="/site.js"></script>
 <noscript><style>.js{display:none!important}</style></noscript>
-</head>
+${data ? `<script type="application/ld+json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>\n` : ''}</head>
 <body>
 <a class="skip" href="#content">Skip to the content</a>
 <header class="top">
@@ -248,10 +278,10 @@ export function homePage(all, read, fonts) {
   const approval = part('diff-approval');
 
   const main = `<div class="hero">
-<h1 class="mark"><span class="sr">slashui</span>${demo(part('dot-title'), read, {picture: 'mark', widths: markWidths, given: {children: 'slashui', texture: 'slashes', height: 16}, more: ' data-fill aria-hidden="true"'})}</h1>
+<div class="mark" data-nosnippet>${demo(part('dot-title'), read, {picture: 'mark', widths: markWidths, given: {children: 'slashui', texture: 'slashes', height: 16}, more: ' data-fill aria-hidden="true"'})}</div>
 <div class="two">
 <div>
-<p class="lines">a UI library for the <a class="hl" href="#same">terminal</a> <br>ready-made parts for <a class="hl" href="#agents">agents</a> <a class="hl" href="#charts">charts</a> <a class="hl" href="#motion">motion</a> <br>built with Ink and React. copy the code <br>and <a class="hl" href="#change">change everything</a></p>
+<div class="lines"><h1><span class="sr">slashui, </span>a <a class="hl" href="#same">terminal</a> UI library</h1><p>ready-made components for <a class="hl" href="#agents">agents</a> <a class="hl" href="#charts">charts</a> <a class="hl" href="#motion">motion</a> <br>built with Ink and React. copy the code <br>and <a class="hl" href="#change">change everything</a></p></div>
 <p class="free"><b>free and open source.</b> no account, no key, no Tailwind, no web app.</p>
 ${turns('start', [{value: 'agent', text: 'agent', html: aboutShown(toAgent(first))}, {value: 'terminal', text: 'terminal', html: aboutShown(`npx slashtui ${first}`)}], 'How to start')}
 <p class="links"><a href="/parts">all ${all.parts.length} parts</a><a href="#same">why use it</a><a href="#add">add one</a></p>
@@ -285,23 +315,34 @@ ${chapter(
   {id: 'add', title: 'Add one', text: ['the code lands in your project. change every line.']},
   `<p class="say">with your agent</p>${copyLine(toAgent('diff-approval'))}<p class="say with">with the command line. it works in any Node project: no Tailwind, no web app, no components.json.</p>${copyLine(addCommand('diff-approval'))}<p class="say with">see them all in your own terminal first. that's slashtui, with a t.</p>${copyLine('npx slashtui')}<p class="links"><a href="/docs/start">get started</a><a href="/docs/coding-agents">how agents use it</a></p>`,
 )}`;
-  return page(all, {title: 'slashui: a UI library for the terminal', description: `${all.parts.length} free, open source terminal parts for coding agents and command line tools, built with Ink, React and TypeScript. Copy one, change everything.`, fonts, isHome: true, main});
+  const description = `${all.parts.length} free, open source terminal UI components for coding agents and command line tools. Built with Ink, React and TypeScript. Copy one, change everything.`;
+  const data = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {'@type': 'WebSite', name: 'slashui', alternateName: ['slashtui', 'slashui.dev'], url: addressOf('/')},
+      {'@type': 'SoftwareApplication', name: 'slashui', description, url: addressOf('/'), image: addressOf('/share.png'), applicationCategory: 'DeveloperApplication', operatingSystem: 'macOS, Linux, Windows', license: 'https://opensource.org/license/mit', isAccessibleForFree: true, offers: {'@type': 'Offer', price: 0, priceCurrency: 'USD'}},
+    ],
+  };
+  return page(all, {title: 'slashui: terminal UI components for React and Ink', description, path: '/', data, fonts, isHome: true, main});
 }
 
 // --- all parts ---
+
+/** What people call it when they look for one, behind its name. */
+const called = words => ` <small>/ ${words}</small>`;
 
 export function partsPage(all, read, fonts) {
   const groups = [...byGroup(all.parts).keys()];
   // A whole screen gets the whole width.
   const isScreen = part => part.group === groups[0];
   const card = part => `<article data-kind="${attribute(part.group)}"${isScreen(part) ? ' class="wide"' : ''}><h2><a href="${linkTo(part)}">${nameOf(part.title)}</a></h2><p>${sentence(part.line)}</p>${demo(part, read, isScreen(part) ? {} : {columns: 48})}</article>`;
-  const main = `<h1>All parts</h1>
+  const main = `<h1>All parts${called('terminal UI components')}</h1>
 <p class="say">${all.parts.length} of them, and each one is running. <b>open one to change its options.</b></p>
 ${tabs('kind', [['', 'all'], ...groups.map(group => [group, group.toLowerCase()])], '', 'Kind of part')}
 <div class="gallery">
 ${all.parts.map(card).join('\n')}
 </div>`;
-  return page(all, {title: 'All parts - slashui', description: `All ${all.parts.length} terminal parts of slashui, running: agent screens, charts, inputs, data, motion and layout.`, fonts, main});
+  return page(all, {title: `All ${all.parts.length} terminal UI components for Ink and React - slashui`, description: `All ${all.parts.length} terminal UI components of slashui, running: agent screens, charts, inputs, tables, loaders and layout. Free to copy and change.`, path: '/parts', data: trail(['Components']), fonts, main});
 }
 
 // --- a part ---
@@ -332,10 +373,13 @@ const promptFor = ({name, title}) => `I'm building a terminal app with React and
 export function partPage(part, all, read, fonts) {
   const {name, title, line, more, use, example, script, components, types, keys, log} = part;
   const {states, log: written} = read(name);
+  const short = inShort([line, more].filter(Boolean).join(' '));
+  // One short sentence says too little on its own.
+  const description = short.length < 90 ? `${short} Free to copy and change, for Ink and React.` : short;
   const withProps = components.filter(({props}) => props.length > 0);
   const hint = hintFor(part);
   const main = [
-    `<h1>${nameOf(title)}</h1>`,
+    `<h1>${nameOf(title)}${called(titles[name])}</h1>`,
     `<p class="say">${sentence([line, more].filter(Boolean).join(' '))}</p>`,
     copyLine(addCommand(name)),
     hint && `<p class="say">${hint}</p>`,
@@ -363,7 +407,7 @@ export function partPage(part, all, read, fonts) {
     `<h2 id="change">Make it yours</h2><ul>${makeItYours(part).map(text => `<li>${sentence(text)}</li>`).join('')}</ul>`,
     `<p class="links"><a href="/docs/${name}.md">this page as Markdown</a></p>`,
   ];
-  return page(all, {title: `${nameOf(title)} - slashui`, description: [line, more].filter(Boolean).join(' '), markdown: `/docs/${name}.md`, fonts, main: beside(all, name, main)});
+  return page(all, {title: `${nameOf(title)}: ${titles[name]} - slashui`, description, path: linkTo(part), data: trail(['Components', '/parts'], [nameOf(title)]), markdown: `/docs/${name}.md`, fonts, main: beside(all, name, main)});
 }
 
 // --- the rest ---
@@ -371,12 +415,12 @@ export function partPage(part, all, read, fonts) {
 export function guidePage({name, title, line, text}, all, fonts) {
   const rest = text.slice(text.indexOf(line) + line.length);
   const main = [`<h1>${escape(title)}</h1>`, `<p class="say">${sentence(line)}</p>`, markdownToHtml(rest), `<p class="links"><a href="/docs/${name}.md">this page as Markdown</a></p>`];
-  return page(all, {title: `${title} - slashui`, description: line, markdown: `/docs/${name}.md`, fonts, main: beside(all, name, main)});
+  return page(all, {title: `${titles[name]} - slashui`, description: inShort(line), path: `/docs/${name}`, data: trail(...(name === 'start' ? [] : [['Guides', linkTo({name: 'start'})]]), [title]), markdown: `/docs/${name}.md`, fonts, main: beside(all, name, main)});
 }
 
 export function changelogPage(all, fonts) {
   const [title, ...rest] = readFileSync(join(root, 'CHANGELOG.md'), 'utf8').split('\n');
-  return page(all, {title: 'Changelog - slashui', description: 'What is new in slashui, version by version, with one line for each part that changed.', fonts, main: beside(all, undefined, [`<h1>${escape(title.replace('# ', ''))}</h1>`, markdownToHtml(rest.join('\n'))])});
+  return page(all, {title: 'Changelog - slashui', path: '/changelog', data: trail(['Changelog']), description: 'What is new in slashui, version by version, with one line for each part that changed.', fonts, main: beside(all, undefined, [`<h1>${escape(title.replace('# ', ''))}</h1>`, markdownToHtml(rest.join('\n'))])});
 }
 
 export const notFound = (all, fonts) =>

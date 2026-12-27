@@ -6,6 +6,7 @@ import {markdownToHtml} from './markdown.mjs';
 import {themes} from '../packages/demo/dist/packages/demo/src/themes.js';
 import {keysInWords} from './pages.mjs';
 import {tallest} from './site-pages.mjs';
+import titles from '../apps/docs/titles.json' with {type: 'json'};
 import {buildSite, isRecorded, serve} from './site.mjs';
 
 // Recordings take half a minute, so here every part has the same small one.
@@ -30,7 +31,12 @@ const readdirOrNull = path => {
   }
 };
 const entities = {'&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"'};
-const textIn = html => html.replaceAll(/<(script|style)\b[^]*?<\/\1>/g, '').replaceAll(/<[^>]+>/g, '').replaceAll(/&(?:amp|lt|gt|quot);/g, entity => entities[entity]);
+const entitiesIn = text => text.replaceAll(/&(?:amp|lt|gt|quot);/g, entity => entities[entity]);
+const textIn = html => entitiesIn(html.replaceAll(/<(script|style)\b[^]*?<\/\1>/g, '').replaceAll(/<[^>]+>/g, ''));
+const meta = (html, name) => entitiesIn(new RegExp(`<meta (?:name|property)="${name}" content="([^"]*)">`).exec(html)?.[1] ?? '');
+const dataIn = html => Array.from(html.matchAll(/<script type="application\/ld\+json">([^]*?)<\/script>/g), ([, json]) => JSON.parse(json));
+/** The address a page has online. */
+const addressOf = page => `https://slashui.dev/${page.replace(/(?:^index)?\.html$/, '')}`;
 
 test('every part and every guide has a page, and there is a start, a changelog and a page for wrong links', () => {
   for (const {name} of [...parts, ...guides]) expect(pages).toContain(`docs/${name}.html`);
@@ -42,7 +48,8 @@ describe.each(pages)('%s', page => {
 
   test('every link and every place it points to is there', () => {
     const ids = file => new Set(Array.from(readFileSync(file, 'utf8').matchAll(/ id="([^"]+)"/g), ([, id]) => id));
-    const links = new Set(Array.from(html.matchAll(/ (?:href|src)="([^"]+)"/g), ([, link]) => link));
+    // The address search engines should keep is the one link that has to be whole.
+    const links = new Set(Array.from(html.replace(/<link rel="canonical"[^>]*>/, '').matchAll(/ (?:href|src)="([^"]+)"/g), ([, link]) => link));
     expect(links.size).toBeGreaterThan(5);
     for (const link of links) {
       expect(link, page).not.toMatch(/^https?:\/\/slashui\.dev/); // or nobody could look at it before it's online
@@ -71,8 +78,13 @@ describe.each(pages)('%s', page => {
   test('has a title, one heading of the first order, and says what it is about', () => {
     expect(html).toMatch(/^<!doctype html>\n<html lang="en" data-theme="slash">/);
     expect(html).toMatch(/<title>[^<]{5,70}<\/title>/);
-    expect(html).toMatch(/<meta name="description" content="[^"]{20,}">/);
+    // Search results cut what is longer.
+    expect(entitiesIn(/<meta name="description" content="([^"]+)">/.exec(html)[1]).length).toBeLessThanOrEqual(160);
+    expect(html).toMatch(/<meta name="description" content="[^"]{40,}">/);
     expect(html.match(/<h1\b/g)).toHaveLength(1);
+    const heading = textIn(/<h1\b[^>]*>([^]*?)<\/h1>/.exec(html)[1]);
+    expect(heading).toMatch(/^[A-Za-z]/);
+    expect(heading.length).toBeLessThan(80); // words, and no picture made of letters
   });
 
   test('a copy button stands next to what it copies', () => {
@@ -82,6 +94,69 @@ describe.each(pages)('%s', page => {
       expect(block.match(/<button type="button" class="js" data-copy/g)).toHaveLength(1);
     }
     expect(html.match(/data-copy/g)?.length).toBe(html.match(/<div class="copy(?: line)?">/g)?.length);
+  });
+});
+
+describe('for search engines', () => {
+  const found = pages.filter(page => page !== '404.html');
+
+  test.each(found)('%s names its one address, and has a picture for when someone shares it', page => {
+    const html = read(page);
+    expect(html).toContain(`<link rel="canonical" href="${addressOf(page)}">`);
+    expect(meta(html, 'og:url')).toBe(addressOf(page));
+    expect(meta(html, 'og:title')).toBe(entitiesIn(/<title>([^<]+)<\/title>/.exec(html)[1]));
+    expect(meta(html, 'og:description')).toBe(meta(html, 'description'));
+    expect(meta(html, 'twitter:card')).toBe('summary_large_image');
+    const picture = meta(html, 'og:image');
+    expect(picture).toMatch(/^https:\/\/slashui\.dev\//);
+    const bytes = readFileSync(join(folder, picture.replace('https://slashui.dev/', '')));
+    expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([meta(html, 'og:image:width'), meta(html, 'og:image:height')].map(Number));
+  });
+
+  test('a page for wrong links has no address of its own', () => {
+    expect(read('404.html')).not.toMatch(/rel="canonical"|og:url/);
+  });
+
+  test('the sitemap has every page once, and robots.txt lets everyone in and names it', () => {
+    const listed = Array.from(read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g), ([, address]) => address);
+    expect(listed.toSorted()).toEqual(found.map(addressOf).toSorted());
+    expect(read('robots.txt')).toBe('User-agent: *\nAllow: /\n\nSitemap: https://slashui.dev/sitemap.xml\n');
+  });
+
+  test('the Markdown copy of a page says which page it is a copy of', () => {
+    expect(read('_headers')).toContain('/docs/*.md\n  Link: <https://slashui.dev/docs/:splat>; rel="canonical"\n');
+  });
+
+  test('no two pages have the same title or description', () => {
+    for (const name of ['og:title', 'description']) expect(new Set(pages.map(page => meta(read(page), name))).size, name).toBe(pages.length);
+  });
+
+  test('every page has the words people search for, in its title and where a visitor reads them', () => {
+    expect(Object.keys(titles).toSorted()).toEqual([...parts, ...guides].map(({name}) => name).toSorted());
+    for (const {name} of parts) {
+      const html = read(`docs/${name}.html`);
+      expect(meta(html, 'og:title'), name).toContain(titles[name]);
+      expect(textIn(/<h1\b[^>]*>([^]*?)<\/h1>/.exec(html)[1]), name).toContain(titles[name]);
+    }
+    for (const {name} of guides) expect(meta(read(`docs/${name}.html`), 'og:title'), name).toContain(titles[name]);
+    expect(textIn(/<h1\b[^>]*>([^]*?)<\/h1>/.exec(read('index.html'))[1])).toBe('slashui, a terminal UI library');
+    expect(textIn(read('index.html'))).toContain('components');
+  });
+
+  test('says what it is, that it costs nothing, and where a page stands, and makes up no stars', () => {
+    const [site, app] = dataIn(read('index.html')).flatMap(data => data['@graph']);
+    expect(site).toMatchObject({'@type': 'WebSite', name: 'slashui', url: 'https://slashui.dev/'});
+    expect(app).toMatchObject({'@type': 'SoftwareApplication', name: 'slashui', offers: {price: 0}});
+    expect(app).not.toHaveProperty('aggregateRating');
+    const trail = page => dataIn(read(page))[0].itemListElement.map(({position, name, item}) => [position, name, item]);
+    expect(trail('docs/loader.html')).toEqual([[1, 'slashui', 'https://slashui.dev/'], [2, 'Components', 'https://slashui.dev/parts'], [3, 'Loader', undefined]]);
+    expect(trail('docs/keys.html')).toEqual([[1, 'slashui', 'https://slashui.dev/'], [2, 'Guides', 'https://slashui.dev/docs/start'], [3, 'Keys and focus', undefined]]);
+  });
+
+  test('a comparison says when it was checked, and links to everyone in it', () => {
+    const html = read('docs/react-tui-libraries.html');
+    expect(textIn(html)).toMatch(/Checked on \d+ [A-Z][a-z]+ \d{4}/);
+    for (const name of ['vadimdemedes/ink', 'vadimdemedes/ink-ui', 'shadcn-labs/termcn', 'kamlesh723/InkUI', 'Karanjot786/TermUI', 'anomalyco/opentui']) expect(html).toContain(`href="https://github.com/${name}"`);
   });
 });
 
@@ -126,7 +201,7 @@ test('without its script a page still shows a picture of the part, and nothing t
 
 test('says what it is and why, and never talks about something to pay for', () => {
   const text = textIn(read('index.html'));
-  expect(text).toContain('a UI library for the terminal');
+  expect(text).toContain('a terminal UI library');
   expect(text).toContain('free and open source.');
   expect(text).toContain(`all ${parts.length} parts`);
   for (const page of pages) expect(textIn(read(page))).not.toMatch(/\bslashui pro\b|\bpricing\b/i);
@@ -234,7 +309,7 @@ test('the typefaces come from the site itself, start loading with the page, and 
 });
 
 test('a browser keeps the typefaces, so the next page does not start in another one', () => {
-  expect(read('_headers')).toBe('/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n');
+  expect(read('_headers')).toContain('/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n');
   // Kept for a year, so a new version needs a new name.
   for (const file of readdirSync(join(folder, 'fonts')).filter(name => name.endsWith('.woff2'))) expect(file).toMatch(/-\d+\.\d+\.\d+\.woff2$/);
 });
