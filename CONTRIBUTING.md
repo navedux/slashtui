@@ -66,7 +66,7 @@ Say which terminal and version, the system, how many columns and rows, and what 
 
 Only the owner does this.
 
-1. Raise the version in `packages/core/package.json` or `packages/demo/package.json`, say what changed in [CHANGELOG.md](CHANGELOG.md), and merge it into `main`.
+1. Raise the version in `packages/core/package.json` or `packages/demo/package.json`, say what changed in [CHANGELOG.md](CHANGELOG.md), put the number on the [comparison page](apps/docs/guides/react-tui-libraries.md), and merge it into `main`.
 2. On GitHub, open Actions, then Release, then Run workflow. It runs every check, and sends the versions npm doesn't have yet to npm's waiting area.
 3. On npmjs.com, open Staged Packages, look at what's inside, and approve `@slashtui/core` before `slashtui`. Until then nobody can install them.
 

@@ -25,7 +25,7 @@ Checked on 27 December 2026, in each project's own README, its code and its npm 
 | [TermUI](https://github.com/Karanjot786/TermUI) | npm, or copy the code | its own renderer, no React | 120 widgets and 55 components | 25 | 0.3.1, December 2026 |
 | [termui on npm](https://github.com/Arindam200/termui) | npm, or copy the code | Ink 5, React 18 | 101 | 8 | 1.5.0, April 2026 |
 | [OpenTUI](https://github.com/anomalyco/opentui) | npm | its own renderer, React or Solid | building blocks | none listed | 0.9.19, December 2026 |
-| [slashui](https://slashui.dev/) | copy the code | Ink 8, React 19.3 | 55 | 10 | 0.1.0, the first one |
+| [slashui](https://slashui.dev/) | copy the code | Ink 8, React 19.3 | 55 | 10 | 0.1.1, the first one |
 
 We counted the components of Ink, Ink UI and termcn, and the themes of termcn and TermUI. The other numbers are what the projects say. All eight have the MIT licence.
 
