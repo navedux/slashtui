@@ -6,4 +6,4 @@ A fix in `@slashtui/core` arrives with `npm update`. The files you copied don't 
 
 ## 0.1.1
 
-Not released yet. This is the first version of everything (0.1.0 never came out): 55 parts, ten themes, nine guides and the demo.
+27 December 2026. The first version of everything (0.1.0 never came out): 55 parts, ten themes, nine guides and the demo.
