@@ -129,6 +129,9 @@ function finder({parts, guides}) {
 /** Before anything is drawn: the theme someone picked last time. */
 const early = `<script>{const r=document.documentElement;r.dataset.js='';try{const l=JSON.parse(localStorage.getItem('look'));if(l){r.dataset.theme=l.theme;for(const k in l.colors)r.style.setProperty(k,l.colors[k])}}catch{}}</script>`;
 
+/** Counts visits for the owner. Stores nothing in the browser. The key is public, and only works for slashui.dev. */
+const counter = '<script defer src="https://collect.tracwell.app/script.js" data-project-key="tw_live_20f1eddaa8f6497dbaddec761e73e919" data-collection-mode="private" data-respect-do-not-track="true"></script>';
+
 function page(all, {title, description, path, markdown, data, fonts, isHome = false, main}) {
   const about = attribute(plain(description));
   return `<!doctype html>
@@ -152,6 +155,7 @@ ${fonts.map(file => `<link rel="preload" href="/fonts/${file}" as="font" type="f
 <link rel="stylesheet" href="/style.css">
 ${markdown ? `<link rel="alternate" type="text/markdown" href="${markdown}">\n` : ''}${early}
 <script type="module" src="/site.js"></script>
+${counter}
 <noscript><style>.js{display:none!important}</style></noscript>
 ${data ? `<script type="application/ld+json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>\n` : ''}</head>
 <body>

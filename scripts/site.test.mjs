@@ -292,6 +292,13 @@ test('the finders know the words people bring from the web', () => {
   for (const page of ['index.html', 'docs/start.html']) for (const {name, words} of parts) expect(read(page)).toMatch(new RegExp(`<li role="none" data-words="[^"]*${words.toLowerCase()}"><a role="option" [^>]*href="/docs/${name}">`));
 });
 
+test('every page counts its visits once, without cookies, and not for people who ask not to be tracked', () => {
+  for (const page of pages) {
+    const counters = Array.from(read(page).split('</head>')[0].matchAll(/<script [^>]*tracwell[^>]*>/g), ([tag]) => tag);
+    expect(counters, page).toEqual([expect.stringMatching(/ defer .* data-collection-mode="private" data-respect-do-not-track="true"/)]);
+  }
+});
+
 test('what the script loads is there, and so is the picture on npm', () => {
   const loaded = Array.from(read('site.js').matchAll(/ from '\.\/([^']+)'/g), ([, file]) => file);
   expect(loaded).toContain('code.js');
