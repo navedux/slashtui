@@ -4,7 +4,7 @@
 <rect x="36" y="394" width="592" height="17" fill="#22301C"/>
 <rect x="36" y="428" width="592" height="17" fill="#3E1D1A"/>
 <rect x="36" y="445" width="592" height="17" fill="#22301C"/>
-<rect x="44" y="513" width="72" height="17" fill="#FFD21F"/>
+<rect x="44" y="513" width="72" height="17" fill="#F4F4F2"/>
 <rect x="132" y="513" width="64" height="17" fill="#2B2B2B"/>
 <rect x="212" y="513" width="128" height="17" fill="#2B2B2B"/>
 <rect x="356" y="513" width="248" height="17" fill="#2B2B2B"/>
@@ -65,7 +65,7 @@
 <text x="188" y="186" textLength="56" fill="#F4F4F2">network</text>
 <text x="252" y="186" textLength="16" fill="#F4F4F2">is</text>
 <text x="276" y="186" textLength="40" fill="#F4F4F2">slow,</text>
-<text x="324" y="186" textLength="64" fill="#D9C27A">charge()</text>
+<text x="324" y="186" textLength="64" fill="#B9C6E0">charge()</text>
 <text x="396" y="186" textLength="40" fill="#F4F4F2">calls</text>
 <text x="444" y="186" textLength="48" fill="#F4F4F2">itself</text>
 <text x="500" y="186" textLength="40" fill="#F4F4F2">again</text>
@@ -100,7 +100,7 @@
 <text x="148" y="271" textLength="24" fill="#A4A4A0">and</text>
 <text x="180" y="271" textLength="24" fill="#A4A4A0">the</text>
 <text x="212" y="271" textLength="32" fill="#A4A4A0">code</text>
-<path fill="none" stroke="#FFD21F" d="M19.5 279h9v9h-9z"/><path fill="#FFD21F" d="M22 281.5h4v4h-4z"/>
+<path fill="none" stroke="#F4F4F2" d="M19.5 279h9v9h-9z"/><path fill="#F4F4F2" d="M22 281.5h4v4h-4z"/>
 <text x="36" y="288" textLength="32" fill="#F4F4F2" font-weight="700">Stop</text>
 <text x="76" y="288" textLength="40" fill="#F4F4F2" font-weight="700">after</text>
 <text x="124" y="288" textLength="24" fill="#F4F4F2" font-weight="700">one</text>
@@ -122,57 +122,57 @@
 <text x="612" y="356" textLength="16" fill="#F97676">-2</text>
 <text x="52" y="390" textLength="8" fill="#A4A4A0">1</text>
 <text x="68" y="390" textLength="8" fill="#F97676">-</text>
-<text x="84" y="390" textLength="48" fill="#D9C27A">export</text>
-<text x="140" y="390" textLength="40" fill="#D9C27A">async</text>
-<text x="188" y="390" textLength="64" fill="#D9C27A">function</text>
+<text x="84" y="390" textLength="48" fill="#B9C6E0">export</text>
+<text x="140" y="390" textLength="40" fill="#B9C6E0">async</text>
+<text x="188" y="390" textLength="64" fill="#B9C6E0">function</text>
 <text x="260" y="390" textLength="96" fill="#EDEDED">charge(cart)</text>
 <text x="364" y="390" textLength="8" fill="#EDEDED">{</text>
 <text x="52" y="407" textLength="8" fill="#A4A4A0">1</text>
 <text x="68" y="407" textLength="8" fill="#8FC46F">+</text>
-<text x="84" y="407" textLength="48" fill="#D9C27A">export</text>
-<text x="140" y="407" textLength="40" fill="#D9C27A">async</text>
-<text x="188" y="407" textLength="64" fill="#D9C27A">function</text>
+<text x="84" y="407" textLength="48" fill="#B9C6E0">export</text>
+<text x="140" y="407" textLength="40" fill="#B9C6E0">async</text>
+<text x="188" y="407" textLength="64" fill="#B9C6E0">function</text>
 <text x="260" y="407" textLength="96" fill="#EDEDED">charge(cart,</text>
 <text x="364" y="407" textLength="40" fill="#EDEDED">tries</text>
 <text x="412" y="407" textLength="8" fill="#EDEDED">=</text>
 <text x="428" y="407" textLength="16" fill="#EDEDED">1)</text>
 <text x="452" y="407" textLength="8" fill="#EDEDED">{</text>
 <text x="52" y="424" textLength="8" fill="#808080">2</text>
-<text x="100" y="424" textLength="40" fill="#D9C27A">const</text>
+<text x="100" y="424" textLength="40" fill="#B9C6E0">const</text>
 <text x="148" y="424" textLength="24" fill="#F4F4F2">res</text>
 <text x="180" y="424" textLength="8" fill="#F4F4F2">=</text>
-<text x="196" y="424" textLength="40" fill="#D9C27A">await</text>
+<text x="196" y="424" textLength="40" fill="#B9C6E0">await</text>
 <text x="244" y="424" textLength="40" fill="#F4F4F2">post(</text>
 <text x="284" y="424" textLength="48" fill="#A9C79A">'/pay'</text>
 <text x="332" y="424" textLength="8" fill="#F4F4F2">,</text>
 <text x="348" y="424" textLength="48" fill="#F4F4F2">cart);</text>
 <text x="52" y="441" textLength="8" fill="#A4A4A0">3</text>
 <text x="68" y="441" textLength="8" fill="#F97676">-</text>
-<text x="100" y="441" textLength="16" fill="#D9C27A">if</text>
+<text x="100" y="441" textLength="16" fill="#B9C6E0">if</text>
 <text x="124" y="441" textLength="72" fill="#EDEDED">(!res.ok)</text>
-<text x="204" y="441" textLength="48" fill="#D9C27A">return</text>
+<text x="204" y="441" textLength="48" fill="#B9C6E0">return</text>
 <text x="260" y="441" textLength="104" fill="#EDEDED">charge(cart);</text>
 <text x="52" y="458" textLength="8" fill="#A4A4A0">3</text>
 <text x="68" y="458" textLength="8" fill="#8FC46F">+</text>
-<text x="100" y="458" textLength="16" fill="#D9C27A">if</text>
+<text x="100" y="458" textLength="16" fill="#B9C6E0">if</text>
 <text x="124" y="458" textLength="64" fill="#EDEDED">(!res.ok</text>
 <text x="196" y="458" textLength="16" fill="#EDEDED">&amp;&amp;</text>
 <text x="220" y="458" textLength="40" fill="#EDEDED">tries</text>
 <text x="268" y="458" textLength="8" fill="#EDEDED">&gt;</text>
 <text x="284" y="458" textLength="16" fill="#EDEDED">0)</text>
-<text x="308" y="458" textLength="48" fill="#D9C27A">return</text>
+<text x="308" y="458" textLength="48" fill="#B9C6E0">return</text>
 <text x="364" y="458" textLength="96" fill="#EDEDED">charge(cart,</text>
 <text x="468" y="458" textLength="40" fill="#EDEDED">tries</text>
 <text x="516" y="458" textLength="8" fill="#EDEDED">-</text>
 <text x="532" y="458" textLength="24" fill="#EDEDED">1);</text>
 <text x="52" y="475" textLength="8" fill="#808080">4</text>
-<text x="100" y="475" textLength="48" fill="#D9C27A">return</text>
+<text x="100" y="475" textLength="48" fill="#B9C6E0">return</text>
 <text x="156" y="475" textLength="88" fill="#F4F4F2">res.json();</text>
 <text x="52" y="492" textLength="8" fill="#808080">5</text>
 <text x="84" y="492" textLength="8" fill="#F4F4F2">}</text>
-<path fill="#FFD21F" d="M44 513v17h-8z"/>
+<path fill="#F4F4F2" d="M44 513v17h-8z"/>
 <text x="52" y="526" textLength="56" fill="#101010" font-weight="700">Approve</text>
-<path fill="#FFD21F" d="M116 513h8l-8 17z"/>
+<path fill="#F4F4F2" d="M116 513h8l-8 17z"/>
 <path fill="#2B2B2B" d="M132 513v17h-8z"/>
 <text x="140" y="526" textLength="48" fill="#EDEDED">Reject</text>
 <path fill="#2B2B2B" d="M196 513h8l-8 17z"/>

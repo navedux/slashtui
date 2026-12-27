@@ -10,7 +10,7 @@ npx shadcn@latest add https://slashui.dev/r/theme-slash.json
 
 | Theme | What it is |
 |---|---|
-| `theme-slash` | The one you get without a theme: one bright accent and two greys |
+| `theme-slash` | The one you get without a theme: black, white and greys. Colour only says what something means: done, careful, failed |
 | `theme-tokyo-night` | For terminals that already use Tokyo Night |
 | `theme-high-contrast` | Only the 16 colours someone chose for their terminal, with bold and inverse |
 

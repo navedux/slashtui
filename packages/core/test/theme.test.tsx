@@ -11,8 +11,8 @@ const dark: Surface = {appearance: 'dark', colorLevel: 'truecolor', unicode: tru
 
 describe('a role becomes what Ink draws', () => {
   test.each([
-    ['truecolor', {color: '#FFD21F'}],
-    ['ansi256', {color: 'ansi256(220)'}],
+    ['truecolor', {color: '#F4F4F2'}],
+    ['ansi256', {color: 'ansi256(255)'}],
     ['ansi16', {bold: true}],
     ['none', {bold: true}],
   ] as const)('accent at %s', (colorLevel, style) => {
@@ -21,7 +21,7 @@ describe('a role becomes what Ink draws', () => {
 
   test('light terminals get the light column, and safe names at 16 colours', () => {
     const light = {...dark, appearance: 'light'} as const;
-    expect(activate(slash, light).style('accent')).toEqual({color: '#7A5A00'});
+    expect(activate(slash, light).style('accent')).toEqual({color: '#1A1A1A'});
     expect(activate(slash, {...light, colorLevel: 'ansi16'}).style('danger')).toEqual({color: 'red'});
     expect(activate(slash, {...light, colorLevel: 'ansi16'}).style('warning')).toEqual({});
   });
@@ -46,12 +46,12 @@ describe('frames and marks', () => {
     const plain = activate(slash, {...dark, colorLevel: 'none'});
     expect(plain.frame('subtle', 'rounded')).toMatchObject({borderStyle: 'round', borderDimColor: true});
     expect(plain.frame('accent', 'rounded')).toEqual({borderStyle: 'bold'});
-    expect(activate(slash, dark).frame('accent', 'rounded')).toEqual({borderStyle: 'round', borderColor: '#FFD21F'});
+    expect(activate(slash, dark).frame('accent', 'rounded')).toEqual({borderStyle: 'round', borderColor: '#F4F4F2'});
   });
 
   test('plain characters', () => {
     const ascii = activate(slash, {...dark, unicode: false});
-    expect(ascii.frame('accent', 'rounded')).toEqual({borderStyle: 'classic', borderColor: '#FFD21F'});
+    expect(ascii.frame('accent', 'rounded')).toEqual({borderStyle: 'classic', borderColor: '#F4F4F2'});
     expect([ascii.icons.success, ascii.icons.pointer, ascii.icons.cut]).toEqual(['v', '>', '...']);
     expect(ascii.spinner.join('')).toBe('-\\|/');
     expect([...Object.values(ascii.icons), ...ascii.spinner].join('')).toMatch(/^[\x20-\x7e]*$/);
@@ -59,7 +59,7 @@ describe('frames and marks', () => {
 
   test('the bar look has a line on the left and nothing else', () => {
     const bar = activate(defineTheme({name: 'bar', border: 'bar'}), dark).frame('accent');
-    expect(bar).toMatchObject({borderTop: false, borderRight: false, borderBottom: false, borderStyle: {left: '┃'}, borderColor: '#FFD21F'});
+    expect(bar).toMatchObject({borderTop: false, borderRight: false, borderBottom: false, borderStyle: {left: '┃'}, borderColor: '#F4F4F2'});
   });
 });
 
@@ -68,7 +68,7 @@ describe('defineTheme', () => {
     const acme = defineTheme({name: 'acme', dark: {accent: ['#FF5C00', 202, 'bold', 'bold']}});
     expect(activate(acme, dark).style('accent')).toEqual({color: '#FF5C00'});
     expect(activate(acme, dark).style('success')).toEqual({color: '#8FC46F'});
-    expect(activate(acme, {...dark, appearance: 'light'}).style('accent')).toEqual({color: '#7A5A00'});
+    expect(activate(acme, {...dark, appearance: 'light'}).style('accent')).toEqual({color: '#1A1A1A'});
   });
 
   test.each([

@@ -10,6 +10,19 @@ const full = (theme: Theme, mode: 'dark' | 'light', role: keyof Theme['dark']) =
 
 const night = {background: '#1A1B26', text: '#C0CAF5', muted: '#A9B1D6', subtle: '#7A83A8', accent: '#7AA2F7', success: '#9ECE6A', warning: '#E0AF68', danger: '#F7768E', info: '#7DCFFF', keyword: '#BB9AF7', string: '#9ECE6A'} as const;
 
+test('slash has no colour of its own: its accent is the ink of the window, and its shades are greys', () => {
+  for (const mode of ['dark', 'light'] as const) {
+    expect(full(slash, mode, 'accentBand')).toBe(slash.window[mode].text);
+    for (const role of ['accent', 'accentLow', 'accentMid', 'accentBand', 'onAccent', 'track'] as const) {
+      const [r, g, b] = [1, 3, 5].map(at => Number.parseInt(full(slash, mode, role).slice(at, at + 2), 16));
+      expect(Math.max(r!, g!, b!) - Math.min(r!, g!, b!), `${mode} ${role}`).toBeLessThanOrEqual(4);
+    }
+    // The steps of a chart, from empty to full: each one can be told from the one before.
+    const steps = (['track', 'accentLow', 'accentMid', 'accentBand'] as const).map(role => full(slash, mode, role));
+    for (const [i, step] of steps.slice(1).entries()) expect(contrast(step, steps[i]!), `${mode} step ${i + 1}`).toBeGreaterThan(1.5);
+  }
+});
+
 describe('one accent is one line', () => {
   test('it changes everything that has the accent, and nothing else', () => {
     const mine = defineTheme({name: 'mine', accent: '#5B9DFF'});
@@ -62,9 +75,9 @@ test('extends takes the rest from another theme', () => {
 describe('the bright band', () => {
   test('it brings its own text colour, and an edge for a slanted end', () => {
     const {style, edge} = activate(slash, dark);
-    expect(style('default', 'accent')).toEqual({backgroundColor: '#FFD21F', color: '#101010'});
-    expect(edge('accent')).toEqual({color: '#FFD21F'});
-    expect(activate(slash, light).edge('accent')).toEqual({color: '#FFD21F'});
+    expect(style('default', 'accent')).toEqual({backgroundColor: '#F4F4F2', color: '#101010'});
+    expect(edge('accent')).toEqual({color: '#F4F4F2'});
+    expect(activate(slash, light).edge('accent')).toEqual({color: '#1A1A1A'});
   });
   test.each(['ansi16', 'none'] as const)('at %s there is no edge, and it is inverse', colorLevel => {
     const {style, edge} = activate(slash, {...dark, colorLevel});

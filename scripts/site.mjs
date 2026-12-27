@@ -7,8 +7,8 @@ import {createServer} from 'node:http';
 import {dirname, extname, join, normalize, sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {themes} from '../packages/demo/dist/packages/demo/src/themes.js';
-import {icon} from './cat.mjs';
 import {buildLive} from './live.mjs';
+import {icon} from './logo.mjs';
 import {buildPages, writePages} from './pages.mjs';
 import {addressOf, changelogPage, guidePage, homePage, notFound, partPage, partsPage} from './site-pages.mjs';
 

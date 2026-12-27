@@ -26,8 +26,8 @@ describe('answers', () => {
     const cell = (x: number) => app.emulator.buffer.active.getLine(app.emulator.buffer.active.baseY + y)!.getCell(x)!;
     const first = row.indexOf('◢');
     const second = row.indexOf('◢', first + 1);
-    expect(cell(first).getFgColor()).toBe(0xff_d2_1f);
-    expect(cell(first + 2).getBgColor()).toBe(0xff_d2_1f);
+    expect(cell(first).getFgColor()).toBe(0xf4_f4_f2);
+    expect(cell(first + 2).getBgColor()).toBe(0xf4_f4_f2);
     expect(cell(second + 2).getBgColor()).toBe(0x2b_2b_2b);
   });
 
@@ -42,7 +42,7 @@ describe('answers', () => {
     const row = () => app.screen().findIndex(text => text.includes('◢'));
     const lit = () => {
       const line = app.emulator.buffer.active.getLine(app.emulator.buffer.active.baseY + row())!;
-      return Array.from({length: 60}, (_, x) => line.getCell(x)!.getBgColor() === 0xff_d2_1f && line.getCell(x)!.getChars()).filter(Boolean).join('');
+      return Array.from({length: 60}, (_, x) => line.getCell(x)!.getBgColor() === 0xf4_f4_f2 && line.getCell(x)!.getChars()).filter(Boolean).join('');
     };
     const before = lit();
     await app.press(700, keys.right, 60);

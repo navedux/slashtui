@@ -97,23 +97,28 @@ describe.each(pages)('%s', page => {
   });
 });
 
-describe('the cat', () => {
-  const cats = html => html.match(/<svg class="cat"[^>]*>/g) ?? [];
+describe('the logo', () => {
+  const logos = html => html.match(/<svg class="dial"[^>]*>/g) ?? [];
 
-  test('every page shows it once: next to the name, or on the big name of the first page', () => {
-    for (const page of pages.filter(page => page !== '404.html')) expect(cats(read(page)), page).toHaveLength(1);
-    expect(read('docs/select.html')).toMatch(/<a class="logo" href="\/"><svg class="cat"[^]*?<\/svg><span>slashui<\/span><\/a>/);
-    expect(read('index.html')).toMatch(/<div class="mark"[^>]*><svg class="cat"/);
+  test('every page shows it once, at the top', () => {
+    for (const page of pages.filter(page => page !== '404.html')) expect(logos(read(page)), page).toHaveLength(1);
+    expect(read('docs/select.html')).toMatch(/<a class="logo" href="\/"><svg class="dial"[^]*?<\/svg><span>slashui<\/span><\/a>/);
+    expect(read('index.html')).toMatch(/<header class="top">\s*<span class="logo"><svg class="dial"/);
   });
 
   test('it never gets in the way of the words', () => {
-    for (const page of pages) for (const cat of cats(read(page))) expect(cat, page).toContain('aria-hidden="true"');
+    for (const page of pages) for (const logo of logos(read(page))) expect(logo, page).toContain('aria-hidden="true"');
   });
 
-  test('the tab has the same cat, and it is asleep on a page that is not there', () => {
-    const [, head] = /<path d="([^"]+)"/.exec(read('docs/select.html').split('<svg class="cat"')[1]);
-    expect(read('icon.svg')).toContain(head);
-    expect(cats(read('404.html'))).toHaveLength(2);
+  test('the slash is missing on a page that is missing', () => {
+    const all = read('404.html').split('<svg class="dial"').slice(1).map(rest => rest.split('</svg>')[0]);
+    expect(all.map(logo => logo.includes('class="turn"'))).toEqual([true, false]);
+  });
+
+  test('the tab has it too, without a colour', () => {
+    const icon = read('icon.svg');
+    expect(icon.match(/rotate\(/g)).toHaveLength(7); // the slash and the six marks beside it
+    expect([...new Set(icon.match(/#[\da-f]{6}/gi))].every(color => new Set(color.slice(1).match(/../g)).size === 1)).toBe(true);
   });
 });
 

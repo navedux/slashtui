@@ -5,7 +5,7 @@
       "name": "theme-slash",
       "title": "slash",
       "categories": ["themes"],
-      "description": "The default theme as a file you can change: one bright yellow, greys, light and dark. Lands in components/slashui/theme.ts. Pass it to renderApp(app, {theme})."
+      "description": "The default theme as a file you can change: black, white and greys, for a light and a dark window. Lands in components/slashui/theme.ts. Pass it to renderApp(app, {theme})."
     },
     {
       "name": "theme-midnight",
