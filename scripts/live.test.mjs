@@ -83,6 +83,45 @@ test('a screen that needs a moment is only shown once it is full, also when some
   for (const text of seen) expect(text).toMatch(/Approve/);
 }, 15_000);
 
+const session = {columns: 48, window: 28, rows: 28, options: {request: 'Fix the payment test', pace: 0}};
+
+test('a visitor answers the session on the first page to its end, and it keeps its height', async () => {
+  const heights = new Set();
+  const onLeave = vi.fn();
+  const {app, shows} = await start('agent-turn', {...session, settle: 500, onLeave, onChange: ({rows}) => heights.add(rows)});
+  app.start();
+  await shows(/❯ Approve/);
+  app.press('enter');
+  await shows(/Run this command\?/);
+  await new Promise(resolve => setTimeout(resolve, 1000)); // a new question takes no key that could be meant for the last one
+  app.press('left');
+  app.press('enter');
+  await shows(/Fixed\./);
+  app.press('esc');
+  await vi.waitFor(() => expect(onLeave).toHaveBeenCalledOnce());
+  expect([...heights]).toEqual([28]);
+}, 15_000);
+
+test('a key from before it is full waits, and nobody loses it', async () => {
+  const {app, shows} = await start('agent-turn', {...session, settle: 1000});
+  app.start();
+  app.press('down');
+  await shows(/❯ Reject/);
+});
+
+test('says when Tab goes to a question instead of leaving', async () => {
+  const {app, shows} = await start('agent-turn', session);
+  app.start();
+  await shows(/❯ Approve/);
+  expect(app.takesTab).toBe(false);
+  await new Promise(resolve => setTimeout(resolve, 600));
+  app.press('a');
+  await shows(/tab to answer/);
+  expect(app.takesTab).toBe(true);
+  app.press('tab');
+  await shows(/❯ Approve/);
+});
+
 test('it takes keys after start, and not before', async () => {
   const {app, shows} = await start('text-input', {options: {placeholder: 'my-app'}});
   await shows(/my-app/);

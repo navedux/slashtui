@@ -140,7 +140,7 @@ function demoOn(element) {
     speaking = setTimeout(() => {
       const words = hasFocus() && app?.said(given);
       if (words) tell(words.slice(0, 600));
-    }, 300);
+    }, 300 + (app?.settling ?? 0));
   };
   const hasFocus = () => document.activeElement === element;
   const isWanted = () => hasFocus() || (isInView && !document.hidden && (!isStill || isAsked));
@@ -220,8 +220,8 @@ function demoOn(element) {
       check();
     });
     element.addEventListener('keydown', event => {
-      // Tab always gets someone out. Only two panes need it, and there Shift+Tab does.
-      if (event.key === 'Tab' && (dataset.part !== 'split-pane' || event.shiftKey)) return;
+      // Tab gets someone out, unless the part needs it right now. Shift+Tab always does.
+      if (event.key === 'Tab' && (event.shiftKey || !app?.takesTab)) return;
       if (!app?.key(event)) return;
       event.preventDefault();
       event.stopPropagation();

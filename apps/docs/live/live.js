@@ -116,7 +116,11 @@ export async function mount(canvas, {part, columns = 80, size = 15, rows: least 
     return Array.from({length: most}, (_, y) => heardRow(terminal.line(y), terminal.columns, band));
   };
   let before = [];
+  const settling = () => Math.max(0, showsFrom - performance.now());
+  /** A key from before it's full waits for what it was meant for. */
   const type = bytes => {
+    if (isStopped) return;
+    if (settling() > 0) return void setTimeout(type, settling(), bytes);
     before = heard();
     terminal.type(bytes);
   };
@@ -139,6 +143,14 @@ export async function mount(canvas, {part, columns = 80, size = 15, rows: least 
       const bytes = bytesOf(event);
       if (bytes) type(bytes);
       return bytes !== undefined;
+    },
+    /** Whether Tab has something to do in it right now. Otherwise it leaves. */
+    get takesTab() {
+      return part === 'split-pane' || /\btab to answer\b/.test(this.text());
+    },
+    /** How many ms until it's full. */
+    get settling() {
+      return settling();
     },
     /** A key as the docs write it, like `ctrl+r`. */
     press: name => type(bytesOfName(name)),

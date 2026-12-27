@@ -141,6 +141,10 @@ test('the first page starts with the strongest parts, and what there is to copy 
   expect(textIn(hero)).toContain('npx slashtui agent-turn');
   // It starts full and waits for an answer, so nothing in it grows or jumps.
   expect(hero).toMatch(/data-part="agent-turn"[^>]* data-hold="[^"]*window[^"]*settle/);
+  // And a visitor can give that answer, with a keyboard or without one.
+  const [, session] = /data-value="agent-turn">([^]*?)<div class="turn/.exec(hero);
+  expect(session).toMatch(/role="application" tabindex="0" data-takes-keys/);
+  expect(Array.from(session.matchAll(/data-key="([^"]+)"/g), ([, key]) => key)).toEqual(['left', 'right', 'up', 'down', 'enter', 'esc']);
   expect(hero.match(/<span data-picked>agent-turn<\/span>/g)).toHaveLength(2);
 });
 
