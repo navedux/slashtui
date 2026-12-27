@@ -97,6 +97,26 @@ describe.each(pages)('%s', page => {
   });
 });
 
+describe('the cat', () => {
+  const cats = html => html.match(/<svg class="cat"[^>]*>/g) ?? [];
+
+  test('every page shows it once: next to the name, or on the big name of the first page', () => {
+    for (const page of pages.filter(page => page !== '404.html')) expect(cats(read(page)), page).toHaveLength(1);
+    expect(read('docs/select.html')).toMatch(/<a class="logo" href="\/"><svg class="cat"[^]*?<\/svg><span>slashui<\/span><\/a>/);
+    expect(read('index.html')).toMatch(/<div class="mark"[^>]*><svg class="cat"/);
+  });
+
+  test('it never gets in the way of the words', () => {
+    for (const page of pages) for (const cat of cats(read(page))) expect(cat, page).toContain('aria-hidden="true"');
+  });
+
+  test('the tab has the same cat, and it is asleep on a page that is not there', () => {
+    const [, head] = /<path d="([^"]+)"/.exec(read('docs/select.html').split('<svg class="cat"')[1]);
+    expect(read('icon.svg')).toContain(head);
+    expect(cats(read('404.html'))).toHaveLength(2);
+  });
+});
+
 describe('for search engines', () => {
   const found = pages.filter(page => page !== '404.html');
 

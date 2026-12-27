@@ -5,6 +5,7 @@ import {mkdtempSync, readFileSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {promisify} from 'node:util';
+import {cat} from './cat.mjs';
 import {buildSite, serve} from './site.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -20,7 +21,7 @@ body { position: relative; width: 1200px; height: 630px; overflow: hidden; }
 .mark .still { display: block; width: max-content; margin-left: calc(-200cqw / 132); }
 .words { position: absolute; left: 56px; bottom: 52px; font-size: 40px; line-height: 1.5; }
 .words p + p { color: var(--muted); font-size: 26px; }
-</style><div class="mark"><div class="still">${rows('mark')}</div></div>
+</style><div class="mark">${cat()}<div class="still">${rows('mark')}</div></div>
 <div class="words"><p>terminal UI components for <span class="hl">agents</span></p><p>${parts.length} of them, for Ink and React. free and open source.</p></div></html>`,
 );
 const site = await serve(folder, 0);

@@ -7,6 +7,7 @@ import {createServer} from 'node:http';
 import {dirname, extname, join, normalize, sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {themes} from '../packages/demo/dist/packages/demo/src/themes.js';
+import {icon} from './cat.mjs';
 import {buildLive} from './live.mjs';
 import {buildPages, writePages} from './pages.mjs';
 import {addressOf, changelogPage, guidePage, homePage, notFound, partPage, partsPage} from './site-pages.mjs';
@@ -35,9 +36,6 @@ function themeStyles() {
   const roles = Object.keys(themes[0].dark).filter(role => role !== 'text');
   return [...all, ...roles.map(role => (isBand(role) ? `.b-${role}{background:var(--${role})}` : `.c-${role}{color:var(--${role})}`))].join('\n');
 }
-
-const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill="#FFD21F" d="M14 3h15L18 29H3z"/></svg>
-`;
 
 // --- building and showing ---
 

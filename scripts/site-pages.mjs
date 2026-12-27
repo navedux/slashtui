@@ -4,6 +4,7 @@ import {join} from 'node:path';
 import {frames, themes} from '../packages/demo/dist/packages/demo/src/themes.js';
 import titles from '../apps/docs/titles.json' with {type: 'json'};
 import {fillIn, markWidths, themeCode, usualOf} from '../apps/docs/site/code.js';
+import {cat} from './cat.mjs';
 import {options} from '../registry/examples/options.ts';
 import {escape} from './cells.mjs';
 import {attribute, codeBlock, colored, copyButton, markdownToHtml, sentence} from './markdown.mjs';
@@ -161,7 +162,7 @@ ${data ? `<script type="application/ld+json">${JSON.stringify(data).replaceAll('
 <body>
 <a class="skip" href="#content">Skip to the content</a>
 <header class="top">
-${isHome ? '' : '<a class="logo" href="/">slashui</a>\n'}<nav aria-label="Site"><a href="/parts">parts <i>[${all.parts.length}]</i></a><a href="/docs/start">guides</a><a class="far" href="${source}">source</a></nav>
+${isHome ? '' : `<a class="logo" href="/">${cat()}<span>slashui</span></a>\n`}<nav aria-label="Site"><a href="/parts">parts <i>[${all.parts.length}]</i></a><a href="/docs/start">guides</a><a class="far" href="${source}">source</a></nav>
 <button type="button" class="js" data-do="theme">theme <i data-theme-name>[slash]</i></button><button type="button" class="js" data-do="find">search <i>[/]</i></button>
 </header>
 <main id="content" tabindex="-1"${isHome ? '' : ' class="part"'}>
@@ -282,7 +283,7 @@ export function homePage(all, read, fonts) {
   const approval = part('diff-approval');
 
   const main = `<div class="hero">
-<div class="mark" data-nosnippet>${demo(part('dot-title'), read, {picture: 'mark', widths: markWidths, given: {children: 'slashui', texture: 'slashes', height: 16}, more: ' data-fill aria-hidden="true"'})}</div>
+<div class="mark" data-nosnippet>${cat()}${demo(part('dot-title'), read, {picture: 'mark', widths: markWidths, given: {children: 'slashui', texture: 'slashes', height: 16}, more: ' data-fill aria-hidden="true"'})}</div>
 <div class="two">
 <div>
 <div class="lines"><h1><span class="sr">slashui, </span>a <a class="hl" href="#same">terminal</a> UI library</h1><p>ready-made components for <a class="hl" href="#agents">agents</a> <a class="hl" href="#charts">charts</a> <a class="hl" href="#motion">motion</a> <br>built with Ink and React. copy the code <br>and <a class="hl" href="#change">change everything</a></p></div>
@@ -428,4 +429,4 @@ export function changelogPage(all, fonts) {
 }
 
 export const notFound = (all, fonts) =>
-  page(all, {title: 'Nothing here - slashui', description: 'There is no page at this address on slashui.dev.', fonts, main: beside(all, undefined, ['<h1>There is no page here</h1>', '<p class="say">The address may have a typing mistake in it. Every part and every guide is in <a href="/parts">all parts</a> and in the search, or start at <a href="/">the first page</a>.</p>'])});
+  page(all, {title: 'Nothing here - slashui', description: 'There is no page at this address on slashui.dev.', fonts, main: beside(all, undefined, [cat('shut'), '<h1>There is no page here</h1>', '<p class="say">The address may have a typing mistake in it. Every part and every guide is in <a href="/parts">all parts</a> and in the search, or start at <a href="/">the first page</a>.</p>'])});
