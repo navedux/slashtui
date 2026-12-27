@@ -1,3 +1,4 @@
+import {setTimeout as wait} from 'node:timers/promises';
 import {Box, Text} from 'ink';
 import {useState} from 'react';
 import {describe, expect, test} from 'vitest';
@@ -114,13 +115,35 @@ describe.concurrent('a question on its own', () => {
   });
 
   test('a held or early Enter never answers', async () => {
-    const {said, say} = listen();
-    const app = await open(<Card say={say} />);
-    for (let i = 0; i < 8; i++) await app.press(keys.enter, 50);
-    expect(said).toEqual([]);
-    await app.press(320, keys.enter);
-    expect(said).toEqual(['card:yes']);
-    await app.stop();
+    let wasStill = false;
+    while (!wasStill) {
+      const {said, say} = listen();
+      let ask = () => {};
+      function Later() {
+        const [isAsked, setIsAsked] = useState(false);
+        ask = () => setIsAsked(true);
+        return isAsked ? <Card say={say} /> : <Text>working</Text>;
+      }
+      const app = await open(<Later />);
+      // A keyboard repeats a key without waiting for the screen, and it was down before the question came.
+      wasStill = true;
+      let last = performance.now();
+      for (let i = 0; i < 10; i++) {
+        // When the computer stalls, the key was up for that long, and a new Enter may answer. So hold it again.
+        if (performance.now() - last > 200) wasStill = false;
+        last = performance.now();
+        void app.type(keys.enter);
+        if (i === 1) ask();
+        await wait(50);
+      }
+      if (wasStill) {
+        expect(app.text()).toContain('card has the keys');
+        expect(said).toEqual([]);
+        await app.press(320, keys.enter);
+        expect(said).toEqual(['card:yes']);
+      }
+      await app.stop();
+    }
   });
 
   test('a new question in the same card starts over', async () => {

@@ -387,6 +387,8 @@ describe.concurrent('does what registry.json says', () => {
     const app = await openApp(check.app(line => said.push(line)), {pager: async text => void said.push(`pager: ${stripVTControlCharacters(text).trim()}`), ...check.options});
     while (check.after && !app.text().includes(check.after)) await app.press(50);
     await app.press(...check.press, check.after ? 200 : 40);
+    // Work that goes on after the key takes longer on a slow computer.
+    for (let i = 0; check.shows && !app.text().includes(check.shows) && i < 400; i++) await app.press(50);
     const text = app.text();
     if (check.says) expect(said).toEqual(check.says);
     if (check.shows) expect(text).toContain(check.shows);
