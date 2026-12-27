@@ -120,12 +120,18 @@ export async function mount(canvas, {part, columns = 80, size = 15, rows: least 
   };
   let before = [];
   const settling = () => Math.max(0, hearsFrom - performance.now());
-  /** A key from before it's ready waits, or it would get lost. */
-  const type = bytes => {
+  const waiting = [];
+  const send = () => {
     if (isStopped) return;
-    if (settling() > 0) return void setTimeout(type, settling(), bytes);
-    before = heard();
-    terminal.type(bytes);
+    if (settling() > 0) return void setTimeout(send, settling());
+    for (const bytes of waiting.splice(0)) {
+      before = heard();
+      terminal.type(bytes);
+    }
+  };
+  /** A key from before it's ready waits, or it would get lost. The ones after it wait behind it, so they stay in order. */
+  const type = bytes => {
+    if (waiting.push(bytes) === 1) send();
   };
 
   function start() {

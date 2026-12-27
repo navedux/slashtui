@@ -86,8 +86,8 @@ describe('big lettering', () => {
 test.each(['shimmer', 'slashes', 'hexagon', 'bars', 'spinner'] as const)('a %s moves, and stands still for someone who asked for that', async kind => {
   app = await openApp(<Loader kind={kind} label="Working" />);
   const before = app.bytes().length;
-  await app.press(700);
-  expect(app.bytes().length).toBeGreaterThan(before);
+  // The slashes rest for almost a second in every round, so it gets a whole round to move in.
+  await vi.waitFor(() => expect(app.bytes().length).toBeGreaterThan(before), {timeout: 4000});
   await app.stop();
   app = await openApp(<Loader kind={kind} label="Working" />, {reducedMotion: true});
   const still = app.bytes().length;

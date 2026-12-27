@@ -181,6 +181,17 @@ test('options and looks change what runs, without starting it over', async () =>
   await shows(/shop/);
 });
 
+test('a key that waited is not overtaken by the ones after it', async () => {
+  const {app, shows} = await start('text-input', {options: {label: 'Name'}});
+  await shows(/Name/);
+  app.start();
+  app.key({key: 's'});
+  // The page is busy until after it takes keys, so the wait of the first one ends late.
+  for (const until = performance.now() + app.settling + 5; performance.now() < until; );
+  for (const letter of 'hop') app.key({key: letter});
+  await shows(/shop/);
+});
+
 test('says what a key changed, for someone who cannot see it', async () => {
   // Only a colour moves here.
   const {app, shows} = await start('diff-approval');
