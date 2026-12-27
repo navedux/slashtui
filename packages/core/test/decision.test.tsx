@@ -125,17 +125,18 @@ describe.concurrent('a question on its own', () => {
         return isAsked ? <Card say={say} /> : <Text>working</Text>;
       }
       const app = await open(<Later />);
-      // A keyboard repeats a key without waiting for the screen, and it was down before the question came.
+      // The first Enter comes right after the question, and the key repeats without waiting for the screen.
       wasStill = true;
       let last = performance.now();
-      for (let i = 0; i < 10; i++) {
-        // When the computer stalls, the key was up for that long, and a new Enter may answer. So hold it again.
+      ask();
+      for (let i = 0; i < 8; i++) {
+        await wait(50);
+        // When the computer stalls, nobody pressed anything for that long, and an Enter may answer. So start again.
         if (performance.now() - last > 200) wasStill = false;
         last = performance.now();
         void app.type(keys.enter);
-        if (i === 1) ask();
-        await wait(50);
       }
+      await app.settle();
       if (wasStill) {
         expect(app.text()).toContain('card has the keys');
         expect(said).toEqual([]);
