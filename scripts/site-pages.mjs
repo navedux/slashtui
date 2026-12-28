@@ -261,6 +261,19 @@ const bare = escape(`--- a/src/pay/charge.ts
  }
 Apply this hunk to src/pay/charge.ts [y,n,q,a,d,s,e,p,?]? `).replaceAll(/^(@@|[-+])(?!--|\+\+).*$/gm, (line, sign) => `<span class="c-${{'-': 'danger', '+': 'success'}[sign] ?? 'info'}">${line}</span>`);
 
+/** For people who want whole apps. The answer comes from a program that isn't in this repository. */
+const waitlist = `<form class="opts js join" data-waitlist novalidate>
+<label for="waitlist-wants">which app do you need?</label>
+<input type="text" id="waitlist-wants" name="wants" autocomplete="off" maxlength="300" placeholder="optional">
+<label for="waitlist-email">email</label>
+<input type="email" id="waitlist-email" name="email" autocomplete="email" maxlength="254" aria-describedby="waitlist-wrong" required>
+<div hidden><input type="text" name="leave_empty" tabindex="-1" autocomplete="off"></div>
+<p class="wrong" id="waitlist-wrong" role="alert"></p>
+<button type="submit" class="hl">join the waitlist</button>
+</form>
+<p class="say js" data-waitlist-after tabindex="-1">you get one email when it is ready. your address is kept for that, and for nothing else.</p>
+<noscript><p class="say">the waitlist needs JavaScript. everything else here works without it.</p></noscript>`;
+
 export function homePage(all, read, fonts) {
   const part = name => all.parts.find(one => one.name === name);
   const toAgent = name => `Read ${site}/llms.txt and add ${name} to this app.`;
@@ -320,7 +333,9 @@ ${chapter(
 ${chapter(
   {id: 'add', title: 'Add one', text: ['the code lands in your project. change every line.']},
   `<p class="say">with your agent</p>${copyLine(toAgent('diff-approval'))}<p class="say with">with the command line. it works in any Node project: no Tailwind, no web app, no components.json.</p>${copyLine(addCommand('diff-approval'))}<p class="say with">see them all in your own terminal first. that's slashtui, with a t.</p>${copyLine('npx slashtui')}<p class="links"><a href="/docs/start">get started</a><a href="/docs/coding-agents">how agents use it</a></p>`,
-)}`;
+)}
+
+${chapter({id: 'pro', title: 'slashui Pro', text: ['whole terminal apps, made of the free parts.', `not ready yet. the ${all.parts.length} parts stay free.`]}, waitlist)}`;
   const description = `${all.parts.length} free, open source terminal UI components for coding agents and command line tools. Built with Ink, React and TypeScript. Copy one, change everything.`;
   const data = {
     '@context': 'https://schema.org',

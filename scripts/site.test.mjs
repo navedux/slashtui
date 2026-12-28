@@ -5,6 +5,7 @@ import {afterAll, beforeAll, describe, expect, test} from 'vitest';
 import {markdownToHtml} from './markdown.mjs';
 import {themes} from '../packages/demo/dist/packages/demo/src/themes.js';
 import {keysInWords} from './pages.mjs';
+import {joinList} from '../apps/docs/site/waitlist.js';
 import {tallest} from './site-pages.mjs';
 import titles from '../apps/docs/titles.json' with {type: 'json'};
 import {buildSite, isRecorded, serve} from './site.mjs';
@@ -229,7 +230,37 @@ test('says what it is and why, and never talks about something to pay for', () =
   expect(text).toContain('a terminal UI library');
   expect(text).toContain('free and open source.');
   expect(text).toContain(`all ${parts.length} parts`);
-  for (const page of pages) expect(textIn(read(page))).not.toMatch(/\bslashui pro\b|\bpricing\b/i);
+  // The owner's exception, 29 December: a waitlist at the end of the first page. No price, and nowhere else.
+  for (const page of pages) {
+    const html = read(page).replace(/<section class="s" id="pro">[^]*?<\/section>/, page === 'index.html' ? '' : '$&');
+    expect(textIn(html)).not.toMatch(/\bslashui pro\b|\bpricing\b/i);
+  }
+});
+
+test('the waitlist is the last thing on the first page, asks for one address, and says what happens with it', () => {
+  const html = read('index.html');
+  const section = /<section class="s" id="pro">[^]*?<\/section>/.exec(html)[0];
+  expect(html.slice(html.indexOf(section) + section.length)).toMatch(/^\s*<\/main>/);
+  expect(section).toMatch(/<label for="waitlist-email">email<\/label>\s*<input type="email" id="waitlist-email" name="email" [^>]*required/);
+  expect(section).toMatch(/<input type="email"[^>]* autocomplete="email"/);
+  expect(section.match(/ required/g)).toHaveLength(1);
+  const text = textIn(section);
+  expect(text).toContain(`the ${parts.length} parts stay free`);
+  expect(text).toContain('one email when it is ready');
+  expect(text).not.toMatch(/[$€₹]|\d+ ?(?:usd|dollar)/i);
+  // Whoever fills in what nobody can see is a robot.
+  expect(section).toMatch(/<div hidden>\s*<input[^>]*name="leave_empty"[^>]*tabindex="-1"/);
+});
+
+test('joining says how it went, in words', async () => {
+  const sent = [];
+  const answering = status => async (path, {method, headers, body}) => (sent.push([path, method, headers['content-type'], JSON.parse(body)]), {status});
+  const form = {email: 'ada@example.com', wants: 'a deploy console', leave_empty: ''};
+  expect(await joinList(form, answering(200))).toEqual({isIn: true, text: 'you are on the list.'});
+  expect(sent).toEqual([['/api/waitlist', 'POST', 'application/json', form]]);
+  expect(await joinList(form, answering(400))).toEqual({isIn: false, field: 'email', text: 'this does not look like an email address.'});
+  expect(await joinList(form, answering(429))).toEqual({isIn: false, text: 'that was a lot of tries. wait a minute, then send it again.'});
+  for (const failing of [answering(503), answering(404), async () => { throw new TypeError('offline'); }]) expect(await joinList(form, failing)).toEqual({isIn: false, text: 'it did not arrive. what you typed is still here, so try again.'});
 });
 
 test('the first page starts with the strongest parts, and what there is to copy is about the one that shows', () => {

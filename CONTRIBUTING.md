@@ -76,7 +76,7 @@ The very first version goes from the owner's computer, because npm can only trus
 
 ## Putting the site online
 
-Only the owner does this too. slashui.dev is plain files on Cloudflare: nothing runs there, and nobody needs an account to read it or to copy a part. [cloudflare.config.ts](cloudflare.config.ts) has the address.
+Only the owner does this too. slashui.dev is plain files on Cloudflare: nothing in this repository runs there, and nobody needs an account to read it or to copy a part. The waitlist at the end of the first page is the one exception: `/api/waitlist` is answered by a small program of its own, and `pnpm site` doesn't have it. [cloudflare.config.ts](cloudflare.config.ts) has the address.
 
 1. `pnpm site` builds it and shows it on your own computer.
 2. `npx cf@1 deploy apps/docs/dist --dry-run` says what would go, and sends nothing.

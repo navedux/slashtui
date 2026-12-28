@@ -1,6 +1,7 @@
 // Running the parts, changing them, copying and finding. Without this file every page still says and shows everything.
 import {fillIn, markWidths, themeCode} from './code.js';
 import {copy} from './copy.js';
+import {joinList} from './waitlist.js';
 
 const all = (selector, inside = document) => [...inside.querySelectorAll(selector)];
 const one = (selector, inside = document) => inside.querySelector(selector);
@@ -285,7 +286,8 @@ function changeOwn(form) {
 }
 
 addEventListener('input', ({target}) => {
-  if (target.type === 'range') {
+  if (target.form && 'waitlist' in target.form.dataset) showWrong(target.form, {text: ''});
+  else if (target.type === 'range') {
     const [demo] = demos.filter(({element}) => 'ruler' in element.dataset);
     showRuler(target);
     demo.setColumns(Number(target.value), {isSliding: true});
@@ -299,7 +301,48 @@ addEventListener('input', ({target}) => {
     if (target.name === 'hero') for (const name of all('[data-picked]')) name.textContent = target.value;
   }
 });
-addEventListener('submit', event => event.preventDefault());
+
+// --- the waitlist ---
+
+function showWrong(form, {field, text}) {
+  one('.wrong', form).textContent = text;
+  const {email} = form.elements;
+  if (field) email.setAttribute('aria-invalid', 'true');
+  else email.removeAttribute('aria-invalid');
+}
+
+async function sendWaitlist(form) {
+  const button = one('button', form);
+  if (button.disabled) return;
+  const {email} = form.elements;
+  const {isIn, ...wrong} = email.validity.valid ? await waitFor(button, () => joinList(Object.fromEntries(new FormData(form)))) : {field: 'email', text: 'this does not look like an email address.'};
+  if (!isIn) {
+    showWrong(form, wrong);
+    if (wrong.field) email.focus();
+    return;
+  }
+  // The page keeps its height, or everything would move under someone's eyes.
+  form.parentElement.style.minHeight = `${form.parentElement.offsetHeight}px`;
+  form.hidden = true;
+  const after = one('[data-waitlist-after]');
+  after.textContent = `${wrong.text} one email when it is ready, and nothing else.`;
+  after.focus();
+}
+/** One press, one message: the button rests until there's an answer. */
+async function waitFor(button, work) {
+  const text = button.textContent;
+  Object.assign(button, {disabled: true, textContent: 'sending…'});
+  try {
+    return await work();
+  } finally {
+    Object.assign(button, {disabled: false, textContent: text});
+  }
+}
+
+addEventListener('submit', event => {
+  event.preventDefault();
+  if ('waitlist' in event.target.dataset) sendWaitlist(event.target);
+});
 
 function showRuler(input) {
   const ruler = input.closest('.ruler');

@@ -30,7 +30,7 @@ body {
 }
 ::selection { background: var(--accentBand); color: var(--onAccent); }
 :focus-visible { outline: 1px solid var(--text); outline-offset: 5px; }
-main:focus { outline: none; }
+main:focus, [data-waitlist-after]:focus { outline: none; }
 a { color: inherit; text-decoration: none; }
 button, input { padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; text-align: left; }
 button { cursor: pointer; touch-action: manipulation; user-select: none; }
@@ -101,9 +101,18 @@ footer .last { margin-left: auto; }
 
 .opts { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 2px 0; margin: 44px 0; }
 .opts > span, .opts > label { color: var(--subtle); line-height: 40px; }
-.opts input[type='text'] { width: 100%; max-width: 40ch; height: 40px; border-bottom: 1px solid var(--subtle); outline: none; }
-.opts input[type='text']:focus { border-color: var(--accent); }
+.opts :is(input[type='text'], input[type='email']) { width: 100%; max-width: 40ch; height: 40px; border-bottom: 1px solid var(--subtle); outline: none; }
+.opts :is(input[type='text'], input[type='email']):focus { border-color: var(--accent); }
 .opts + .opts { margin-top: -20px; }
+
+/* The waitlist. Its last line has its room from the start, so nothing jumps when something is wrong. */
+.join { grid-template-columns: 26ch minmax(0, 1fr); gap: 10px 0; margin-bottom: 0; }
+.join [aria-invalid] { border-color: var(--danger); }
+.join .wrong { grid-column: 2; min-height: 1.7em; color: var(--danger); }
+.join .hl { grid-column: 2; justify-self: start; height: 40px; margin: 0; padding: 0 18px; }
+.join .hl:disabled { cursor: default; }
+.join .hl:disabled::before { background: var(--line); }
+.join input::placeholder { color: var(--subtle); }
 
 /* Something to copy. In a single line all of it is the button. */
 .copy { position: relative; margin: 14px 0; padding: 18px 22px; background: var(--raised); }
@@ -258,8 +267,8 @@ figcaption { margin-bottom: 12px; color: var(--subtle); }
 .key:active, .hl:active { color: var(--onAccent); }
 .key:active::before, .hl:active::before { background: var(--accentBand); }
 @media (pointer: coarse) {
-  input[type='text'], input[type='search'] { font-size: 16px; }
-  .key, .tabs label, .opts input[type='text'] { height: 44px; }
+  input:is([type='text'], [type='search'], [type='email']) { font-size: 16px; }
+  .key, .tabs label, .join .hl, .opts :is(input[type='text'], input[type='email']) { height: 44px; }
   .swatches label { width: 44px; }
   .top a, .top button, footer a, footer button, .links > *, .gallery h2 a, .find li a { min-height: 44px; }
 }
@@ -285,6 +294,7 @@ figcaption { margin-bottom: 12px; color: var(--subtle); }
   .gallery { grid-template-columns: minmax(0, 1fr); gap: 64px; }
   .opts { grid-template-columns: minmax(0, 1fr); }
   .opts > span, .opts > label { margin-top: 8px; }
+  .join .wrong, .join .hl { grid-column: 1; }
   .copy { padding: 16px 18px; }
   .copy > button { top: 16px; right: 18px; }
   .props > div { grid-template-columns: minmax(0, 1fr); }
