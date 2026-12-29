@@ -21,9 +21,11 @@ body { position: relative; width: 1200px; height: 630px; overflow: hidden; }
 .mark .still { display: block; width: max-content; margin-left: calc(-200cqw / 132); }
 .dial { position: absolute; right: 56px; bottom: 56px; height: 132px; }
 .words { position: absolute; left: 56px; bottom: 52px; font-size: 40px; line-height: 1.5; }
+/* A word on the slash's shape. */
+.words b { display: inline-block; margin: 0 -3px; padding: 0 13px; background: var(--accentBand); clip-path: var(--slant); color: var(--onAccent); font-weight: 500; line-height: 1.32; letter-spacing: 0.03em; text-transform: uppercase; }
 .words p + p { color: var(--muted); font-size: 26px; }
 </style>${dial()}<div class="mark"><div class="still">${rows('mark')}</div></div>
-<div class="words"><p>terminal UI components for <span class="hl">agents</span></p><p>${parts.length} of them, for Ink and React. free and open source.</p></div></html>`,
+<div class="words"><p>terminal UI components for <b>agents</b></p><p>${parts.length} of them, for Ink and React. free and open source.</p></div></html>`,
 );
 const site = await serve(folder, 0);
 // Not the kind that blocks, or the page could never answer.

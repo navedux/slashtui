@@ -61,30 +61,55 @@ footer { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; paddi
 footer .last { margin-left: auto; }
 .star { color: var(--text); }
 .star svg { flex: none; width: 16px; height: 16px; fill: currentColor; }
+.star::before { margin-right: -0.4ch; }
+.star::after { margin-left: -0.4ch; }
 
 /* --- pieces --- */
 
+/* Whatever asks for a click stands in brackets: a solid block, a gap, and thin brackets around it.
+   They close in when someone points at it, like a sight that locks on. */
+@property --lock { syntax: '<length>'; inherits: true; initial-value: 0px; }
+:is(.hl, .copy.line)::before, :is(.hl, .copy.line)::after { content: ''; position: absolute; pointer-events: none; }
+:is(.hl, .copy.line)::before { inset: 6px; z-index: -1; background: var(--block); }
+:is(.hl, .copy.line)::after {
+  inset: 0;
+  --ink: linear-gradient(var(--bracket) 0 0);
+  --near: var(--lock);
+  --far: calc(100% - var(--lock));
+  background: var(--ink) var(--near) 50% / 1px calc(100% - 2 * var(--lock)), var(--ink) var(--near) var(--near) / 10px 1px, var(--ink) var(--near) var(--far) / 10px 1px, var(--ink) var(--far) 50% / 1px calc(100% - 2 * var(--lock)), var(--ink) var(--far) var(--near) / 10px 1px, var(--ink) var(--far) var(--far) / 10px 1px;
+  background-repeat: no-repeat;
+}
 .hl {
-  display: inline-block;
+  --bracket: var(--text);
+  --block: var(--accentBand);
+  display: inline-flex;
   position: relative;
   isolation: isolate;
-  margin: 0 -3px;
-  padding: 0 13px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 60px;
+  padding: 0 30px;
   color: var(--onAccent);
+  font-size: 14px;
   font-weight: 500;
-  line-height: 1.32;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-.hl::before, .key::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--accentBand); clip-path: var(--slant); }
-/* As high as the line, so there's more to hit. */
-.hl::after { content: ''; position: absolute; inset: -4px 0; }
+.hl svg { flex: none; width: 18px; height: 18px; fill: currentColor; }
+.key::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--accentBand); clip-path: var(--slant); }
 .say { max-width: 72ch; margin: 18px 0 32px; color: var(--muted); text-wrap: pretty; }
 .say b { color: var(--text); font-weight: 400; }
 .say b::before { content: '/ '; color: var(--accent); }
 .say.with { margin-top: 56px; }
 .links { display: flex; flex-wrap: wrap; gap: 0 26px; margin-top: 18px; }
 .links > * { display: flex; align-items: center; min-height: 40px; }
+:is(.links > *, .star)::before, :is(.links > *, .star)::after, .copy:not(.line) > button span::before, .copy:not(.line) > button span::after { color: var(--subtle); }
+:is(.links > *, .star)::before { content: '[' / ''; }
+:is(.links > *, .star)::after { content: ']' / ''; }
+.links > * { gap: 0.6ch; }
+.copy:not(.line) > button span::before { content: '[' / ''; }
+.copy:not(.line) > button span::after { content: ']' / ''; }
 
 /* Choices in a row. Radio buttons, so arrow keys work and a form knows what's on. */
 .tabs { display: flex; flex-wrap: wrap; gap: 4px 22px; }
@@ -95,6 +120,7 @@ footer .last { margin-left: auto; }
 .tabs label:has(:checked) { color: var(--text); }
 .tabs label:has(:checked)::after { bottom: 2px; height: 4px; background: var(--accentBand); clip-path: var(--thin-slant); }
 .tabs label:has(:focus-visible), .copy:has(:focus-visible) { outline: 1px solid var(--text); outline-offset: 3px; }
+.copy.line:has(:focus-visible) { outline-offset: 5px; }
 .swatches { gap: 4px; margin-left: -4px; }
 .swatches label { width: 40px; justify-content: center; }
 .swatches label::after { content: none; }
@@ -111,9 +137,8 @@ footer .last { margin-left: auto; }
 .join { grid-template-columns: 26ch minmax(0, 1fr); gap: 10px 0; margin-bottom: 0; }
 .join [aria-invalid] { border-color: var(--danger); }
 .join .wrong { grid-column: 2; min-height: 1.7em; color: var(--danger); }
-.join .hl { grid-column: 2; justify-self: start; height: 40px; margin: 0; padding: 0 18px; }
-.join .hl:disabled { cursor: default; }
-.join .hl:disabled::before { background: var(--line); }
+.join .hl { grid-column: 2; justify-self: start; }
+.join .hl:disabled { --bracket: var(--line); --block: var(--line); cursor: default; }
 .join input::placeholder { color: var(--subtle); }
 
 /* Something to copy. In a single line all of it is the button. */
@@ -126,8 +151,8 @@ footer .last { margin-left: auto; }
 .copy > button span { text-transform: lowercase; }
 .copy > button span + span, .copy > button[data-done] span:first-child { display: none; }
 .copy > button[data-done] span + span { display: inline; color: var(--text); }
-.copy.line { display: flex; justify-content: space-between; gap: 24px; overflow-wrap: anywhere; }
-.copy.line > button { position: static; flex: none; }
+.copy.line { --bracket: var(--subtle); --block: var(--raised); isolation: isolate; display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 60px; padding: 16px 28px; background: none; overflow-wrap: anywhere; }
+.copy.line > button { position: static; flex: none; align-self: stretch; margin: -4px 0; padding-left: 24px; border-left: 1px solid var(--line); background: none; box-shadow: none; }
 .copy.line > button::before { inset: 0; }
 .copy:has(:focus-visible) :focus-visible { outline: none; }
 .stage + .copy { margin-top: 40px; }
@@ -188,10 +213,7 @@ html[data-js]:not([data-flat]) .mark { display: none; }
 .two h1 + p { max-width: 52ch; margin-top: 16px; color: var(--muted); text-wrap: pretty; }
 /* What to do next: one button, and one line to copy that is as high. */
 .go { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 36px; }
-.go > * { align-items: center; height: 48px; }
-.go .hl { display: inline-flex; gap: 1ch; margin: 0; padding: 0 24px; }
-.go .hl svg { flex: none; width: 18px; height: 18px; fill: currentColor; }
-.go .copy { margin: 0; padding: 0 20px; }
+.go .copy { margin: 0; }
 .s { display: grid; grid-template-columns: 264px minmax(0, 1fr); gap: 0 54px; padding-bottom: 168px; }
 .s > div > .tabs:first-child, .s > div > .opts:first-child { margin-top: -7px; }
 .s > div > .say:first-child { margin-top: 0; }
@@ -236,7 +258,7 @@ article > ul, article > ol { padding-left: 2.4ch; }
 article > ul { list-style: '/ '; }
 article li { margin: 8px 0; }
 article li::marker { color: var(--accent); }
-article > p a, article li a, article td a, article dd a, .say a, .links > * { color: var(--text); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--text) 48%, var(--ground)); text-decoration-thickness: 0.09em; text-underline-offset: 0.28em; }
+article > p:not(.links) a, article li a, article td a, article dd a, .say a { color: var(--text); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--text) 48%, var(--ground)); text-decoration-thickness: 0.09em; text-underline-offset: 0.28em; }
 article :is(p, li, td, dd) code { color: var(--text); overflow-wrap: break-word; }
 article strong { color: var(--text); font-weight: 500; }
 table { display: block; width: 100%; margin: 20px 0; border-collapse: collapse; overflow-x: auto; scrollbar-width: thin; }
@@ -271,22 +293,28 @@ figcaption { margin-bottom: 12px; color: var(--subtle); }
 @media (hover: hover) {
   .tabs label:hover, .top a:hover, .top button:hover, .list a:hover, footer a:hover, footer button:hover { color: var(--text); }
   .gallery h2 a:hover { text-decoration: underline; text-decoration-thickness: 0.09em; text-underline-offset: 0.28em; }
-  .links > :hover, article a:hover, .say a:hover { text-decoration-color: currentColor; }
-  .hl:hover::before { background: color-mix(in srgb, var(--accentBand) 76%, var(--ground)); }
+  :is(.links > *, .star):hover::before, :is(.links > *, .star):hover::after { color: var(--text); }
+  .hl:not(:disabled):hover, .copy.line:hover { --lock: 3px; }
+  .copy.line:hover { --bracket: var(--text); }
+  article a:hover, .say a:hover { text-decoration-color: currentColor; }
   .copy > button:hover, .copy.line:hover > button { color: var(--accent); }
   .key:hover { color: var(--onAccent); }
   .key:hover::before { background: var(--accentBand); }
 }
-.key:active, .hl:active { color: var(--onAccent); }
-.key:active::before, .hl:active::before { background: var(--accentBand); }
+.key:active { color: var(--onAccent); }
+.key:active::before { background: var(--accentBand); }
+.hl:focus-visible, .copy.line:has(:focus-visible) { --lock: 3px; }
+.hl:not(:disabled):active, .copy.line:active { --lock: 5px; }
+@media (forced-colors: active) { .hl, .copy.line { --bracket: CanvasText !important; } }
 @media (pointer: coarse) {
   input:is([type='text'], [type='search'], [type='email']) { font-size: 16px; }
-  .key, .tabs label, .join .hl, .opts :is(input[type='text'], input[type='email']) { height: 44px; }
+  .key, .tabs label, .opts :is(input[type='text'], input[type='email']) { height: 44px; }
   .swatches label { width: 44px; }
   .top a, .top button, footer a, footer button, .links > *, .gallery h2 a, .find li a { min-height: 44px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
+  .hl, .copy.line { transition: --lock 150ms cubic-bezier(0.25, 0.46, 0.45, 0.94); }
   body:not(:has([data-do='still'][aria-pressed='true'])) .logo:hover .turn { animation: turn 0.96s steps(8) 2; }
 }
 
@@ -310,6 +338,8 @@ figcaption { margin-bottom: 12px; color: var(--subtle); }
   .opts > span, .opts > label { margin-top: 8px; }
   .join .wrong, .join .hl { grid-column: 1; }
   .copy { padding: 16px 18px; }
+  .copy.line { gap: 16px; padding: 16px 20px; }
+  .copy.line > button { padding-left: 16px; }
   .copy > button { top: 16px; right: 18px; }
   .props > div { grid-template-columns: minmax(0, 1fr); }
   footer .last { margin-left: 0; white-space: normal; }
@@ -320,6 +350,7 @@ figcaption { margin-bottom: 12px; color: var(--subtle); }
   .go > * { flex: 1 1 100%; justify-content: center; }
   .top, .top nav { gap: 12px; }
   .top nav a, .top button { font-size: 14px; }
+  .top .star::before, .top .star::after { content: none; }
   .logo { font-size: 18px; }
   .logo .dial { height: 26px; }
 }
