@@ -76,7 +76,7 @@ test('a lower window keeps the end of a long screen, like a terminal does', asyn
 
 test('a screen that needs a moment is only shown once it is full, also when someone takes the keys', async () => {
   const seen = [];
-  const {app} = await start('agent-turn', {columns: 48, window: 28, rows: 28, settle: 1200, play: [1500, ':down', 300, ':up', 60_000], still: false, options: {request: 'Fix the payment test', pace: 0}, onChange: () => seen.push(app?.text() ?? '')});
+  const {app} = await start('agent-turn', {columns: 48, window: 26, rows: 26, settle: 1200, play: [1500, ':down', 300, ':up', 60_000], still: false, options: {request: 'Fix the payment test', pace: 0}, onChange: () => seen.push(app?.text() ?? '')});
   await vi.waitFor(() => expect(seen.length).toBeGreaterThan(2), {timeout: 5000});
   app.start();
   const before = seen.length;
@@ -84,12 +84,12 @@ test('a screen that needs a moment is only shown once it is full, also when some
   for (const text of seen) expect(text).toMatch(/Approve/);
 }, 15_000);
 
-const session = {columns: 48, window: 28, rows: 28, options: {request: 'Fix the payment test', pace: 0}};
+const session = {columns: 48, window: 26, rows: 26, options: {request: 'Fix the payment test', pace: 0}};
 
 test('a visitor answers the session on the first page to its end, and it keeps its height', async () => {
   const heights = new Set();
   const onLeave = vi.fn();
-  const {app, shows} = await start('agent-turn', {...session, settle: 500, onLeave, onChange: ({rows}) => heights.add(rows)});
+  const {app, shows} = await start('agent-turn', {...session, settle: 900, onLeave, onChange: ({rows}) => heights.add(rows)});
   app.start();
   await shows(/❯ Approve/);
   app.press('enter');
@@ -100,7 +100,7 @@ test('a visitor answers the session on the first page to its end, and it keeps i
   await shows(/Fixed\./);
   app.press('esc');
   await vi.waitFor(() => expect(onLeave).toHaveBeenCalledOnce());
-  expect([...heights]).toEqual([28]);
+  expect([...heights]).toEqual([26]);
 }, 15_000);
 
 test('a key from before it is full waits, and nobody loses it', async () => {
