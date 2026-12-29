@@ -38,7 +38,7 @@ export function layoutOf(width, height) {
 }
 
 /** How round the glass is. The shader and the pointer both need it. */
-const round = [0.035, 0.075];
+const round = [0.017, 0.036];
 const zoom = 1.012;
 /** Which row of the menu is under a point of the page, or -1. */
 export function rowAt({width, height, row, prompt, scrollFor}, rows, x, y) {
@@ -153,7 +153,7 @@ void main(){
   vec2 p = (px - size * .5) / screen * 2.;
   // The glass is round, so the picture is too.
   vec2 bent = p * (1. + vec2(${round}) * (p.yx * p.yx)) * ${zoom};
-  float rim = box(bent * screen * .5, screen * .5, min(40., screen.y * .13));
+  float rim = box(bent * screen * .5, screen * .5, min(32., screen.y * .13));
   float inside = 1. - smoothstep(-.8, .8, rim);
   float wide = smoothstep(0., .16, t), high = smoothstep(.14, .5, t); high = .004 + .996 * high * high;
 
@@ -168,7 +168,7 @@ void main(){
   vec2 q = bent;
   // A magnet near the glass pulls the picture along.
   vec2 m = (p - mouse) * screen * .5; float far = length(m);
-  q -= m / max(far, .001) * exp(-far * far / 16000.) * pull * 60. / screen * sin(far * .045 - t * 3.) * smoothstep(0., 90., far);
+  q -= m / max(far, .001) * exp(-far * far / 16000.) * pull * 12. / screen * sin(far * .045 - t * 3.) * smoothstep(0., 90., far);
   // Another theme shakes it.
   float shake = exp(-hit * 3.2) * smoothstep(0., .04, hit);
   q += vec2(sin(q.y * 9. + hit * 46.) * .035, sin(q.x * 5. + hit * 38.) * .045) * shake;
