@@ -155,7 +155,7 @@ ${path ? `<link rel="canonical" href="${addressOf(path)}">\n<meta property="og:u
 ${fonts.map(file => `<link rel="preload" href="/fonts/${file}" as="font" type="font/woff2" crossorigin>`).join('\n')}
 <link rel="stylesheet" href="/style.css">
 ${markdown ? `<link rel="alternate" type="text/markdown" href="${markdown}">\n` : ''}${early}
-<script type="module" src="/site.js"></script>
+${isHome ? '<link rel="modulepreload" href="/tube.js">\n' : ''}<script type="module" src="/site.js"></script>
 ${counter}
 <noscript><style>.js{display:none!important}</style></noscript>
 ${data ? `<script type="application/ld+json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>\n` : ''}</head>
@@ -297,6 +297,10 @@ export function homePage(all, read, fonts) {
   const approval = part('diff-approval');
 
   const main = `<div class="hero">
+<div class="tube js" data-nosnippet>
+<canvas aria-hidden="true"></canvas>
+<form class="js"><input type="text" name="ask" placeholder="type / to see what you can do" role="combobox" aria-label="Type a command, or the name of a part" aria-expanded="false" aria-controls="commands" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" data-1p-ignore data-lpignore="true"><ul class="sr" role="listbox" id="commands" aria-label="Commands and parts"></ul></form>
+</div>
 <div class="mark" data-nosnippet>${demo(part('dot-title'), read, {picture: 'mark', widths: markWidths, given: {children: 'slashui', texture: 'slashes', height: 16}, more: ' data-fill aria-hidden="true"'})}</div>
 <div class="two">
 <div>

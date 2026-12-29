@@ -167,10 +167,19 @@ footer .last { margin-left: auto; }
 .key { position: relative; isolation: isolate; min-width: 44px; height: 40px; padding: 0 14px; color: var(--text); text-align: center; }
 .key::before { background: var(--raised); }
 
+/* The screen at the top. It has its room before anything is drawn. The field covers all of it, and what it says is drawn on the glass. */
+.tube { position: relative; aspect-ratio: 1200 / 430; cursor: text; }
+/* The canvas is bigger than the glass: its light falls on the page around it. */
+.tube canvas { position: absolute; pointer-events: none; }
+.tube input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: inherit; }
+/* The name in characters is for a browser that can't draw the screen. */
+html[data-js]:not([data-flat]) .mark { display: none; }
+
 /* --- the first page --- */
 
-.hero { padding: 44px 0 144px; }
-.two { display: grid; grid-template-columns: minmax(0, 620px) minmax(0, 1fr); gap: 0 64px; margin-top: 60px; }
+.hero { padding: 8px 0 144px; }
+.mark { margin-top: 36px; }
+.two { display: grid; grid-template-columns: minmax(0, 620px) minmax(0, 1fr); gap: 0 64px; margin-top: 44px; }
 .best { container-type: inline-size; }
 .best .tabs { margin: -5px 0 20px; }
 /* As high as the highest of them, so the page stays where it is when someone picks another. */
@@ -284,7 +293,7 @@ figcaption { margin-bottom: 12px; color: var(--subtle); }
   .top nav { gap: 18px; margin-right: auto; }
   .top i, .top .far { display: none; }
   .logo { margin-right: 0; }
-  .hero { padding: 40px 0 112px; }
+  .hero { padding: 12px 0 112px; }
   .two { grid-template-columns: minmax(0, 1fr); gap: 56px; margin-top: 44px; }
   .s { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-bottom: 112px; }
   .rail { position: static; }
@@ -300,6 +309,7 @@ figcaption { margin-bottom: 12px; color: var(--subtle); }
   .props > div { grid-template-columns: minmax(0, 1fr); }
   footer .last { margin-left: 0; white-space: normal; }
 }
+@media (max-width: 607px) { .tube { aspect-ratio: 342 / 270; } }
 @media (max-width: 480px) {
   .top, .top nav { gap: 12px; }
   .top nav a, .top button { font-size: 14px; }

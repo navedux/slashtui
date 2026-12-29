@@ -280,6 +280,21 @@ test('the first page starts with the strongest parts, and what there is to copy 
   expect(hero.match(/<span data-picked>agent-turn<\/span>/g)).toHaveLength(2);
 });
 
+test('the first page starts with a screen that takes commands, and has the name as text for whoever gets no screen', () => {
+  const html = read('index.html');
+  const [screen] = /<div class="tube js"[^]*?<\/form>\s*<\/div>/.exec(html);
+  expect(html.indexOf(screen)).toBeLessThan(html.indexOf('class="two"'));
+  expect(screen).toMatch(/<canvas aria-hidden="true"/);
+  expect(screen).toMatch(/<input type="text"[^>]* role="combobox" aria-label="[^"]+"[^>]* aria-controls="commands"/);
+  expect(screen).toContain('<ul class="sr" role="listbox" id="commands"');
+  // The picture in characters stays, for a browser without scripts or without a graphics card.
+  expect(html).toContain('<div class="mark"');
+  expect(read('style.css')).toContain('html[data-js]:not([data-flat]) .mark { display: none; }');
+  expect(html).toContain('<link rel="modulepreload" href="/tube.js">');
+  expect(existsSync(join(folder, 'tube.js'))).toBe(true);
+  for (const page of pages) if (page !== 'index.html') expect(read(page), page).not.toContain('tube');
+});
+
 test('the first page says early that a project needs no Tailwind and no web app', () => {
   const text = textIn(read('index.html'));
   expect(text.slice(0, text.indexOf('Same edit'))).toContain('no Tailwind, no web app');

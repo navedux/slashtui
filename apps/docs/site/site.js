@@ -426,19 +426,69 @@ const jobs = {
     showStill();
     tell(isStill ? 'Motion is off' : 'Motion is on');
     for (const demo of demos) demo.restart();
+    tube?.restart();
   },
 };
 
-addEventListener('click', async ({target}) => {
+/** Copies what stands next to a copy button, and says how it went. */
+async function copyBeside(button) {
+  const isCopied = await copy(one('code', button.parentElement), {clipboard: navigator.clipboard, selection: getSelection()});
+  if (!isCopied) {
+    tell('Press ctrl+c to copy it');
+    return false;
+  }
+  button.dataset.done = '';
+  tell('Copied');
+  setTimeout(() => delete button.dataset.done, 1500);
+  return true;
+}
+
+// --- the screen at the top of the first page ---
+
+let tube;
+const glass = one('.tube');
+if (glass) {
+  // Without a graphics card the name in characters stands there, and the slash opens the search.
+  const showFlat = () => {
+    tube = undefined;
+    glass.remove();
+    page.dataset.flat = '';
+  };
+  const goTo = id => () => {
+    document.activeElement.blur();
+    one(id).scrollIntoView();
+  };
+  const commands = [
+    {name: 'theme', text: 'put the next theme on everything', run: () => (nextTheme(), `theme: ${look.theme}`)},
+    {name: 'surprise', text: 'any theme, any frame, any spinner', run: () => (shuffle(), `theme: ${look.theme}`)},
+    {
+      name: 'copy',
+      text: 'copy the line for your agent',
+      run: async () => ((await copyBeside(one('.two .copy button'))) ? 'copied. paste it to your agent' : 'press ctrl+c to copy it'),
+    },
+    {name: 'parts', text: `all ${rows.filter(row => one('a', row).lastElementChild.textContent !== 'guide').length} parts`, run: () => location.assign('/parts')},
+    {name: 'agents', text: 'parts for coding agents', run: goTo('#agents')},
+    {name: 'charts', text: 'charts in characters', run: goTo('#charts')},
+    {name: 'motion', text: 'spinners, and other things that move', run: goTo('#motion')},
+  ];
+  const known = rows.map(row => {
+    const link = one('a', row);
+    return {name: link.id.replace('find-', ''), text: link.lastElementChild.textContent, words: row.dataset.words, run: () => location.assign(link.href)};
+  });
+  import('/tube.js')
+    .then(({tubeOn}) => tubeOn(glass, {commands, parts: known, tell, isStill: () => isStill, onFail: showFlat}))
+    .then(it => (tube = it))
+    .catch(error => {
+      console.error(error);
+      showFlat();
+    });
+}
+
+addEventListener('click', ({target}) => {
   const button = target.closest?.('button');
   if (!button) return;
-  if ('copy' in button.dataset) {
-    const isCopied = await copy(one('code', button.parentElement), {clipboard: navigator.clipboard, selection: getSelection()});
-    if (!isCopied) return tell('Press ctrl+c to copy it');
-    button.dataset.done = '';
-    tell('Copied');
-    setTimeout(() => delete button.dataset.done, 1500);
-  } else if (button.dataset.key) demoIn(button.closest('.stage') ?? button.closest('article'))?.press(button.dataset.key);
+  if ('copy' in button.dataset) copyBeside(button);
+  else if (button.dataset.key) demoIn(button.closest('.stage') ?? button.closest('article'))?.press(button.dataset.key);
   else jobs[button.dataset.do]?.();
 });
 // A press on a key of the page must not take the keys away from the part.
@@ -453,7 +503,8 @@ addEventListener('keydown', event => {
   if (event.metaKey || event.ctrlKey || event.altKey || find.open || /^(?:text|search)$/.test(target.type)) return;
   if (key === '/') {
     event.preventDefault();
-    openFind();
+    if (tube?.isInView) tube.ask('/');
+    else openFind();
   } else if (key.toLowerCase() === 't') nextTheme();
 });
 
