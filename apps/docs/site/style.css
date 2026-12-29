@@ -59,6 +59,8 @@ ul, ol { padding: 0; }
 article > .dial { height: 120px; margin-bottom: 32px; }
 footer { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; padding: 0 0 56px; color: var(--subtle); }
 footer .last { margin-left: auto; }
+.star { color: var(--text); }
+.star svg { flex: none; width: 16px; height: 16px; fill: currentColor; }
 
 /* --- pieces --- */
 
@@ -291,7 +293,8 @@ figcaption { margin-bottom: 12px; color: var(--subtle); }
 @media (max-width: 900px) {
   .top { gap: 18px; padding: 12px 0; }
   .top nav { gap: 18px; margin-right: auto; }
-  .top i, .top .far { display: none; }
+  .top i { display: none; }
+  .top .far { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .logo { margin-right: 0; }
   .hero { padding: 12px 0 112px; }
   .two { grid-template-columns: minmax(0, 1fr); gap: 56px; margin-top: 44px; }

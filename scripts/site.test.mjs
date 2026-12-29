@@ -47,6 +47,14 @@ test('every part and every guide has a page, and there is a start, a changelog a
 describe.each(pages)('%s', page => {
   const html = read(page);
 
+  test('the top and the bottom ask for a star, and lead to the repository', () => {
+    for (const place of ['header class="top"', 'footer']) {
+      const [tag] = place.split(' ');
+      const link = new RegExp(`<${place}>[^]*?<a class="star" href="https://github\\.com/navedux/slashtui">([^]*?)</a>[^]*?</${tag}>`).exec(html);
+      expect(link && textIn(link[1]), tag).toBe('star on GitHub');
+    }
+  });
+
   test('every link and every place it points to is there', () => {
     const ids = file => new Set(Array.from(readFileSync(file, 'utf8').matchAll(/ id="([^"]+)"/g), ([, id]) => id));
     // The address search engines should keep is the one link that has to be whole.
