@@ -339,6 +339,8 @@ addEventListener('submit', event => {
   event.preventDefault();
   if ('waitlist' in event.target.dataset) sendWaitlist(event.target);
 });
+// Off until now: without this script the browser would put the address in the link of the page.
+one('[data-waitlist] button')?.removeAttribute('disabled');
 
 function showRuler(input) {
   const ruler = input.closest('.ruler');

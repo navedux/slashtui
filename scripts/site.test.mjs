@@ -258,6 +258,9 @@ test('the waitlist is the last thing on the first page, asks for one address, an
   expect(text).not.toMatch(/[$€₹]|\d+ ?(?:usd|dollar)/i);
   // Whoever fills in what nobody can see is a robot.
   expect(section).toMatch(/<div hidden>\s*<input[^>]*name="leave_empty"[^>]*tabindex="-1"/);
+  // Without the script the browser would send the form itself, with the address in the link of the page.
+  expect(section).toMatch(/<button type="submit"[^>]* disabled>/);
+  expect(read('site.js')).toContain("one('[data-waitlist] button')?.removeAttribute('disabled');");
 });
 
 test('joining says how it went, in words', async () => {

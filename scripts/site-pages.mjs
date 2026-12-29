@@ -272,7 +272,7 @@ const waitlist = `<form class="opts js join" data-waitlist novalidate>
 <input type="email" id="waitlist-email" name="email" autocomplete="email" maxlength="254" aria-describedby="waitlist-wrong" required>
 <div hidden><input type="text" name="leave_empty" tabindex="-1" autocomplete="off"></div>
 <p class="wrong" id="waitlist-wrong" role="alert"></p>
-<button type="submit" class="hl">join the waitlist</button>
+<button type="submit" class="hl" disabled>join the waitlist</button>
 </form>
 <p class="say js" data-waitlist-after tabindex="-1">you get one email when it is ready. your address is kept for that, and for nothing else.</p>
 <noscript><p class="say">the waitlist needs JavaScript. everything else here works without it.</p></noscript>`;
