@@ -295,11 +295,7 @@ addEventListener('input', ({target}) => {
   else if (target.closest('[data-own]')) changeOwn(target.closest('[data-own]'));
   else if (target.closest('[data-look]')) setLook({[target.name]: target.value, ...(target.name === 'theme' && {accent: ''})});
   else if (target.name === 'kind') for (const card of all('[data-kind]')) card.hidden = target.value !== '' && card.dataset.kind !== target.value;
-  else {
-    for (const turn of all(`[data-turn="${target.name}"]`)) turn.classList.toggle('later', turn.dataset.value !== target.value);
-    // What there is to copy at the top is about the part that shows.
-    if (target.name === 'hero') for (const name of all('[data-picked]')) name.textContent = target.value;
-  }
+  else for (const turn of all(`[data-turn="${target.name}"]`)) turn.classList.toggle('later', turn.dataset.value !== target.value);
 });
 
 // --- the waitlist ---
@@ -464,7 +460,7 @@ if (glass) {
     {
       name: 'copy',
       text: 'copy the line for your agent',
-      run: async () => ((await copyBeside(one('.two .copy button'))) ? 'copied. paste it to your agent' : 'press ctrl+c to copy it'),
+      run: async () => ((await copyBeside(one('#add .copy button'))) ? 'copied: add diff-approval' : 'press ctrl+c to copy it'),
     },
     {name: 'parts', text: `all ${rows.filter(row => one('a', row).lastElementChild.textContent !== 'guide').length} parts`, run: () => location.assign('/parts')},
     {name: 'agents', text: 'parts for coding agents', run: goTo('#agents')},

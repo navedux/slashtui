@@ -13,8 +13,9 @@ import {site} from './registry.mjs';
 
 const root = join(import.meta.dirname, '..');
 const source = 'https://github.com/navedux/slashtui';
+const octocat = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.01 8.01 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82a7.6 7.6 0 0 0-4 0c-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94l.01 1.49c0 .21-.15.45-.55.38A8 8 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>';
 /** The way to the repository. On a phone the top only has room for its first word, a screen reader says all of it. */
-const star = `<a class="star" href="${source}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.01 8.01 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82a7.6 7.6 0 0 0-4 0c-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94l.01 1.49c0 .21-.15.45-.55.38A8 8 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>star<span class="far"> on GitHub</span></span></a>`;
+const star = `<a class="star" href="${source}">${octocat}<span>star<span class="far"> on GitHub</span></span></a>`;
 
 /** The same text in the plainest form, for a title or a description. */
 const plain = text => text.replaceAll('`', '').replaceAll(/\[([^\]]+)\]\([^)]+\)/g, '$1');
@@ -279,20 +280,12 @@ const waitlist = `<form class="opts js join" data-waitlist novalidate>
 export function homePage(all, read, fonts) {
   const part = name => all.parts.find(one => one.name === name);
   const toAgent = name => `Read ${site}/llms.txt and add ${name} to this app.`;
-  // The parts that say the most in one look. The first one is full from the start and only its choice moves:
+  // The part that says the most in one look. It's full from the start and only its choice moves:
   // a session that grows would push everything in it around.
   const looksAround = [2400, ':down', 1100, ':down', 1100, ':up', 1100, ':up'];
   // A browser has the first question up after 0.4 s, and a question takes no key in its first 0.3 s.
-  const waiting = {window: 28, settle: 900, play: Array.from({length: 40}, () => looksAround).flat()};
-  const best = [
-    ['agent-turn', 'session', {hold: waiting, given: {request: 'The payment test fails about one time in five. Find out why.', pace: 0}}],
-    ['usage-chart', 'chart'],
-    ['diff-approval', 'diff'],
-    ['update-card', 'update'],
-  ];
-  const [[first]] = best;
-  /** A line to copy about the part that shows. The script changes the name with it. */
-  const aboutShown = line => copyLine(line).replace(first, `<span data-picked>${first}</span>`);
+  const waiting = {window: 26, settle: 900, play: Array.from({length: 40}, () => looksAround).flat()};
+  const session = {columns: 48, hold: waiting, given: {request: 'The payment test fails about one time in five. Find out why.', pace: 0}};
   const chapterOf = one =>
     chapter(one, turns(one.id, one.parts.map(([name, text, line]) => ({value: name, text, html: `${say(line, hintFor(part(name)))}${demo(part(name), read)}${pieceBlock(part(name))}<p class="links"><a href="/docs/${name}">all options of ${nameOf(part(name).title).toLowerCase()}</a></p>`})), one.title));
   const [agents, charts, motion, keys] = chapters;
@@ -306,14 +299,11 @@ export function homePage(all, read, fonts) {
 <div class="mark" data-nosnippet>${demo(part('dot-title'), read, {picture: 'mark', widths: markWidths, given: {children: 'slashui', texture: 'slashes', height: 16}, more: ' data-fill aria-hidden="true"'})}</div>
 <div class="two">
 <div>
-<div class="lines"><h1><span class="sr">slashui, </span>a <a class="hl" href="#same">terminal</a> UI library</h1><p>ready-made components for <a class="hl" href="#agents">agents</a> <a class="hl" href="#charts">charts</a> <a class="hl" href="#motion">motion</a> <br>built with Ink and React. copy the code <br>and <a class="hl" href="#change">change everything</a></p></div>
-<p class="free"><b>free and open source.</b> no account, no key, no Tailwind, no web app.</p>
-${turns('start', [{value: 'agent', text: 'agent', html: aboutShown(toAgent(first))}, {value: 'terminal', text: 'terminal', html: aboutShown(`npx slashtui ${first}`)}], 'How to start')}
-<p class="links"><a href="/parts">all ${all.parts.length} parts</a><a href="#same">why use it</a><a href="#add">add one</a></p>
+<h1><span class="sr">slashui, </span>a terminal UI library for Ink and React.</h1>
+<p>${all.parts.length} parts for agents, charts and motion. copy the code and change everything. free and open source, no account.</p>
+<div class="go"><a class="hl" href="${source}">${octocat}<span>star on GitHub</span></a>${copyLine('npx slashtui')}</div>
 </div>
-<div class="best">
-${turns('hero', best.map(([name, text, more]) => ({value: name, text, html: demo(part(name), read, {columns: 48, ...more})})), 'Part to look at')}
-</div>
+<div>${demo(part('agent-turn'), read, session)}</div>
 </div>
 </div>
 

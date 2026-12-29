@@ -171,7 +171,8 @@ footer .last { margin-left: auto; }
 
 /* The screen at the top. It has its room before anything is drawn. The field covers all of it, and what it says is drawn on the glass. */
 .tube { position: relative; aspect-ratio: 1200 / 430; cursor: text; }
-/* The canvas is bigger than the glass: its light falls on the page around it. */
+/* The canvas is bigger than the glass: its light falls on the page around it, and past the edge of a small window. Nobody has to scroll there. */
+html:has(.tube) { overflow-x: clip; }
 .tube canvas { position: absolute; pointer-events: none; }
 .tube input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: inherit; }
 /* The name in characters is for a browser that can't draw the screen. */
@@ -181,15 +182,16 @@ html[data-js]:not([data-flat]) .mark { display: none; }
 
 .hero { padding: 8px 0 144px; }
 .mark { margin-top: 36px; }
-.two { display: grid; grid-template-columns: minmax(0, 620px) minmax(0, 1fr); gap: 0 64px; margin-top: 44px; }
-.best { container-type: inline-size; }
-.best .tabs { margin: -5px 0 20px; }
-/* As high as the highest of them, so the page stays where it is when someone picks another. */
-.best .turn { min-height: min(602px, calc(100cqw * 1.303 + 42px)); }
-.lines { line-height: 1.85; }
-.lines h1 { font: inherit; }
-.free { margin: 22px 0; color: var(--muted); }
-.free b { color: var(--accent); font-weight: 400; }
+/* The part keeps the 432px its 48 columns need. The words give way first. */
+.two { display: grid; grid-template-columns: minmax(0, 620px) 432px; justify-content: space-between; gap: 0 64px; margin-top: 44px; }
+.two h1 { font: 400 24px/1.45 var(--mono); text-wrap: balance; }
+.two h1 + p { max-width: 52ch; margin-top: 16px; color: var(--muted); text-wrap: pretty; }
+/* What to do next: one button, and one line to copy that is as high. */
+.go { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 36px; }
+.go > * { align-items: center; height: 48px; }
+.go .hl { display: inline-flex; gap: 1ch; margin: 0; padding: 0 24px; }
+.go .hl svg { flex: none; width: 18px; height: 18px; fill: currentColor; }
+.go .copy { margin: 0; padding: 0 20px; }
 .s { display: grid; grid-template-columns: 264px minmax(0, 1fr); gap: 0 54px; padding-bottom: 168px; }
 .s > div > .tabs:first-child, .s > div > .opts:first-child { margin-top: -7px; }
 .s > div > .say:first-child { margin-top: 0; }
@@ -302,7 +304,7 @@ figcaption { margin-bottom: 12px; color: var(--subtle); }
   .rail { position: static; }
   .rail p { max-width: 60ch; }
   .rail.list { display: none; }
-  .lines br { display: none; }
+  .two h1 { font-size: 20px; }
   .gallery { grid-template-columns: minmax(0, 1fr); gap: 64px; }
   .opts { grid-template-columns: minmax(0, 1fr); }
   .opts > span, .opts > label { margin-top: 8px; }
@@ -314,6 +316,8 @@ figcaption { margin-bottom: 12px; color: var(--subtle); }
 }
 @media (max-width: 607px) { .tube { aspect-ratio: 342 / 270; } }
 @media (max-width: 480px) {
+  .go { gap: 12px; }
+  .go > * { flex: 1 1 100%; justify-content: center; }
   .top, .top nav { gap: 12px; }
   .top nav a, .top button { font-size: 14px; }
   .logo { font-size: 18px; }

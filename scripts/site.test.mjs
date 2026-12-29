@@ -173,8 +173,8 @@ describe('for search engines', () => {
       expect(textIn(/<h1\b[^>]*>([^]*?)<\/h1>/.exec(html)[1]), name).toContain(titles[name]);
     }
     for (const {name} of guides) expect(meta(read(`docs/${name}.html`), 'og:title'), name).toContain(titles[name]);
-    expect(textIn(/<h1\b[^>]*>([^]*?)<\/h1>/.exec(read('index.html'))[1])).toBe('slashui, a terminal UI library');
-    expect(textIn(read('index.html'))).toContain('components');
+    expect(textIn(/<h1\b[^>]*>([^]*?)<\/h1>/.exec(read('index.html'))[1])).toBe('slashui, a terminal UI library for Ink and React.');
+    for (const name of ['og:title', 'description']) expect(meta(read('index.html'), name), name).toContain('terminal UI components');
   });
 
   test('says what it is, that it costs nothing, and where a page stands, and makes up no stars', () => {
@@ -236,8 +236,8 @@ test('without its script a page still shows a picture of the part, and nothing t
 test('says what it is and why, and never talks about something to pay for', () => {
   const text = textIn(read('index.html'));
   expect(text).toContain('a terminal UI library');
-  expect(text).toContain('free and open source.');
-  expect(text).toContain(`all ${parts.length} parts`);
+  expect(text).toContain('free and open source, no account.');
+  expect(text).toContain(`${parts.length} parts for agents, charts and motion.`);
   // The owner's exception, 29 December: a waitlist at the end of the first page. No price, and nowhere else.
   for (const page of pages) {
     const html = read(page).replace(/<section class="s" id="pro">[^]*?<\/section>/, page === 'index.html' ? '' : '$&');
@@ -271,21 +271,30 @@ test('joining says how it went, in words', async () => {
   for (const failing of [answering(503), answering(404), async () => { throw new TypeError('offline'); }]) expect(await joinList(form, failing)).toEqual({isIn: false, text: 'it did not arrive. what you typed is still here, so try again.'});
 });
 
-test('the first page starts with the strongest parts, and what there is to copy is about the one that shows', () => {
+test('under the screen stand one sentence, one button, one command and one running part, and nothing to pick from', () => {
   const html = read('index.html');
-  const hero = html.slice(html.indexOf('class="hero"'), html.indexOf('id="same"'));
-  const shown = Array.from(hero.matchAll(/<div class="turn( later)?" data-turn="hero" data-value="([^"]+)">/g), ([, later, name]) => [name, !later]);
-  expect(shown).toEqual([['agent-turn', true], ['usage-chart', false], ['diff-approval', false], ['update-card', false]]);
-  for (const [name] of shown) expect(hero).toContain(`data-part="${name}"`);
-  expect(textIn(hero)).toContain('Read https://slashui.dev/llms.txt and add agent-turn to this app.');
-  expect(textIn(hero)).toContain('npx slashtui agent-turn');
+  const under = html.slice(html.indexOf('class="two"'), html.indexOf('id="same"'));
+  expect(under.match(/class="hl"/g)).toHaveLength(1);
+  const [, address, label] = /<a class="hl" href="([^"]+)">([^]*?)<\/a>/.exec(under);
+  expect(address).toBe('https://github.com/navedux/slashtui');
+  expect(textIn(label)).toBe('star on GitHub');
+  expect(Array.from(under.matchAll(/<div class="copy line"><code>([^<]+)<\/code>/g), ([, line]) => line)).toEqual(['npx slashtui']);
+  expect(under).not.toMatch(/type="radio"|data-turn/);
+  expect(Array.from(under.matchAll(/data-part="([^"]+)"/g), ([, name]) => name)).toEqual(['agent-turn']);
   // It starts full and waits for an answer, so nothing in it grows or jumps.
-  expect(hero).toMatch(/data-part="agent-turn"[^>]* data-hold="[^"]*window[^"]*settle/);
+  expect(under).toMatch(/data-part="agent-turn"[^>]* data-hold="[^"]*window[^"]*settle/);
   // And a visitor can give that answer, with a keyboard or without one.
-  const [, session] = /data-value="agent-turn">([^]*?)<div class="turn/.exec(hero);
-  expect(session).toMatch(/role="application" tabindex="0" data-takes-keys/);
-  expect(Array.from(session.matchAll(/data-key="([^"]+)"/g), ([, key]) => key)).toEqual(['left', 'right', 'up', 'down', 'enter', 'esc']);
-  expect(hero.match(/<span data-picked>agent-turn<\/span>/g)).toHaveLength(2);
+  expect(under).toMatch(/role="application" tabindex="0" data-takes-keys/);
+  expect(Array.from(under.matchAll(/data-key="([^"]+)"/g), ([, key]) => key)).toEqual(['left', 'right', 'up', 'down', 'enter', 'esc']);
+});
+
+test('the command that copies a line for an agent takes the one that names a part', () => {
+  const [, place] = /name: 'copy',[^]*?copyBeside\(one\('([^']+) \.copy button'\)\)/.exec(readFileSync(join(folder, 'site.js'), 'utf8'));
+  const html = read('index.html');
+  const after = html.slice(html.indexOf(`id="${place.slice(1)}"`));
+  expect(/<div class="copy line"><code>([^<]+)</.exec(after)[1]).toBe('Read https://slashui.dev/llms.txt and add diff-approval to this app.');
+  // The line is far down the page, so the screen says which part it was.
+  expect(readFileSync(join(folder, 'site.js'), 'utf8')).toContain("'copied: add diff-approval'");
 });
 
 test('the first page starts with a screen that takes commands, and has the name as text for whoever gets no screen', () => {
@@ -303,10 +312,9 @@ test('the first page starts with a screen that takes commands, and has the name 
   for (const page of pages) if (page !== 'index.html') expect(read(page), page).not.toContain('tube');
 });
 
-test('the first page says early that a project needs no Tailwind and no web app', () => {
+test('the first page says where you add a part that a project needs no Tailwind and no web app', () => {
   const text = textIn(read('index.html'));
-  expect(text.slice(0, text.indexOf('Same edit'))).toContain('no Tailwind, no web app');
-  expect(text.slice(text.indexOf('Add one'))).toContain('components.json');
+  expect(text.slice(text.indexOf('Add one'))).toContain('no Tailwind, no web app, no components.json');
 });
 
 test('the command stands above the part, so nobody has to look for it', () => {
