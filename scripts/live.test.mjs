@@ -3,6 +3,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {afterEach, beforeAll, expect, test, vi} from 'vitest';
+import {paint} from '../apps/docs/live/paint.js';
 import {themes} from '../packages/demo/src/themes.ts';
 import {buildLive} from './live.mjs';
 import {tallest} from './site-pages.mjs';
@@ -66,6 +67,18 @@ test('a mark in the first column is not cut off at the edge', async () => {
   await shows(/Fix the payment test/);
   await vi.waitFor(() => expect(canvas.squares.length).toBeGreaterThan(0));
   expect(Math.min(...canvas.squares)).toBeGreaterThanOrEqual(1);
+});
+
+test.each(['▀', '█', ' '])('a band and a row of %j have no gap between two cells, however wide the place is', sign => {
+  const cell = new Proxy({getWidth: () => 1, getChars: () => sign, getBgColor: () => 0, isBgRGB: () => sign === ' '}, {get: (own, name) => own[name] ?? (() => false)});
+  const gaps = [];
+  for (let width = 300; width < 540; width++) {
+    const pieces = [];
+    const at = new Proxy({fillRect: (x, _, width) => pieces.push([x, x + width])}, {get: (own, name) => own[name] ?? (() => {}), set: () => true});
+    paint({style: {}, getContext: () => at}, {columns: 60, line: () => ({getCell: () => cell})}, {rows: 1, size: width / 60 / 0.6, colors: {}, font: ''});
+    if (pieces.some(([from], i) => i > 0 && from !== pieces[i - 1][1])) gaps.push(width);
+  }
+  expect(gaps).toEqual([]);
 });
 
 test('a lower window keeps the end of a long screen, like a terminal does', async () => {
@@ -140,7 +153,7 @@ test('a key button gives a part the keys and presses one, also the first time', 
   await shows(/payment test/);
   app.start();
   app.press('enter');
-  await shows(/❯ Approve|◢ Approve/);
+  await shows(/ Approve +Reject /);
 });
 
 test('the whole session is never higher than its picture, so nothing under it moves', async () => {
@@ -210,12 +223,22 @@ test('says what a key changed, for someone who cannot see it', async () => {
   list.app.press('down');
   await vi.waitFor(() => expect(list.app.said()).toMatch(/^\w/));
   expect(first).toContain(list.app.said());
-  expect(list.app.said()).not.toMatch(/[❯◢◤│─]/);
+  expect(list.app.said()).not.toMatch(/[❯▀│─]/);
 });
 
 test('every theme of the kit is there, and paper is light', () => {
-  for (const {name} of themes) expect(live.themeOf({theme: name}).dark.accent, name).toEqual(name === 'paper' ? themes.find(theme => theme.name === name).light.accent : themes.find(theme => theme.name === name).dark.accent);
-  expect(live.themeOf({theme: 'paper'}).window.dark.background).toBe(themes.find(({name}) => name === 'paper').window.light.background);
+  for (const theme of themes) {
+    const side = live.sideOf({theme: theme.name});
+    expect(side, theme.name).toBe(theme.name === 'paper' ? 'light' : 'dark');
+    expect(live.themeOf({theme: theme.name})[side].accent, theme.name).toEqual(theme[side].accent);
+  }
+});
+
+test('on a light page a part knows that it is light, so the side of a quiet key can be seen', async () => {
+  const {light} = themes.find(({name}) => name === 'paper');
+  const {canvas, shows} = await start('confirm', {look: {theme: 'paper'}});
+  await shows(/Delete the branch/);
+  await vi.waitFor(() => expect(canvas.colors).toContain(light.track[0].toLowerCase()));
 });
 
 test('every part can be started', async () => {

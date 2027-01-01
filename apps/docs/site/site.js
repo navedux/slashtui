@@ -39,8 +39,8 @@ const kit = () => (engine ??= import('/live/live.js'));
 
 // --- the look of everything ---
 
-const usualLook = {theme: 'slash', border: 'none', spinner: 'dots', density: 'comfortable'};
-let look = {...usualLook, ...stored.get('look')};
+const usualLook = {theme: 'slash', border: 'none', spinner: 'square', density: 'comfortable'};
+let look = {...usualLook, ...stored.get('my-look')};
 const forKit = ({theme, accent, border, spinner, density}) => ({theme, accent: accent || undefined, border, spinner, density});
 const themeNames = all('[data-look] [name="theme"]').map(({value}) => value);
 
@@ -49,13 +49,13 @@ async function setLook(change) {
   // Another accent changes its shades too, and the kit works those out.
   look.colors = {};
   if (look.accent) {
-    const {dark} = (await kit()).themeOf(forKit(look));
-    for (const [role, [color]] of Object.entries(dark)) if (String(color).startsWith('#')) look.colors[`--${role}`] = color;
+    const {themeOf, sideOf} = await kit();
+    for (const [role, [color]] of Object.entries(themeOf(forKit(look))[sideOf(look)])) if (String(color).startsWith('#')) look.colors[`--${role}`] = color;
   }
   page.removeAttribute('style');
   page.dataset.theme = look.theme;
   for (const [name, color] of Object.entries(look.colors)) page.style.setProperty(name, color);
-  stored.set('look', look);
+  stored.set('my-look', look);
   showLook();
   for (const demo of demos) demo.setLook();
 }

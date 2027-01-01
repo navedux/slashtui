@@ -1,21 +1,22 @@
 // Runs the kit's own parts on a page: the same code people copy, in the same emulator their editor uses, on a canvas.
-import {codeLines, defineTheme, Stage, ThemeProvider} from '@slashtui/core';
+import {codeLines, defineTheme, Stage} from '@slashtui/core';
 import {createElement as h, useLayoutEffect, useSyncExternalStore} from 'react';
 import {useScope} from 'slashtui:keys';
 import {startApp} from 'slashtui:start';
+import {ThemeRoot} from 'slashtui:theme';
 import {plays, parts, themes} from 'slashtui:parts';
 import {cellOf, paint} from './paint.js';
 import {bytesOf, bytesOfName, openTerminal} from './terminal.js';
 
 export {cellOf, codeLines, parts};
 
-/** An app asks its terminal whether it's light or dark. A page can switch while it runs, so a light theme is on both sides. */
-const bothSides = theme => (theme.name === 'paper' ? {...theme, dark: theme.light, window: {...theme.window, dark: theme.window.light}} : theme);
+/** An app asks its terminal once whether it's light or dark. A page can change that while it runs: one of its themes is light. */
+export const sideOf = ({theme} = {}) => (theme === 'paper' ? 'light' : 'dark');
 const made = new Map();
 /** One of the themes, with what someone changed. */
 export function themeOf({theme = 'slash', accent, border, spinner} = {}) {
   const key = [theme, accent, border, spinner].join();
-  const base = bothSides(themes.find(({name}) => name === theme) ?? themes[0]);
+  const base = themes.find(({name}) => name === theme) ?? themes[0];
   if (!made.has(key)) made.set(key, defineTheme({name: 'page', extends: base, ...(accent && {accent}), ...(border && {border}), ...(spinner && {spinner})}));
   return made.get(key);
 }
@@ -81,14 +82,15 @@ export async function mount(canvas, {part, columns = 80, size = 15, rows: least 
   };
   let again;
   function App() {
-    const {options: chosen, look: {density, ...theme}, live, round} = useSyncExternalStore(listener => {
+    const {options: chosen, look: {density = 'comfortable', ...theme}, live, round} = useSyncExternalStore(listener => {
       listeners.add(listener);
       return () => listeners.delete(listener);
     }, () => now);
     const over = () => {
       again = setTimeout(() => startAgain({round: now.round + 1}), againMs);
     };
-    return h(ThemeProvider, {theme: themeOf(theme), density: density ?? 'comfortable'}, h(Stage, {key: round, play, live, onExit: over, onEscape: leave}, h(Ears, {onKey}), h(Demo, chosen)));
+    const surface = {appearance: sideOf(theme), colorLevel: 'truecolor', unicode: true, density};
+    return h(ThemeRoot, {theme: themeOf(theme), surface}, h(Stage, {key: round, play, live, onExit: over, onEscape: leave}, h(Ears, {onKey}), h(Demo, chosen)));
   }
 
   let most = least;
@@ -110,7 +112,7 @@ export async function mount(canvas, {part, columns = 80, size = 15, rows: least 
     if (isStopped) return;
     if (performance.now() < showsFrom) return redraw();
     most = Math.max(most, used());
-    paint(canvas, terminal, {rows: most, size, font, colors: themeOf(now.look).window.dark});
+    paint(canvas, terminal, {rows: most, size, font, colors: themeOf(now.look).window[sideOf(now.look)]});
     onChange({rows: most, live: now.live});
   };
   const redraw = () => {
@@ -130,7 +132,7 @@ export async function mount(canvas, {part, columns = 80, size = 15, rows: least 
   });
 
   const heard = () => {
-    const band = Number.parseInt(String(themeOf(now.look).dark.accentBand[0]).slice(1), 16);
+    const band = Number.parseInt(String(themeOf(now.look)[sideOf(now.look)].accentBand[0]).slice(1), 16);
     return Array.from({length: most}, (_, y) => heardRow(terminal.line(y), terminal.columns, band));
   };
   let before = [];

@@ -88,13 +88,13 @@ const readout = `<div class="readout js"><p class="theme"><b data-theme-name>sla
 
 const corners = {none: '··\n··', rounded: '╭─╮\n╰─╯', single: '┌─┐\n└─┘', double: '╔═╗\n╚═╝', bold: '┏━┓\n┗━┛', bar: '▌  \n▌  '};
 const option = (name, value, picture, isOn) => `<label><input type="radio" name="${name}" value="${value}"${isOn ? ' checked' : ''}><span class="picture" aria-hidden="true">${picture}</span><span>${value}</span></label>`;
-/** A busy sign that runs: its frames one under the other, and a window as high as one of them. */
-const reel = frames => `<i class="reel" style="--frames:${frames.length}"><i>${frames.join('\n')}</i></i>`;
+/** A busy sign that runs: its frames one under the other, and a window as high as one of them. The square stays and glows, as it does in a part. */
+const reel = (name, frames) => (name === 'square' ? '<i class="glow">■</i>' : `<i class="reel" style="--frames:${frames.length}"><i>${frames.join('\n')}</i></i>`);
 const cell = (title, options, more = '') => `<fieldset class="cell"><legend>${title}</legend><div class="picks${more}">${options}</div></fieldset>`;
 const deck = `<div class="deck js" data-look>
 ${cell('accent', [swatch('', 'the one of the theme', 'var(--own)'), ...Object.entries(accents).map(([name, color]) => swatch(color, name, color))].join(''), ' swatches')}
 ${cell('frame', frames.map((frame, i) => option('border', frame, corners[frame], i === 0)).join(''), ' by-three')}
-${cell('loader', Object.entries(spinners).map(([name, {frames: some}], i) => option('spinner', name, reel(some), i === 0)).join(''), ' by-two')}
+${cell('loader', Object.entries(spinners).map(([name, {frames: some}], i) => option('spinner', name, reel(name, some), i === 0)).join(''), ' by-three')}
 ${cell('spacing', [option('density', 'comfortable', '━━━━━\n\n━━━━━\n\n━━━━━', true), option('density', 'compact', '━━━━━\n━━━━━\n━━━━━', false)].join(''), ' tall')}
 </div>`;
 
@@ -106,7 +106,7 @@ const waits = [
   ['slashes', 'Reading the code', '<span class="c-accent">╱╱╱╱</span><span class="c-track">╱╱╱╱╱╱╱╱</span>  Reading the code'],
   ['hexagon', 'Running the tests', '<span class="c-success">⬢</span> Running the tests...'],
   ['bars', 'Waiting for the server', '<span class="c-info">▃▆▅▂</span>  Waiting for the server'],
-  ['spinner', 'Writing the summary', '<span class="c-accent">⠹</span> Writing the summary'],
+  ['spinner', 'Writing the summary', '<span class="c-accent">■</span> Writing the summary'],
 ];
 const waiting = (part, [kind, label, picture]) => {
   const still = {rows: 1, screen: [`  ${picture}`]};

@@ -15,7 +15,7 @@ const rounds = {'·': 0.09, '•': 0.2, '●': 0.42, '○': 0.36, '◎': 0.36};
 const dots = [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [1, 2], [0, 3], [1, 3]];
 
 /** Draws one sign, or says it can't. x, y, w and h are the cell in real pixels. */
-function drawSign(at, sign, x, y, w, h, pixel) {
+function drawSign(at, sign, x, y, w, h, pixel, isInField) {
   const box = (left, top, width, height) => {
     const [a, b] = [Math.round(left), Math.round(top)];
     at.fillRect(a, b, Math.max(1, Math.round(left + width) - a), Math.max(1, Math.round(top + height) - b));
@@ -55,7 +55,11 @@ function drawSign(at, sign, x, y, w, h, pixel) {
     return true;
   }
   if (quarters[sign]) {
-    [...quarters[sign]].forEach((on, i) => on === '1' && box(x + (i % 2) * (w / 2), y + Math.floor(i / 2) * (h / 2), w / 2, h / 2));
+    const [lefts, tops] = [[x, cx, x + w], [y, cy, y + h]];
+    [...quarters[sign]].forEach((on, i) => {
+      const [column, row] = [i % 2, Math.floor(i / 2)];
+      if (on === '1') box(lefts[column], tops[row], lefts[column + 1] - lefts[column], tops[row + 1] - tops[row]);
+    });
     return true;
   }
   if (rounds[sign]) {
@@ -98,28 +102,18 @@ function drawSign(at, sign, x, y, w, h, pixel) {
     }
     at.stroke();
     at.restore();
-  } else if (sign === '◢') {
-    path([x + w + 0.5, y], [x + w + 0.5, y + h], [x, y + h]);
-    at.fill();
-  } else if (sign === '◤') {
-    path([x - 0.5, y], [x + w, y], [x - 0.5, y + h]);
-    at.fill();
-  } else if (sign === '■') box(cx - w * 0.75, cy - w * 0.75, w * 1.5, w * 1.5);
-  else if (sign === '▮') box(x + w * 0.12, y + h * 0.14, w * 0.6, h * 0.72);
+  } else if (sign === '■') {
+    const size = w * (isInField ? 1.5 : 1.02);
+    box(cx - size / 2, cy - size / 2, size, size);
+  } else if (sign === '▮') box(x + w * 0.12, y + h * 0.14, w * 0.6, h * 0.72);
   else if (sign === '⬢') {
     path(...Array.from({length: 6}, (_, i) => [cx + w * 0.72 * Math.sin((i * Math.PI) / 3), cy - w * 0.72 * Math.cos((i * Math.PI) / 3)]));
     at.fill();
-  } else if ('☐☒▣☑'.includes(sign)) {
-    const size = w * 1.12;
-    const [left, top] = [cx - size / 2, cy - size / 2];
-    at.lineWidth = Math.max(1, Math.round(pixel));
-    at.strokeRect(left, top, size, size);
-    const part = (px, py) => [left + size * px, top + size * py];
-    if (sign === '▣') box(left + size * 0.28, top + size * 0.28, size * 0.44, size * 0.44);
-    if (sign === '☒' || sign === '☑') {
-      path(part(0.25, 0.5), part(0.45, 0.72), part(0.78, 0.28));
-      at.stroke();
-    }
+  } else if (sign === '□') {
+    const line = Math.max(1, Math.round(pixel));
+    const size = w * 1.02 - line;
+    at.lineWidth = line;
+    at.strokeRect(cx - size / 2, cy - size / 2, size, size);
   } else return false;
   return true;
 }
@@ -130,6 +124,8 @@ function colorOf(index) {
   if (index > 231) return `rgb(${Array(3).fill(8 + (index - 232) * 10)})`;
   return `rgb(${[36, 6, 1].map(step => Math.floor((index - 16) / step) % 6).map(level => (level ? 55 + level * 40 : 0))})`;
 }
+/** Squares with a cell between them are a field, like a year of days. Those are bigger than the mark in front of a row. */
+const isInField = (line, x) => [-8, -6, -4, -2, 2, 4, 6, 8].filter(by => line.getCell(x + by)?.getChars() === '■').length > 3;
 const inHex = number => `#${number.toString(16).padStart(6, '0')}`;
 
 /** How big one cell is on the page, for a size of text. */
@@ -161,7 +157,9 @@ export function paint(canvas, terminal, {rows, size, colors, font}) {
       const own = now.isFgRGB() ? inHex(now.getFgColor()) : now.isFgPalette() ? colorOf(now.getFgColor()) : colors.text;
       const behind = now.isBgRGB() ? inHex(now.getBgColor()) : now.isBgPalette() ? colorOf(now.getBgColor()) : undefined;
       const [front, back] = now.isInverse() ? [behind ?? colors.background, own] : [own, behind];
-      const [left, top, across] = [x * w, y * h, w * cells];
+      const [left, top] = [x * w, y * h];
+      // To where the next cell begins, to the last digit. Otherwise a line of the page can stand between the two.
+      const across = (x + cells) * w - left;
       if (back) {
         at.fillStyle = back;
         at.fillRect(Math.round(left), Math.round(top), Math.round(left + across) - Math.round(left), Math.round(top + h) - Math.round(top));
@@ -171,7 +169,7 @@ export function paint(canvas, terminal, {rows, size, colors, font}) {
       at.fillStyle = front;
       at.strokeStyle = front;
       at.globalAlpha = now.isDim() ? 0.6 : 1;
-      if (sign.trim() && !drawSign(at, sign, left, top, across, h, pixel)) {
+      if (sign.trim() && !drawSign(at, sign, left, top, across, h, pixel, sign === '■' && isInField(line, x))) {
         at.font = `${now.isItalic() ? 'italic ' : ''}${now.isBold() ? 600 : 400} ${size * pixel}px ${font}`;
         at.fillText(sign, left + across / 2, top + h / 2 + size * pixel * 0.345);
       }

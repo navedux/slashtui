@@ -1,6 +1,7 @@
 // The pages of slashui.dev as HTML. Every one says and shows everything without JavaScript.
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
+import {spinners} from '../packages/core/dist/src/index.js';
 import {frames, themes} from '../packages/demo/dist/packages/demo/src/themes.js';
 import titles from '../apps/docs/titles.json' with {type: 'json'};
 import {fillIn, markWidths, themeCode, usualOf} from '../apps/docs/site/code.js';
@@ -107,12 +108,12 @@ export const accents = {yellow: '#ffd21f', orange: '#ff7a2f', red: '#ff5a52', pi
 export const swatch = (value, name, color) => `<label><input type="radio" name="accent" value="${value}" aria-label="${name}"${value ? '' : ' checked'}><span style="--color:${color}"></span></label>`;
 /** What someone can change about every part at once. One line, until they open it. */
 const look = `<details class="look js">
-<summary><span>look</span><b data-look-says>slash, no frame, dots, comfortable</b><span class="links"><span class="shut">change</span><span class="opened">close</span></span></summary>
+<summary><span>look</span><b data-look-says>slash, no frame, square, comfortable</b><span class="links"><span class="shut">change</span><span class="opened">close</span></span></summary>
 <form class="opts js" data-look>
 <span>theme</span>${tabs('theme', themes.map(({name}) => [name, name.replace('-', ' ')]), 'slash', 'Theme')}
 <span>accent</span><div class="tabs swatches" role="radiogroup" aria-label="Accent">${swatch('', 'the one of the theme', 'var(--own)')}${Object.entries(accents).map(([name, color]) => swatch(color, name, color)).join('')}</div>
 <span>frame</span>${tabs('border', frames.map(frame => [frame]), 'none', 'Frame')}
-<span>loader</span>${tabs('spinner', [['dots'], ['bars'], ['corner'], ['pulse']], 'dots', 'Loader')}
+<span>loader</span>${tabs('spinner', Object.keys(spinners).map(name => [name]), 'square', 'Loader')}
 <span>spacing</span>${tabs('density', [['comfortable'], ['compact']], 'comfortable', 'Spacing')}
 </form>
 </details>`;
@@ -179,7 +180,7 @@ ${bigName(all)}
 }
 
 /** Before anything is drawn: the theme someone picked last time, and how they like to add a part. */
-const early = `<script>{const r=document.documentElement,k=n=>JSON.parse(localStorage.getItem(n));r.dataset.js='';try{const l=k('look'),w=k('way');if(w)r.dataset.way=w;if(l){r.dataset.theme=l.theme;for(const c in l.colors)r.style.setProperty(c,l.colors[c])}}catch{}}</script>`;
+const early = `<script>{const r=document.documentElement,k=n=>JSON.parse(localStorage.getItem(n));r.dataset.js='';try{const l=k('my-look'),w=k('way');if(w)r.dataset.way=w;if(l){r.dataset.theme=l.theme;for(const c in l.colors)r.style.setProperty(c,l.colors[c])}}catch{}}</script>`;
 
 /** Counts visits for the owner. Stores nothing in the browser. The key is public, and only works for slashui.dev. */
 const counter = '<script defer src="https://collect.tracwell.app/script.js" data-project-key="tw_live_20f1eddaa8f6497dbaddec761e73e919" data-collection-mode="private" data-respect-do-not-track="true"></script>';

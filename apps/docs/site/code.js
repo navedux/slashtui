@@ -19,10 +19,10 @@ export function fillIn(use, values) {
 export const usualOf = options => Object.fromEntries(Object.entries(options).map(([name, option]) => [name, typeof option === 'string' ? option : option[0]]));
 
 const inCore = 'slash';
-/** The theme someone put together, as code for their app. */
-export function themeCode({theme = inCore, accent, border = 'none', spinner = 'dots', density = 'comfortable'}) {
+/** The theme someone put together, as code for their app. The usual spinner isn't in it: @slashtui/core 0.1.2 doesn't know its name. */
+export function themeCode({theme = inCore, accent, border = 'none', spinner = 'square', density = 'comfortable'}) {
   const from = theme === inCore ? `import {defineTheme, renderApp, slash} from '@slashtui/core';` : `import {defineTheme, renderApp} from '@slashtui/core';\nimport {theme} from './components/slashui/theme.js'; // ${theme}`;
-  const lines = [`name: 'mine',`, `extends: ${theme === inCore ? 'slash' : 'theme'},`, accent && `accent: '${accent}',`, `border: '${border}',`, `spinner: '${spinner}',`];
+  const lines = [`name: 'mine',`, `extends: ${theme === inCore ? 'slash' : 'theme'},`, accent && `accent: '${accent}',`, `border: '${border}',`, spinner !== 'square' && `spinner: '${spinner}',`];
   return `${from}\n\nconst mine = defineTheme({\n${lines.filter(Boolean).map(line => `  ${line}`).join('\n')}\n});\n\nrenderApp(<App />, {theme: mine, density: '${density}'});`;
 }
 

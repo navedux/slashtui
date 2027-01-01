@@ -73,7 +73,7 @@ test('extends takes the rest from another theme', () => {
 });
 
 describe('the bright band', () => {
-  test('it brings its own text colour, and an edge for a slanted end', () => {
+  test('it brings its own text colour, and an edge for what is drawn next to it', () => {
     const {style, edge} = activate(slash, dark);
     expect(style('default', 'accent')).toEqual({backgroundColor: '#F4F4F2', color: '#101010'});
     expect(edge('accent')).toEqual({color: '#F4F4F2'});

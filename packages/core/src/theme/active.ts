@@ -29,7 +29,7 @@ export interface ActiveTheme extends Surface {
   gap: 0 | 1;
   /** Props for Ink's Text. */
   style(tone: Tone, band?: Band): TextStyle;
-  /** The colour of a band as text, for a slanted end next to it. Nothing where a band can't be painted. */
+  /** The colour of a band as text, for the side of a button under it. Nothing where a band can't be painted. */
   edge(band: Band): TextStyle | undefined;
   /** For drawings: the accent, or the normal text colour where a theme turns the accent inside out. */
   draw: Tone;

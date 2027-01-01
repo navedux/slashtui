@@ -21,14 +21,10 @@ const lines = {
   '╯': (x, y) => `M${x + width / 2} ${y}v${height / 2 - 4}q0 4-4 4`,
 };
 
-/** Signs that look different in every font: the ends of a button and the boxes of a list. */
-const box = (x, y) => `M${x - 0.5} ${y + 4}h9v9h-9z`;
+/** The squares are a bit different in every font, so they are drawn too. */
 const signs = {
-  '◢': (x, y, color) => `<path fill="${color}" d="M${x + width} ${y}v${height}h${-width}z"/>`,
-  '◤': (x, y, color) => `<path fill="${color}" d="M${x} ${y}h${width}l${-width} ${height}z"/>`,
-  '☐': (x, y, color) => `<path fill="none" stroke="${color}" d="${box(x, y)}"/>`,
-  '▣': (x, y, color) => `<path fill="none" stroke="${color}" d="${box(x, y)}"/><path fill="${color}" d="M${x + 2} ${y + 6.5}h4v4h-4z"/>`,
-  '☒': (x, y, color) => `<path fill="none" stroke="${color}" d="${box(x, y)}m2 4.5l2 2.5 3.5-5"/>`,
+  '■': (x, y, color) => `<path fill="${color}" d="M${x} ${y + 4}h8v8h-8z"/>`,
+  '□': (x, y, color) => `<path fill="none" stroke="${color}" d="M${x + 0.5} ${y + 4.5}h7v7h-7z"/>`,
 };
 
 function draw(rows, appearance) {
@@ -48,10 +44,14 @@ function draw(rows, appearance) {
         // One piece per row, or thin lines show between them at some sizes.
         const [fill, last] = [colorOf(roleOf('b')), bands.at(-1)];
         if (last?.fill === fill && last.y === y && last.x + last.width === x) last.width += cells.length * step;
-        else bands.push({x, y, width: cells.length * step, fill});
+        else bands.push({x, y, width: cells.length * step, height, fill});
       }
       const style = `fill="${color}"${/(?:^| )bold/.test(look) ? ' font-weight="700"' : ''}`;
-      if (signs[text]) words.push(signs[text](x, y, color));
+      if (/(?:^| )side/.test(look)) {
+        // The side of a button is half a row. A quiet button's is a darker shade of its face, in both windows.
+        const isQuiet = /(?:^| )dim/.test(look);
+        bands.push({x, y, width: cells.length * step, height: height / 2, fill: isQuiet && appearance === 'light' ? colorOf('track') : color, opacity: isQuiet && appearance === 'dark' ? 0.6 : 1});
+      } else if (signs[text]) words.push(signs[text](x, y, color));
       else if (tag === 'i') words.push(`<text x="${x + step / 2}" y="${y + 13}" text-anchor="middle" ${style}>${text}</text>`);
       else {
         for (const [at, cell] of cells.entries()) if (lines[cell]) frames.set(color, (frames.get(color) ?? '') + lines[cell](x + at * width, y));
@@ -69,7 +69,7 @@ function draw(rows, appearance) {
   const [w, h] = [80 * width + 2 * pad, rows.length * height + 2 * pad];
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="An agent asks before it edits a file">
 <rect x=".5" y=".5" width="${w - 1}" height="${h - 1}" rx="10" fill="${ground}" stroke="${line}"/>
-${bands.map(band => `<rect x="${band.x}" y="${band.y}" width="${band.width}" height="${height}" fill="${band.fill}"/>`).join('\n')}
+${bands.map(band => `<rect x="${band.x}" y="${band.y}" width="${band.width}" height="${band.height}" fill="${band.fill}"${band.opacity < 1 ? ` opacity="${band.opacity}"` : ''}/>`).join('\n')}
 <g fill="none" stroke-width="1.2">${Array.from(frames, ([color, path]) => `<path stroke="${color}" d="${path}"/>`).join('')}</g>
 <g font-family="Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="13.28">
 ${words.join('\n')}

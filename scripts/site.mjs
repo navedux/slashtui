@@ -35,7 +35,7 @@ function themeStyles() {
     return `[data-theme="${theme.name}"]{color-scheme:${side};${Object.entries(own).map(([name, color]) => `--${name}:${color}`).join(';')}}`;
   });
   const roles = Object.keys(themes[0].dark).filter(role => role !== 'text');
-  // A band is also a text colour: its slanted ends are characters.
+  // A band is also a text colour: the side of a button is made of characters.
   return [...all, ...roles.map(role => `.c-${role}{color:var(--${role})}${isBand(role) ? `.b-${role}{background:var(--${role})}` : ''}`)].join('\n');
 }
 

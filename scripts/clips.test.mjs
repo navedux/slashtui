@@ -25,8 +25,8 @@ describe('a cell', () => {
     expect((await paint('✓ 日 a'))[0]).toBe('<i>✓</i> <i class="wide">日</i> a');
   });
 
-  test('with the slanted end of a button says which way it goes, so the page can draw it', async () => {
-    expect((await paint(`\x1b[${role(2)}m◢\x1b[0mok◤`))[0]).toBe('<i class="c-accent rise">◢</i>ok<i class="fall">◤</i>');
+  test('with the side of a button is one piece, so the page can draw it, and says when it is dimmed', async () => {
+    expect((await paint(`\x1b[${role(2)}m▀▀▀\x1b[0m \x1b[2;${role(0)}m▀▀\x1b[0m`))[0]).toBe('<span class="c-accent side">▀▀▀</span> <span class="c-muted dim side">▀▀</span>');
   });
 
   test('stays text, whatever it says', async () => {

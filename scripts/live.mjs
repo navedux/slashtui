@@ -34,6 +34,7 @@ const plugin = {
     if (id === 'slashtui:parts') return id;
     if (id === 'slashtui:start') return join(root, 'packages/core/dist/src/app/render-app.js');
     if (id === 'slashtui:keys') return join(root, 'packages/core/dist/src/keys/hooks.js');
+    if (id === 'slashtui:theme') return join(root, 'packages/core/dist/src/theme/provider.js');
     const bare = id.replace(/^node:/, '');
     if (instead[id]) return join(here, instead[id]);
     if (builtinModules.includes(bare)) return join(here, bare === 'process' ? 'process.js' : 'node.js');

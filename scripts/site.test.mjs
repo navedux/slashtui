@@ -2,10 +2,11 @@ import {existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, utimesSyn
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {afterAll, beforeAll, describe, expect, test} from 'vitest';
+import {spinners} from '../packages/core/dist/src/index.js';
 import {copyLine, markdownToHtml} from './markdown.mjs';
 import {themes} from '../packages/demo/dist/packages/demo/src/themes.js';
 import {keysInWords, pathOf} from './pages.mjs';
-import {fitIn} from '../apps/docs/site/code.js';
+import {fitIn, themeCode} from '../apps/docs/site/code.js';
 import {countStars, shortNumber} from '../apps/docs/site/stars.js';
 import {joinList} from '../apps/docs/site/waitlist.js';
 import {tallest} from './site-pages.mjs';
@@ -277,7 +278,7 @@ describe.each(parts)('the page of $name', part => {
 
   test('its look is one line until someone opens it', () => {
     const [, says, inside] = /<details class="look js">\s*<summary>([^]*?)<\/summary>([^]*?)<\/details>/.exec(html);
-    expect(textIn(says)).toContain('slash, no frame, dots, comfortable');
+    expect(textIn(says)).toContain('slash, no frame, square, comfortable');
     expect(inside).toMatch(/<form [^>]*data-look>/);
   });
 
@@ -319,11 +320,23 @@ test('in high contrast no word has the colour of what is under it', () => {
   for (const [words, band] of [['onBand', 'addBand'], ['onBand', 'selectionBand'], ['accent', 'selectionBand'], ['muted', 'selectionBand'], ['onAccent', 'accentBand']]) expect(colors[words], `${words} on ${band}`).not.toBe(under(band));
 });
 
-test('the slanted ends of a button have the colour of the button', () => {
-  // They are characters, so a recording gives them a text colour. Without one they are white.
-  const bands = Array.from(read('style.css').matchAll(/\.b-(\w+)\{background:/g), ([, role]) => role);
+test('the side of a button has a colour, and one that can be seen on a light page too', () => {
+  // It is made of characters, so a recording gives it a text colour. Without one it is white.
+  const css = read('style.css');
+  const bands = Array.from(css.matchAll(/\.b-(\w+)\{background:/g), ([, role]) => role);
   expect(bands).toContain('selectionBand');
-  for (const role of bands) expect(read('style.css'), role).toContain(`.c-${role}{color:var(--${role})}`);
+  for (const role of bands) expect(css, role).toContain(`.c-${role}{color:var(--${role})}`);
+  // A dark page dims the face of the key for it. On a light one that would be almost white.
+  expect(css).toMatch(/\.still \.dim \{ opacity: 0\.6; \}\n(?:\/\*[^*]*\*\/\n)?\[data-theme="paper"\] \.still \.dim\.c-selectionBand \{ color: var\(--track\); opacity: 1; \}/);
+});
+
+test('the glowing square is the first loader to choose and the usual one, and the code only names another one', () => {
+  const names = Array.from(read('index.html').matchAll(/<input type="radio" name="spinner" value="(\w+)"( checked)?>/g), ([, name, isOn]) => name + (isOn ?? ''));
+  expect(names).toEqual(['square checked', ...Object.keys(spinners).slice(1)]);
+  for (const name of Object.keys(spinners)) expect(read('docs/select.html')).toMatch(new RegExp(`<input type="radio" name="spinner" value="${name}"${name === 'square' ? ' checked' : ''}>`));
+  // @slashtui/core 0.1.2 doesn't know that name yet.
+  expect(themeCode({})).not.toContain('spinner');
+  expect(themeCode({spinner: 'bars'})).toContain("  spinner: 'bars',\n");
 });
 
 test('says what it is and why, and never talks about something to pay for', () => {
@@ -583,7 +596,7 @@ test('the way someone picked to add a part is there before anything is drawn', (
     return page.dataset;
   };
   expect(start({way: 'agent'})).toMatchObject({way: 'agent'});
-  expect(start({way: 'agent', look: {theme: 'nord', colors: {}}})).toMatchObject({way: 'agent', theme: 'nord'});
+  expect(start({way: 'agent', 'my-look': {theme: 'nord', colors: {}}})).toMatchObject({way: 'agent', theme: 'nord'});
   expect(start({})).not.toHaveProperty('way');
 });
 

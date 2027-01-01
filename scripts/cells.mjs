@@ -17,9 +17,6 @@ function roleOf(color) {
   return role;
 }
 
-/** The ends of a button. A page draws them as shapes, because every font has them a bit too small. */
-const slants = {'◢': 'rise', '◤': 'fall'};
-
 const names = {'&': '&amp;', '<': '&lt;', '>': '&gt;'};
 export const escape = text => text.replaceAll(/[&<>]/g, character => names[character]);
 /** What someone reads in a row of HTML. */
@@ -53,13 +50,15 @@ function rowAsHtml(line, cursorAt) {
       cell.isItalic() && 'italic',
       cell.isUnderline() && 'under',
       cell.isStrikethrough() && 'strike',
+      cell.isDim() && 'dim',
       cell.isInverse() && 'inverse',
       x === cursorAt && 'cursor',
+      text === '▀' && 'side', // of a button. A page draws it in one piece, so it closes in every font
     ].filter(Boolean).join(' ');
     // A mark or a letter from another font can be wider or narrower there. It keeps the room it has in a terminal.
-    if (width === 2 || !/^[\x20-\x7e\u2500-\u257f]$/.test(text)) {
+    if (width === 2 || !/^[\x20-\x7e\u2500-\u257f▀]$/.test(text)) {
       close();
-      const all = [look, width === 2 && 'wide', slants[text]].filter(Boolean).join(' ');
+      const all = [look, width === 2 && 'wide'].filter(Boolean).join(' ');
       html += `<i${all && ` class="${all}"`}>${escape(text)}</i>`;
       continue;
     }
