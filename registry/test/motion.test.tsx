@@ -64,7 +64,7 @@ describe('an update', () => {
 });
 
 describe('big lettering', () => {
-  test.each(['日本語テスト', 'café 日本', 'hello?'])('%s has a sign without a drawing, so it stays normal text', async words => {
+  test.each(['日本語テスト', 'café 日本', 'hello*'])('%s has a sign without a drawing, so it stays normal text', async words => {
     app = await openApp(<DotTitle>{words}</DotTitle>);
     expect(app.text().trim()).toBe(words);
   });

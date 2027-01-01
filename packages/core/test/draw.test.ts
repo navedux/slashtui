@@ -71,7 +71,7 @@ describe('letters', () => {
   };
 
   test('every sign has a shape of its own', () => {
-    const signs = [...'abcdefghijklmnopqrstuvwxyz0123456789.-/!'];
+    const signs = [..."abcdefghijklmnopqrstuvwxyz0123456789.-/!?_@+:#&'"];
     const shapes = signs.map(sign => show(sign, 24, 32).join('\n'));
     expect(shapes.filter(shape => !shape.includes('#'))).toEqual([]);
     expect(new Set(shapes).size).toBe(signs.length);

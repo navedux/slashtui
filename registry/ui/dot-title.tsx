@@ -5,7 +5,7 @@ import {Box} from './box.js';
 import {Line, Text} from './text.js';
 
 export interface DotTitleProps {
-  /** A word or two: a to z, 0 to 9 and `. - / !`. */
+  /** A word or two: a to z, 0 to 9 and `. - / ! ? _ @ + : # & '`. */
   children: string;
   /** What the letters are made of. Slashes look best with 12 rows or more. */
   texture?: 'dots' | 'slashes';

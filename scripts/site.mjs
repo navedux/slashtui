@@ -42,7 +42,7 @@ function themeStyles() {
 
 export function buildSite(folder = join(root, 'apps/docs/dist'), read = recorded) {
   const {parts, guides} = writePages(folder);
-  const all = {parts, guides};
+  const all = {parts, guides, read};
   const fonts = readdirSync(join(root, 'apps/docs/site/fonts')).filter(file => file.endsWith('.woff2'));
   const put = (path, text) => {
     mkdirSync(dirname(join(folder, path)), {recursive: true});
@@ -64,7 +64,7 @@ export function buildSite(folder = join(root, 'apps/docs/dist'), read = recorded
   // And the Markdown copy of a page says which page it belongs to, so a search shows the page.
   put('_headers', `/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/docs/*.md\n  Link: <${addressOf('/docs/:splat')}>; rel="canonical"\n`);
   // The pictures are the README's, and npm can only show one that's online.
-  for (const file of ['home.css', 'home.js', 'site.js', 'code.js', 'copy.js', 'tube.js', 'waitlist.js', 'readme-dark.svg', 'readme-light.svg', 'share.png']) copyFileSync(join(root, 'apps/docs/site', file), join(folder, file));
+  for (const file of ['home.css', 'home.js', 'site.js', 'stars.js', 'code.js', 'copy.js', 'tube.js', 'waitlist.js', 'readme-dark.svg', 'readme-light.svg', 'share.png']) copyFileSync(join(root, 'apps/docs/site', file), join(folder, file));
   return all;
 }
 

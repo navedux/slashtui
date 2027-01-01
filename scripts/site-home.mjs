@@ -1,12 +1,11 @@
 // The first page of slashui.dev: the screen, and under it one instrument for each thing the kit can do. In every one of them runs one of the parts.
 import {spinners} from '../packages/core/dist/src/index.js';
 import {frames, themes} from '../packages/demo/dist/packages/demo/src/themes.js';
-import {markWidths} from '../apps/docs/site/code.js';
 import {escape} from './cells.mjs';
 import {attribute} from './markdown.mjs';
 import {addCommand} from './pages.mjs';
 import {site} from './registry.mjs';
-import {accents, addressOf, copyLine, demo, hintFor, lookCode, nameOf, octocat, page, pieceBlock, source, still, swatch, tabs} from './site-pages.mjs';
+import {accents, addressOf, bigName, copyLine, demo, hintFor, lookCode, nameOf, octocat, page, pieceBlock, source, still, swatch, tabs} from './site-pages.mjs';
 
 const round = number => Math.round(number * 10) / 10;
 
@@ -101,7 +100,7 @@ ${themes.map(themePlate).join('\n')}
 
 const roles = ['text', 'accent', 'success', 'warning', 'danger', 'info'];
 /** The chosen theme in numbers. The script fills them in. */
-const readout = `<div class="readout js"><p class="theme"><b data-theme-name>[slash]</b></p><dl>${roles.map(role => `<div><dt><i class="c-${role}" style="${role === 'text' ? 'color:var(--text)' : ''}"></i>${role}</dt><dd data-color="${role}"></dd></div>`).join('')}</dl></div>`;
+const readout = `<div class="readout js"><p class="theme"><b data-theme-name>slash</b></p><dl>${roles.map(role => `<div><dt><i class="c-${role}" style="${role === 'text' ? 'color:var(--text)' : ''}"></i>${role}</dt><dd data-color="${role}"></dd></div>`).join('')}</dl></div>`;
 
 const corners = {none: '··\n··', rounded: '╭─╮\n╰─╯', single: '┌─┐\n└─┘', double: '╔═╗\n╚═╝', bold: '┏━┓\n┗━┛', bar: '▌  \n▌  '};
 const option = (name, value, picture, isOn) => `<label><input type="radio" name="${name}" value="${value}"${isOn ? ' checked' : ''}><span class="picture" aria-hidden="true">${picture}</span><span>${value}</span></label>`;
@@ -200,7 +199,7 @@ export function homePage(all, read, fonts) {
 <canvas aria-hidden="true"></canvas>
 <form class="js"><input type="text" name="ask" placeholder="type / to see what you can do" role="combobox" aria-label="Type a command, or the name of a part" aria-expanded="false" aria-controls="commands" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" data-1p-ignore data-lpignore="true"><ul class="sr" role="listbox" id="commands" aria-label="Commands and parts"></ul></form>
 </div>
-<div class="mark" data-nosnippet>${demo(part('dot-title'), read, {picture: 'mark', widths: markWidths, given: {children: 'slashui', texture: 'slashes', height: 16}, more: ' data-fill aria-hidden="true"'})}</div>
+${bigName(all)}
 <div class="two">
 <div>
 <h1><span class="sr">slashui, </span>a terminal UI library for Ink and React.</h1>

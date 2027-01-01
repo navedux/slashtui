@@ -5,6 +5,7 @@ import {afterAll, beforeAll, describe, expect, test} from 'vitest';
 import {markdownToHtml} from './markdown.mjs';
 import {themes} from '../packages/demo/dist/packages/demo/src/themes.js';
 import {keysInWords} from './pages.mjs';
+import {countStars, shortNumber} from '../apps/docs/site/stars.js';
 import {joinList} from '../apps/docs/site/waitlist.js';
 import {tallest} from './site-pages.mjs';
 import titles from '../apps/docs/titles.json' with {type: 'json'};
@@ -53,9 +54,29 @@ describe.each(pages)('%s', page => {
   test('the top and the bottom ask for a star, and lead to the repository', () => {
     for (const place of ['header class="top"', 'footer']) {
       const [tag] = place.split(' ');
-      const link = new RegExp(`<${place}>[^]*?<a class="star" href="https://github\\.com/navedux/slashtui">([^]*?)</a>[^]*?</${tag}>`).exec(html);
+      const link = new RegExp(`<${place}>[^]*?<a class="hl star" href="https://github\\.com/navedux/slashtui">([^]*?)</a>[^]*?</${tag}>`).exec(html);
       expect(link && textIn(link[1]), tag).toBe('star on GitHub');
     }
+  });
+
+  test('the bar at the top has the same five ways on, ends with the star, and says where you are', () => {
+    const bar = /<header class="top">[^]*?<\/header>/.exec(html)[0];
+    expect(Array.from(bar.matchAll(/ href="([^"]+)"| data-do="([^"]+)"/g), ([, address, job]) => address ?? job)).toEqual(['/', '/parts', '/docs/start', 'find', 'theme', 'https://github.com/navedux/slashtui']);
+    const isOneOf = list => list.some(({name}) => page === `docs/${name}.html`);
+    const here = page === 'parts.html' || isOneOf(parts) ? ['/parts'] : isOneOf(guides) ? ['/docs/start'] : [];
+    expect(Array.from(bar.matchAll(/href="([^"]+)" aria-current="(?:page|true)"/g), ([, address]) => address)).toEqual(here);
+  });
+
+  test('the bottom leads to every kind of part, every guide and the project, and has a word to type over', () => {
+    const foot = /<footer>[^]*?<\/footer>/.exec(html)[0];
+    const links = Array.from(foot.matchAll(/ href="([^"]+)"/g), ([, address]) => address);
+    const kinds = new Set(parts.map(({group}) => `/parts#${group.toLowerCase().replaceAll(' ', '-')}`));
+    expect(links).toEqual(expect.arrayContaining([...kinds, ...guides.map(({name}) => `/docs/${name}`), '/changelog', '/llms.txt', '/#pro', 'https://github.com/navedux/slashtui/issues', 'https://www.npmjs.com/package/slashtui']));
+    expect(foot).toMatch(/<input type="text" name="word"[^>]* aria-label="[^"]+"/);
+    expect(foot).toMatch(/data-part="dot-title"[^>]* data-options="[^"]*slashui/);
+    expect(textIn(foot)).toContain('npx slashtui');
+    // Small phones have no room for the theme in the bar.
+    expect(Array.from(foot.matchAll(/ data-do="([^"]+)"/g), ([, job]) => job)).toEqual(['theme', 'still']);
   });
 
   test('every link and every place it points to is there', () => {
@@ -115,7 +136,7 @@ describe('the logo', () => {
   test('every page shows it once, at the top', () => {
     for (const page of pages.filter(page => page !== '404.html')) expect(logos(read(page)), page).toHaveLength(1);
     expect(read('docs/select.html')).toMatch(/<a class="logo" href="\/"><svg class="dial"[^]*?<\/svg><span>slashui<\/span><\/a>/);
-    expect(read('index.html')).toMatch(/<header class="top">\s*<span class="logo"><svg class="dial"/);
+    expect(read('index.html')).toMatch(/<header class="top">\s*<a class="logo" href="\/"><svg class="dial"/);
   });
 
   test('it never gets in the way of the words', () => {
@@ -295,6 +316,32 @@ test('the waitlist is the last thing on the first page, asks for one address, an
   expect(read('site.js')).toContain("one('[data-waitlist] button')?.removeAttribute('disabled');");
 });
 
+test('the bar at the top stays there, and a place someone jumps to stops under it', () => {
+  const css = read('style.css');
+  expect(css).toMatch(/\.top \{[^}]*position: sticky;[^}]*top: 0;/);
+  expect(css).toMatch(/html \{[^}]*scroll-padding-top: calc\(var\(--bar\)/);
+});
+
+test('the number of stars comes from GitHub, once in ten minutes at most, and nobody hears which page asked', async () => {
+  const memory = new Map();
+  const asked = [];
+  const answering = (ok, stars) => async (address, {referrerPolicy}) => (asked.push([address, referrerPolicy]), {ok, json: async () => ({stargazers_count: stars})});
+  expect(await countStars(memory, {send: answering(true, 2), now: 1000})).toBe(2);
+  expect(asked).toEqual([['https://api.github.com/repos/navedux/slashtui', 'no-referrer']]);
+  expect(await countStars(memory, {send: answering(true, 3), now: 600_999})).toBe(2);
+  expect(asked).toHaveLength(1);
+  expect(await countStars(memory, {send: answering(true, 3), now: 601_000})).toBe(3);
+  // GitHub says no to someone who asks too often. The last number stays, and without one there is none.
+  for (const failing of [answering(false), answering(true, 'many'), async () => { throw new TypeError('offline'); }]) {
+    expect(await countStars(memory, {send: failing, now: 9_000_000})).toBe(3);
+    expect(await countStars(new Map(), {send: failing})).toBeUndefined();
+  }
+});
+
+test('a big number is short', () => {
+  expect([0, 2, 940, 1234, 56_180, 132_000].map(shortNumber)).toEqual(['0', '2', '940', '1.2k', '56.2k', '132k']);
+});
+
 test('joining says how it went, in words', async () => {
   const sent = [];
   const answering = status => async (path, {method, headers, body}) => (sent.push([path, method, headers['content-type'], JSON.parse(body)]), {status});
@@ -341,7 +388,7 @@ test('the first page starts with a screen that takes commands, and has the name 
   expect(screen).toContain('<ul class="sr" role="listbox" id="commands"');
   // The picture in characters stays, for a browser without scripts or without a graphics card.
   expect(html).toContain('<div class="mark"');
-  expect(read('style.css')).toContain('html[data-js]:not([data-flat]) .mark { display: none; }');
+  expect(read('style.css')).toContain('html[data-js]:not([data-flat]) .hero .mark { display: none; }');
   expect(html).toContain('<link rel="modulepreload" href="/tube.js">');
   expect(existsSync(join(folder, 'tube.js'))).toBe(true);
   for (const page of pages) if (page !== 'index.html') expect(read(page), page).not.toContain('tube');

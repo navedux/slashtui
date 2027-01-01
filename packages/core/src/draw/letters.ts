@@ -55,6 +55,14 @@ const letters: Record<string, readonly Stroke[]> = {
   '-': [line([0, 5.5], [2.4, 5.5])],
   '/': [line([0, 8], [3.2, 0])],
   '!': [line([0, 0], [0, 5.2]), dot(0, 8)],
+  '?': [ring(2.1, 2.1, 2.1, 2.1, 180, 400), line([3.7, 3.45], [2.1, 4.7], [2.1, 5.3]), dot(2.1, 8)],
+  _: [line([0, 10], [4.4, 10])],
+  '@': [ring(4.8, 5.4, 4.8, 5.1, 50, 360), ring(4.8, 5.4, 1.6, 1.8), line([6.4, 3.6], [6.4, 6]), ring(8, 6, 1.6, 1.6, 0, 180)],
+  '+': [line([2.1, 3.4], [2.1, 7.6]), line([0, 5.5], [4.2, 5.5])],
+  ':': [dot(0, 3.7), dot(0, 8)],
+  '#': [line([1.6, 0], [0.8, 8]), line([4.6, 0], [3.8, 8]), line([0.2, 2.5], [5.4, 2.5]), line([0, 5.5], [5.2, 5.5])],
+  '&': [line([5.4, 8], [0.9, 2.5]), ring(2.3, 1.7, 1.5, 1.7, 150, 390), line([3.6, 2.5], [1, 4.6]), ring(2.3, 6, 2.3, 2, 220, 10), line([4.5, 6.3], [5.2, 4.7])],
+  "'": [line([0, 0], [0, 1.6])],
 };
 
 const thick = 1.7;
@@ -70,7 +78,7 @@ function farFrom([x, y]: Point, [ax, ay]: Point, [bx, by]: Point): number {
 
 const nothing = {width: 0, height: 0, isOn: () => false};
 
-/** Big lettering for `drawDots`, as large as fits: a to z, 0 to 9 and `. - / !`. With any other sign in it there is no drawing: half a word says something else. */
+/** Big lettering for `drawDots`, as large as fits: a to z, 0 to 9 and `. - / ! ? _ @ + : # & '`. With any other sign in it there is no drawing: half a word says something else. */
 export function letterDots(text: string, width: number, height: number): {width: number; height: number; isOn(x: number, y: number): boolean} {
   const strokes: Stroke[] = [];
   let x = 0;

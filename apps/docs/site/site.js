@@ -1,6 +1,7 @@
 // Running the parts, changing them, copying and finding. Without this file every page still says and shows everything.
 import {fillIn, markWidths, themeCode} from './code.js';
 import {copy} from './copy.js';
+import {countStars, shortNumber} from './stars.js';
 import {joinList} from './waitlist.js';
 
 const all = (selector, inside = document) => [...inside.querySelectorAll(selector)];
@@ -60,7 +61,7 @@ async function setLook(change) {
 }
 
 function showLook() {
-  for (const label of all('[data-theme-name]')) label.textContent = `[${look.theme.replace('-', ' ')}]`;
+  for (const label of all('[data-theme-name]')) label.textContent = look.theme.replace('-', ' ');
   for (const input of all('[data-look] input')) input.checked = input.value === (look[input.name] ?? '');
   for (const pre of all('[data-theme-code]')) showCode(pre, themeCode({...look, accent: look.accent || undefined}));
   const colors = getComputedStyle(page);
@@ -309,7 +310,10 @@ addEventListener('input', ({target}) => {
   } else if (target.name === 'columns') demoIn(target.closest('article')).setColumns(target.value);
   else if (target.closest('[data-own]')) changeOwn(target.closest('[data-own]'));
   else if (target.closest('[data-look]')) setLook({[target.name]: target.value, ...(target.name === 'theme' && {accent: ''})});
-  else if (target.name === 'kind') for (const card of all('[data-kind]')) card.hidden = target.value !== '' && card.dataset.kind !== target.value;
+  else if (target.name === 'word') {
+    const big = demoIn(target.closest('.word'));
+    big.setOptions({...JSON.parse(big.element.dataset.options), ...(target.value.trim() && {children: target.value})});
+  } else if (target.name === 'kind') for (const card of all('[data-kind]')) card.hidden = target.value !== '' && card.dataset.kind !== target.value;
   else for (const turn of all(`[data-turn="${target.name}"]`)) turn.classList.toggle('later', turn.dataset.value !== target.value);
 });
 
@@ -413,7 +417,7 @@ word.addEventListener('keydown', event => {
 find.addEventListener('click', event => event.target === find && find.close());
 
 const showStill = () => {
-  for (const button of all('[data-do="still"]')) button.setAttribute('aria-pressed', String(isStill));
+  for (const button of all('[data-do="still"]')) button.textContent = isStill ? 'start all motion' : 'stop all motion';
   page.toggleAttribute('data-still', isStill);
   document.dispatchEvent(new Event('still'));
 };
@@ -486,6 +490,9 @@ if (glass) {
 }
 
 addEventListener('click', ({target}) => {
+  if (target.closest?.('.word .mark')) one('.word input').focus();
+  // Every kind is shown again before the page goes to one of them.
+  if (target.closest?.('a[href^="/parts#"]')) one('[name="kind"][value=""]')?.click();
   const button = target.closest?.('button');
   if (!button) return;
   if ('copy' in button.dataset) copyBeside(button);
@@ -513,6 +520,18 @@ addEventListener('keydown', event => {
     else openFind();
   } else if (key.toLowerCase() === 't') nextTheme();
 });
+
+// --- stars ---
+
+function showStars(count) {
+  const place = one('[data-stars]');
+  place.parentElement.hidden = count === undefined;
+  if (count === undefined) return;
+  place.textContent = shortNumber(count);
+  place.closest('a').setAttribute('aria-label', `star on GitHub, ${count} so far`);
+}
+if (stored.get('stars')) showStars(stored.get('stars').count);
+countStars(stored).then(showStars);
 
 showLook();
 showStill();

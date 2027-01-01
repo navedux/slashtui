@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {frames, themes} from '../packages/demo/dist/packages/demo/src/themes.js';
 import titles from '../apps/docs/titles.json' with {type: 'json'};
-import {fillIn, themeCode, usualOf} from '../apps/docs/site/code.js';
+import {fillIn, markWidths, themeCode, usualOf} from '../apps/docs/site/code.js';
 import {options} from '../registry/examples/options.ts';
 import {escape} from './cells.mjs';
 import {dial} from './logo.mjs';
@@ -14,8 +14,9 @@ import {site} from './registry.mjs';
 const root = join(import.meta.dirname, '..');
 export const source = 'https://github.com/navedux/slashtui';
 export const octocat = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.01 8.01 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82a7.6 7.6 0 0 0-4 0c-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94l.01 1.49c0 .21-.15.45-.55.38A8 8 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>';
-/** The way to the repository. On a phone the top only has room for its first word, a screen reader says all of it. */
-const star = `<a class="star" href="${source}">${octocat}<span>star<span class="far"> on GitHub</span></span></a>`;
+const starSign = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .8l2.2 4.7 5.1.7-3.7 3.5.9 5.1L8 12.3l-4.5 2.5.9-5.1L.7 6.2l5.1-.7z"/></svg>';
+/** The way to the repository. On a phone the bar only has room for the sign and the number, a screen reader says all of it. */
+const star = (more = '') => `<a class="hl star" href="${source}">${octocat}<span class="far">star on GitHub</span>${more}</a>`;
 
 /** The same text in the plainest form, for a title or a description. */
 const plain = text => text.replaceAll('`', '').replaceAll(/\[([^\]]+)\]\([^)]+\)/g, '$1');
@@ -131,6 +132,31 @@ function finder({parts, guides}) {
 </dialog>`;
 }
 
+/** The name in big letters, as wide as its place. */
+export const bigName = ({parts, read}) => `<div class="mark" data-nosnippet>${demo(parts.find(({name}) => name === 'dot-title'), read, {picture: 'mark', widths: markWidths, given: {children: 'slashui', texture: 'slashes', height: 16}, more: ' data-fill aria-hidden="true"'})}</div>`;
+
+/** What a kind of part is called in an address. */
+const placeOf = group => group.toLowerCase().replaceAll(' ', '-');
+
+/** The end of every page: all the ways on, and a word to type over. */
+function foot(all) {
+  const {parts, guides} = all;
+  const list = (title, [address, some], entries) => `<nav class="cell" aria-label="${title}"><p>${address ? `<a href="${address}">${title.toLowerCase()} <i>${some.length}</i></a>` : title.toLowerCase()}</p><ul>${entries.map(([to, text, count = '']) => `<li><a href="${to}">${text}${count && ` <i>${count}</i>`}</a></li>`).join('')}</ul></nav>`;
+  return `<footer>
+<div class="cells">
+${list('Parts', ['/parts', parts], Array.from(byGroup(parts), ([group, some]) => [`/parts#${placeOf(group)}`, group, some.length]))}
+${list('Guides', ['/docs/start', guides], guides.map(guide => [linkTo(guide), escape(guide.title)]))}
+${list('Project', [], [['/changelog', 'Changelog'], [`${source}/issues`, 'Report a bug'], ['https://www.npmjs.com/package/slashtui', 'npm'], [`${source}/blob/main/LICENSE`, 'MIT licence'], ['/llms.txt', 'llms.txt'], ['/#pro', 'slashui Pro']])}
+<div class="cell call"><p><b>it's all on GitHub.</b> a star helps other people find it.</p><div class="go">${star()}${copyLine('npx slashtui')}</div></div>
+<div class="cell word">
+<div class="prompt"><label class="js"><span aria-hidden="true">❯</span><input type="text" name="word" placeholder="type your app's name" aria-label="A name, to see it in big letters" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true"></label><p class="links"><a href="/docs/dot-title">made with dot title</a></p></div>
+${bigName(all)}
+</div>
+</div>
+<p class="last"><span>free and open source</span><button type="button" class="js" data-do="theme">theme <i data-theme-name>slash</i></button><button type="button" class="js" data-do="still">stop all motion</button><a href="#content">back to the top</a></p>
+</footer>`;
+}
+
 /** Before anything is drawn: the theme someone picked last time. */
 const early = `<script>{const r=document.documentElement;r.dataset.js='';try{const l=JSON.parse(localStorage.getItem('look'));if(l){r.dataset.theme=l.theme;for(const k in l.colors)r.style.setProperty(k,l.colors[k])}}catch{}}</script>`;
 
@@ -139,6 +165,9 @@ const counter = '<script defer src="https://collect.tracwell.app/script.js" data
 
 export function page(all, {title, description, path, markdown, data, fonts, isHome = false, main}) {
   const about = attribute(plain(description));
+  const isOneOf = list => list.some(one => linkTo(one) === path);
+  const here = path === '/parts' || isOneOf(all.parts) ? '/parts' : isOneOf(all.guides) ? '/docs/start' : undefined;
+  const way = (address, text) => `<a href="${address}"${address === here ? ` aria-current="${path === here ? 'page' : 'true'}"` : ''}>${text}</a>`;
   return `<!doctype html>
 <html lang="en" data-theme="slash">
 <head>
@@ -166,16 +195,16 @@ ${data ? `<script type="application/ld+json">${JSON.stringify(data).replaceAll('
 <body>
 <a class="skip" href="#content">Skip to the content</a>
 <header class="top">
-${isHome ? `<span class="logo">${dial()}</span>` : `<a class="logo" href="/">${dial()}<span>slashui</span></a>`}
-<nav aria-label="Site"><a href="/parts">parts <i>[${all.parts.length}]</i></a><a href="/docs/start">guides</a>${star}</nav>
-<button type="button" class="js" data-do="theme">theme <i data-theme-name>[slash]</i></button><button type="button" class="js" data-do="find">search <i>[/]</i></button>
+<a class="logo" href="/">${dial()}<span>slashui</span></a>
+<nav aria-label="Site">${way('/parts', `parts <i>${all.parts.length}</i>`)}${way('/docs/start', 'guides')}</nav>
+<button type="button" class="js" data-do="find" aria-keyshortcuts="/"><span><i aria-hidden="true">/</i> <span>search</span> <span>parts and guides</span></span></button>
+<button type="button" class="js" data-do="theme" aria-keyshortcuts="T"><b aria-hidden="true"></b><span>theme <i data-theme-name>slash</i></span></button>
+${star(`<b class="count js">${starSign}<span data-stars></span></b>`)}
 </header>
 <main id="content" tabindex="-1"${isHome ? '' : ' class="part"'}>
 ${main}
 </main>
-<footer>
-<span>slashui</span><a href="/parts">parts</a><a href="/docs/start">guides</a><a href="/changelog">changelog</a><a href="/llms.txt">llms.txt</a><button type="button" class="js" data-do="still" aria-pressed="false">stop all motion</button>${star}<a class="last" href="${source}">free and open source, MIT licence</a>
-</footer>
+${foot(all)}
 ${finder(all)}
 <p class="sr" role="status"></p>
 </body>
@@ -203,7 +232,8 @@ export function partsPage(all, read, fonts) {
   const groups = [...byGroup(all.parts).keys()];
   // A whole screen gets the whole width.
   const isScreen = part => part.group === groups[0];
-  const card = part => `<article data-kind="${attribute(part.group)}"${isScreen(part) ? ' class="wide"' : ''}><h2><a href="${linkTo(part)}">${nameOf(part.title)}</a></h2><p>${sentence(part.line)}</p>${demo(part, read, isScreen(part) ? {} : {columns: 48})}</article>`;
+  const isFirst = part => part === all.parts.find(({group}) => group === part.group);
+  const card = part => `<article${isFirst(part) ? ` id="${placeOf(part.group)}"` : ''} data-kind="${attribute(part.group)}"${isScreen(part) ? ' class="wide"' : ''}><h2><a href="${linkTo(part)}">${nameOf(part.title)}</a></h2><p>${sentence(part.line)}</p>${demo(part, read, isScreen(part) ? {} : {columns: 48})}</article>`;
   const main = `<h1>All parts${called('terminal UI components')}</h1>
 <p class="say">${all.parts.length} of them, and each one is running. <b>open one to change its options.</b></p>
 ${tabs('kind', [['', 'all'], ...groups.map(group => [group, group.toLowerCase()])], '', 'Kind of part')}
