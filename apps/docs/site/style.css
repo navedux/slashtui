@@ -14,8 +14,6 @@
   --tick: color-mix(in srgb, var(--text) 78%, var(--ground));
   --ink: linear-gradient(var(--tick) 0 0);
   --side: 40px;
-  /* The small block on the corners of what you can press, and in front of a link. */
-  --block: 5px;
   /* How high the bar at the top is. Whatever stops under it counts with that. */
   --bar: 64px;
   /* What a button or a highlight is cut to: ◢ like this ◤ */
@@ -76,9 +74,7 @@ ul, ol { padding: 0; }
 .top [data-do='theme'] b { width: 14px; height: 14px; border: 1px solid var(--accentBand); background: linear-gradient(135deg, transparent 50%, var(--accentBand) 50%); }
 /* The longest name fits, so the bar stands still when it changes. */
 .top [data-theme-name] { display: inline-block; min-width: 13ch; letter-spacing: 0; text-transform: none; }
-.top .star { --out: 2px; --block: 3px; height: 36px; margin: 0 14px 0 22px; padding: 0 16px; font-size: 13px; }
-/* It's on every page, so its blocks wait until it's pointed at. */
-.top .star:not(:hover, :focus-visible)::after { opacity: 0; }
+.top .star { --cut: 3px; --deep: 5px; height: 40px; margin: 0 14px 0 22px; padding: 0 16px var(--deep); font-size: 13px; }
 .count { display: flex; align-items: center; justify-content: center; gap: 0.6ch; align-self: stretch; min-width: 7ch; margin: 6px -8px 6px 2px; padding-left: 14px; border-left: 1px solid color-mix(in srgb, var(--onAccent) 26%, transparent); font-weight: 500; font-variant-numeric: tabular-nums; }
 .count svg { width: 13px; height: 13px; }
 /* The sign starts where the page does. What's left of it is room for the ring of whoever comes by keyboard. */
@@ -148,53 +144,42 @@ footer .last { display: flex; flex-wrap: wrap; align-items: center; gap: 0 32px;
 
 /* --- pieces --- */
 
-/* A small block on each corner of a box. `--near` is how far in they stand. */
-:is(.hl, .copy.line, .bay, .switches label)::after {
-  --ink: linear-gradient(var(--tick) 0 0);
-  --far: calc(100% - var(--near));
-  --blocks: var(--ink) var(--near) var(--near) / var(--block) var(--block), var(--ink) var(--far) var(--near) / var(--block) var(--block), var(--ink) var(--near) var(--far) / var(--block) var(--block), var(--ink) var(--far) var(--far) / var(--block) var(--block);
-  content: '';
-  position: absolute;
-  background: var(--blocks);
-  background-repeat: no-repeat;
-  pointer-events: none;
-}
-
-/* Two kinds of button: a lit one for the step that matters, and glass for a line to copy.
-   Point at one and a line grows from each block to the next. Press it and they close in. */
-@property --lock { syntax: '<length>'; inherits: true; initial-value: 0px; }
-@property --reach { syntax: '<percentage>'; inherits: true; initial-value: 0%; }
-:is(.hl, .copy.line)::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--fill); box-shadow: var(--light); pointer-events: none; }
-/* The blocks move inside of a box that stays, so a press at the very edge still counts. */
-:is(.hl, .copy.line)::after {
-  inset: calc(-2px - var(--out) - var(--block));
-  --near: calc(2px - var(--lock));
-  /* The lines go through the middle of the blocks. */
-  --mid: calc(var(--near) + (var(--block) - 1px) / 2);
-  --end: calc(100% - var(--mid));
-  --long: calc(100% - 2 * var(--near));
-  --line-of: var(--tick) var(--reach), transparent 0 calc(100% - var(--reach)), var(--tick) 0;
-  background: var(--blocks), linear-gradient(90deg, var(--line-of)) 50% var(--mid) / var(--long) 1px, linear-gradient(90deg, var(--line-of)) 50% var(--end) / var(--long) 1px, linear-gradient(var(--line-of)) var(--mid) 50% / 1px var(--long), linear-gradient(var(--line-of)) var(--end) 50% / 1px var(--long);
-  background-repeat: no-repeat;
-}
-.hl::after { pointer-events: auto; }
-/* The fine lines and the light are the ones of the screen at the top. Paper has no light of its own. */
-.hl {
-  --out: 3px;
-  --tick: var(--text);
-  --shine: light-dark(transparent, color-mix(in srgb, var(--accentBand) 50%, transparent));
-  --fill: repeating-linear-gradient(transparent 0 2px, color-mix(in srgb, var(--onAccent) 7%, transparent) 2px 3px), radial-gradient(90% 180% at 50% 50%, light-dark(var(--accentBand), color-mix(in srgb, var(--accentBand), white 30%)), var(--accentBand) 70%);
-  --light: 0 0 30px -6px var(--shine);
-  display: inline-flex;
+/* Everything you press is a key: a face that stands on its side, with a step out of every corner like a pixel drawing has.
+   Point at one and it gives a little. Press it and it goes all the way down. A small one lights up while it's down, and the button that matters is always lit. */
+:where(.hl, .copy.line, .key, .cap, .switches label) {
+  --cut: 3px;
+  --deep: 5px;
+  --down: 0px;
+  --takes: 130ms;
+  --far: calc(100% - var(--cut));
+  --shape: polygon(0 var(--cut), var(--cut) var(--cut), var(--cut) 0, var(--far) 0, var(--far) var(--cut), 100% var(--cut), 100% var(--far), var(--far) var(--far), var(--far) 100%, var(--cut) 100%, var(--cut) var(--far), 0 var(--far));
+  --face: light-dark(color-mix(in srgb, var(--text) 11%, var(--ground)), color-mix(in srgb, var(--text) 12%, var(--ground)));
+  --shine: linear-gradient(light-dark(rgb(255 255 255 / 25%), color-mix(in srgb, var(--text) 16%, transparent)) 1px, light-dark(rgb(255 255 255 / 25%), color-mix(in srgb, var(--text) 5%, transparent)) 1px, transparent);
+  --side: light-dark(color-mix(in srgb, var(--text) 26%, var(--ground)), color-mix(in srgb, var(--text) 7%, var(--ground)));
   position: relative;
   isolation: isolate;
+  &::before, &::after { content: ''; position: absolute; clip-path: var(--shape); pointer-events: none; }
+  &::before { inset: 0 0 var(--deep); z-index: -1; background: var(--face) var(--shine); }
+  &::after { inset: var(--deep) 0 0; z-index: -2; background: var(--side); }
+  /* Only the face and its words move. The box stays, so a press at the very edge still counts. */
+  &::before, & > :not(input, .wire) { transform: translateY(var(--down)); }
+}
+.hl, .key:active, .cap:is([data-hit], [data-down], :active), .switches label:is(:active, :has(:checked)) {
+  --face: var(--accentBand);
+  --shine: linear-gradient(light-dark(transparent, rgb(255 255 255 / 30%)), transparent 70%);
+  --side: color-mix(in srgb, var(--accentBand) 43%, light-dark(var(--ground), black));
+  color: var(--onAccent);
+}
+.hl {
+  --cut: 4px;
+  --deep: 7px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 12px;
-  height: 50px;
-  padding: 0 24px;
+  height: 54px;
+  padding: 0 24px var(--deep);
   white-space: nowrap;
-  color: var(--onAccent);
   font-size: 14px;
   font-weight: 500;
   letter-spacing: 0.08em;
@@ -217,9 +202,7 @@ footer .last { display: flex; flex-wrap: wrap; align-items: center; gap: 0 32px;
 .tabs label::after { content: ''; position: absolute; inset: auto 0 4px; height: 1px; background: var(--line); pointer-events: none; }
 .tabs label:has(:checked) { color: var(--text); }
 .tabs label:has(:checked)::after { bottom: 2px; height: 4px; background: var(--accentBand); clip-path: var(--thin-slant); }
-.tabs label:has(:focus-visible), .copy:has(:focus-visible) { outline: 1px solid var(--text); outline-offset: 3px; }
-/* The ring goes from block to block. */
-.hl:focus-visible, .copy.line:has(:focus-visible) { outline: 1px solid var(--text); outline-offset: calc(var(--out) + (var(--block) - 1px) / 2); }
+.tabs label:has(:focus-visible) { outline: 1px solid var(--text); outline-offset: 3px; }
 .swatches { gap: 4px; margin-left: -4px; }
 .swatches label { width: 40px; justify-content: center; }
 .swatches label::after { content: none; }
@@ -237,7 +220,7 @@ footer .last { display: flex; flex-wrap: wrap; align-items: center; gap: 0 32px;
 .join [aria-invalid] { border-color: var(--danger); }
 .join .wrong { grid-column: 2; min-height: 1.7em; color: var(--danger); }
 .join .hl { grid-column: 2; justify-self: start; }
-.join .hl:disabled { --tick: var(--line); --fill: var(--line); --light: none; cursor: default; }
+.join .hl:disabled { --down: var(--deep); --face: var(--line); --shine: none; --side: color-mix(in srgb, var(--text) 16%, var(--ground)); color: var(--text); cursor: default; }
 .join input::placeholder { color: var(--subtle); }
 
 /* Something to copy. In a single line all of it is the button. */
@@ -251,25 +234,24 @@ footer .last { display: flex; flex-wrap: wrap; align-items: center; gap: 0 32px;
 .copy > button span + span, .copy > button[data-done] span:first-child { display: none; }
 .copy > button[data-done] span + span { display: inline; color: var(--text); }
 .copy.line {
-  --out: -3px;
-  --tick: var(--text);
-  --shine: color-mix(in srgb, var(--text) 6%, transparent);
-  --fill: linear-gradient(color-mix(in srgb, var(--text) 9%, var(--ground)), color-mix(in srgb, var(--text) 5%, var(--ground)));
-  --light: inset 0 0 0 1px color-mix(in srgb, var(--text) 13%, transparent), inset 0 1px color-mix(in srgb, var(--text) 12%, transparent), inset 0 0 24px var(--shine);
-  isolation: isolate;
+  --cut: 4px;
+  --deep: 7px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 22px;
-  min-height: 50px;
-  padding: 11px 22px;
+  min-height: 54px;
+  padding: 9px 22px calc(9px + var(--deep));
+  overflow: clip;
   background: none;
   box-shadow: none;
   color: var(--text);
   overflow-wrap: anywhere;
 }
-.copy.line > button { position: static; flex: none; align-self: stretch; min-height: 0; padding-left: 22px; border-left: 1px solid var(--line); background: none; box-shadow: none; }
-.copy.line > button::before { inset: 0; }
+.copy.line > button { position: relative; inset: auto; flex: none; align-self: stretch; min-height: 0; padding-left: 22px; border-left: 1px solid var(--line); background: none; box-shadow: none; }
+/* It reaches over all of the line, which cuts off what's too much. */
+.copy.line > button::before { inset: -40px -22px -40px -100vw; }
+.copy:has(:focus-visible) { outline: 1px solid var(--text); outline-offset: 5px; }
 .copy:has(:focus-visible) :focus-visible { outline: none; }
 
 /* --- a terminal --- */
@@ -314,14 +296,15 @@ footer .last { display: flex; flex-wrap: wrap; align-items: center; gap: 0 32px;
 .touch { display: none; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
 .touched { display: none; }
 @media (pointer: coarse) { .touch { display: flex; } .touched { display: inline; } .typed { display: none; } }
-.key { min-width: 44px; height: 40px; padding: 0 14px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); color: var(--text); text-align: center; }
+.key { min-width: 44px; height: 40px; padding: 0 14px var(--deep); color: var(--text); text-align: center; }
 
 /* --- a part on its stand --- */
 
-/* The panel, and a block on each corner around it, like the buttons have. */
+/* The panel, and a small block on each corner around it. */
 .bay { --pad: 34px; position: relative; isolation: isolate; min-width: 0; padding: 44px var(--pad) 7px; }
 .bay::before { content: ''; position: absolute; inset: 7px; z-index: -1; background: linear-gradient(color-mix(in srgb, var(--text) 5%, transparent), transparent 140px), var(--panel); box-shadow: inset 0 0 0 1px var(--hair); }
-.bay::after { inset: 0; --near: var(--lock); }
+@property --lock { syntax: '<length>'; inherits: true; initial-value: 0px; }
+.bay::after { --far: calc(100% - var(--lock)); --ink: linear-gradient(var(--tick) 0 0); content: ''; position: absolute; inset: 0; background: var(--ink) var(--lock) var(--lock), var(--ink) var(--far) var(--lock), var(--ink) var(--lock) var(--far), var(--ink) var(--far) var(--far); background-size: 5px 5px; background-repeat: no-repeat; pointer-events: none; }
 .bay:has(.demo:focus) { --lock: 4px; --tick: var(--text); }
 /* Comes on when the part runs: a bright edge, and its light on the panel. */
 .lamp { position: absolute; inset: 7px 7px auto; z-index: -1; height: 190px; max-height: calc(100% - 14px); background: radial-gradient(56% 100% at 50% 0, light-dark(color-mix(in srgb, var(--accent) 4%, transparent), color-mix(in srgb, var(--accent) 13%, transparent)), transparent); opacity: 0; pointer-events: none; }
@@ -386,7 +369,7 @@ html[data-js]:not([data-flat]) .hero .mark { display: none; }
 .two h1 { font: 400 24px/1.45 var(--mono); text-wrap: balance; }
 .two h1 + p { max-width: 52ch; margin-top: 16px; color: var(--muted); text-wrap: pretty; }
 /* What to do next: one button, and one line to copy that is as high. */
-.go { display: flex; flex-wrap: wrap; gap: 20px 26px; margin-top: 36px; }
+.go { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 36px; }
 .go .copy { margin: 0; }
 .bare { color: var(--muted); font-size: min(15px, 3.1vw); line-height: 1.34; }
 
@@ -547,18 +530,16 @@ article > .turnings { margin: 104px calc(-1 * var(--in)) 0; }
   .top nav a:hover, .top button:hover { background: var(--raised); }
   :is(.links > :not(.here), .foot a, .copy > button span):hover::before, .files a:hover span::before { translate: 3px; background: var(--text); }
   .turnings a:hover { background: var(--panel); }
-  .hl:not(:disabled):hover { --lock: 2px; --reach: 50%; --light: 0 0 46px -4px var(--shine); }
-  .copy.line:hover { --reach: 50%; --shine: color-mix(in srgb, var(--text) 14%, transparent); }
+  :where(.hl:not(:disabled), .copy.line, .key, .cap, .switches label):hover { --down: 2px; }
+  :where(.copy.line, .key, .cap, .switches label):hover { --face: light-dark(color-mix(in srgb, var(--text) 15%, var(--ground)), color-mix(in srgb, var(--text) 17%, var(--ground))); }
   article a:hover, .say a:hover { text-decoration-color: currentColor; }
   .copy > button:hover, .copy.line:hover > button { color: var(--accent); }
-  .key:hover { background: var(--accentBand); color: var(--onAccent); }
 }
-.key:active { background: var(--accentBand); color: var(--onAccent); }
-.hl:not(:disabled):active, .copy.line:active { --lock: -3px; }
+:is(.hl:not(:disabled), .copy.line, .key, .cap, .switches label):active, .cap:is([data-hit], [data-down]) { --down: var(--deep); --takes: 40ms; }
 @media (forced-colors: active) {
   :root { --tick: CanvasText; --hair: CanvasText; --line: CanvasText; }
   /* Fills and light are gone there. A line says what they said. */
-  :is(.hl, .copy.line)::before { border: 1px solid; }
+  :is(.hl, .copy.line, .key, .cap, .switches label)::before { clip-path: none; border: 1px solid; }
   label:has(:checked), [aria-selected='true'], .top [aria-current], .kinds a:target-current { outline: 2px solid Highlight; outline-offset: -2px; }
 }
 @media (pointer: coarse) {
@@ -569,8 +550,11 @@ article > .turnings { margin: 104px calc(-1 * var(--in)) 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
   html, .kinds > div { scroll-behavior: smooth; }
-  .hl, .copy.line, html:not([data-still]) .bay { transition: --lock 150ms cubic-bezier(0.25, 0.46, 0.45, 0.94), --reach 280ms cubic-bezier(0.19, 1, 0.22, 1); }
-  :is(.hl, .copy.line)::before { transition: box-shadow 200ms ease; }
+  html:not([data-still]) .bay { transition: --lock 150ms cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+  /* Down at once, and up a little slower, the way a key does. */
+  :where(.hl, .copy.line, .key, .cap, .switches label) {
+    &::before, & > :not(input, .wire) { transition: transform var(--takes) cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+  }
   :is(.links > *, .foot a, .files span, .copy > button span)::before { transition: 150ms cubic-bezier(0.25, 0.46, 0.45, 0.94); transition-property: translate, background-color; }
   html:not([data-still]) .lamp { transition: opacity 700ms ease; }
   html:not([data-still]) .logo:hover .turn { animation: turn 0.96s steps(8) 2; }
@@ -637,7 +621,7 @@ article > .turnings { margin: 104px calc(-1 * var(--in)) 0; }
   /* What a key does has to be there to read, so the keys go under each other. */
   .keys { display: table; }
   .keys td:first-child { white-space: normal; }
-  .keys .key { margin: 2px 0; }
+  .keys .key { margin: 4px 0; }
   :is(th, td):last-child { padding-right: 0; }
   .top .far { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .hero { padding: 12px 0 88px; }
@@ -647,7 +631,7 @@ article > .turnings { margin: 104px calc(-1 * var(--in)) 0; }
   .opts > span, .opts > label { margin-top: 8px; }
   .join .wrong, .join .hl { grid-column: 1; }
   .copy { padding: 16px 18px; }
-  .copy.line { gap: 16px; padding: 11px 16px; }
+  .copy.line { gap: 16px; padding-inline: 16px; }
   .copy.line > button { padding-left: 16px; }
   /* A row of its own, or the end of a command is under it. Long lines run to the edge, so they look like they go on. */
   .copy:not(.line) { display: flex; flex-direction: column; padding-top: 0; }
@@ -670,7 +654,7 @@ article > .turnings { margin: 104px calc(-1 * var(--in)) 0; }
   .top::after { inset-inline: 22px; }
   .top > .logo { margin-left: 0; padding-left: 24px; }
   .top nav i { display: none; }
-  .top .star { height: 34px; margin: 0 4px 0 18px; padding: 0 10px; }
+  .top .star { height: 38px; margin: 0 4px 0 18px; padding-inline: 10px; }
   footer .cells { grid-template-columns: minmax(0, 1fr); }
   footer .cell { padding-block: 24px; }
   footer ul { display: flex; flex-wrap: wrap; gap: 0 24px; }
@@ -690,7 +674,7 @@ article > .turnings { margin: 104px calc(-1 * var(--in)) 0; }
   .logo .dial { height: 28px; }
   .top nav a { font-size: 13px; letter-spacing: 0.03em; }
   .top [data-do='find'] { flex-basis: 44px; text-align: center; }
-  .top .star { gap: 8px; margin-left: 14px; padding: 0 8px; }
+  .top .star { gap: 8px; margin-left: 14px; padding-inline: 8px; }
   .count { min-width: 3ch; margin-right: 0; padding-left: 8px; }
   .count svg { display: none; }
 }
@@ -721,7 +705,7 @@ article > .turnings { margin: 104px calc(-1 * var(--in)) 0; }
   .top [data-do='find'] { font-size: 12px; }
   .top [data-do='theme'] { display: none; }
   .last [data-do='theme'] { display: flex; }
-  .top .star { gap: 6px; margin-left: 12px; padding: 0 6px; }
+  .top .star { gap: 6px; margin-left: 12px; padding-inline: 6px; }
 }
-@media (max-width: 389px) { .count { display: none; } .top .star { padding: 0 8px; } }
+@media (max-width: 389px) { .count { display: none; } .top .star { padding-inline: 8px; } }
 @media (max-width: 340px) { .top { --in: 5px; } .top > .logo { padding-left: 16px; } }

@@ -63,16 +63,12 @@
 .desk .light { inset: -150px 0 -60px; height: calc(100% + 210px); }
 .desk .bay { --pad: 27px; --high: 520px; grid-area: 1 / 2 / 4 / 3; }
 .switches { display: contents; }
-.switches label { position: relative; display: flex; align-items: center; justify-content: center; height: 52px; color: var(--muted); font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; user-select: none; touch-action: manipulation; }
-.switches label::before { content: ''; position: absolute; inset: 5px; background: var(--ground); box-shadow: inset 0 0 0 1px var(--hair); }
-/* Only the one that's on has its blocks. */
-.switches label::after { --near: 0px; --block: 4px; inset: 0; opacity: 0; }
+.switches label { display: flex; align-items: center; justify-content: center; height: 52px; padding-bottom: var(--deep); color: var(--muted); font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; user-select: none; touch-action: manipulation; }
 .switches input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-.switches span { position: relative; pointer-events: none; }
-.switches label:has(:checked) { color: var(--onAccent); }
-.switches label:has(:checked)::before { background: var(--accentBand); box-shadow: none; }
-.switches label:has(:checked)::after { opacity: 1; }
-.switches label:has(:focus-visible) { outline: 1px solid var(--text); outline-offset: 4px; }
+.switches span { pointer-events: none; }
+/* The one that's on stays down, and comes up a little after the press, like on a radio. */
+.switches label:has(:checked) { --down: calc(var(--deep) - 2px); }
+.switches label:has(:focus-visible) { outline: 1px solid var(--text); outline-offset: 5px; }
 .switches label:nth-child(-n + 3) { grid-column: 1; }
 .switches label:nth-child(n + 4) { grid-column: 3; }
 .switches label:nth-child(3n + 1) { grid-row: 1; align-self: end; }
@@ -174,10 +170,13 @@
 .hands .bay { --high: 400px; width: 788px; max-width: calc(100% - 2 * var(--side)); margin: 0 auto; }
 .board { display: grid; gap: 6px; width: min(904px, 80%); margin: 24px auto -90px; transform: perspective(1500px) rotateX(54deg); transform-origin: 50% 0; }
 .board > div { display: flex; gap: 6px; }
-.cap { flex: var(--w) 1 0; display: grid; place-items: center; min-width: 0; height: 54px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line), 0 5px 0 -1px var(--hair); color: var(--muted); font-size: 15px; text-align: center; transition: background-color 600ms ease-out, color 600ms ease-out, box-shadow 600ms ease-out, transform 120ms ease-out; }
+.cap { --cut: 4px; --deep: 7px; flex: var(--w) 1 0; display: grid; place-items: center; min-width: 0; height: 60px; padding-bottom: var(--deep); color: var(--muted); font-size: 15px; text-align: center; transition: color 600ms ease-out, filter 600ms ease-out; }
+/* It goes out slowly, like the screen of an old terminal. */
+.cap::before { transition: background-color 600ms ease-out, transform var(--takes) cubic-bezier(0.25, 0.46, 0.45, 0.94); }
 .cap i { font-style: normal; }
-html[data-still] .cap { transition: none; }
-.cap:is([data-hit], [data-down], :active) { background: var(--accentBand); color: var(--onAccent); box-shadow: 0 0 34px color-mix(in srgb, var(--accent) 60%, transparent); transform: translateY(4px); transition-duration: 0ms; }
+html[data-still] .cap, html[data-still] .cap::before, html[data-still] .cap i { transition: none; }
+.cap:is([data-hit], [data-down], :active) { color: var(--onAccent); filter: drop-shadow(0 0 17px color-mix(in srgb, var(--accent) 60%, transparent)); transition-duration: 0ms; }
+.cap:is([data-hit], [data-down], :active)::before { transition-duration: 0ms, var(--takes); }
 
 /* --- any window --- */
 
@@ -223,9 +222,7 @@ html[data-still] .cap { transition: none; }
 .sheet + .sheet::after { right: 0; }
 
 @media (hover: hover) {
-  .switches label:hover { color: var(--text); }
-  .switches label:has(:checked):hover { color: var(--onAccent); }
-  .switches label:hover::after { opacity: 1; }
+  .switches label:not(:active, :has(:checked)):hover { color: var(--text); }
   .picks label:hover { color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
   .picks.swatches label:hover { box-shadow: inset 0 0 0 1px var(--line); }
   .picks label:has(:checked):hover { box-shadow: inset 0 0 0 1px var(--tick); }
@@ -273,7 +270,7 @@ html[data-still] .cap { transition: none; }
   .scan { margin-top: 48px; }
   .desk { display: block; margin-top: 40px; padding: 0 12px; }
   .desk .bay { --pad: 20px; margin-top: 20px; }
-  .switches { display: flex; flex-wrap: wrap; gap: 4px; }
+  .switches { display: flex; flex-wrap: wrap; gap: 8px; }
   .switches label { flex: 1 1 auto; min-width: 104px; padding: 0 20px; }
   .switches label:nth-child(7) { width: auto; }
   .wire { display: none; }
@@ -285,9 +282,9 @@ html[data-still] .cap { transition: none; }
   .wall .cell:nth-child(n) { grid-column: 1 / -1; }
   .wall .head { height: auto; padding: 220px 20px 32px; }
   .hands .bay { max-width: calc(100% - 24px); }
-  .board { gap: 3px; width: 90%; margin-bottom: -60px; }
+  .board { gap: 3px; width: 86%; margin-bottom: -60px; }
   .board > div { gap: 3px; }
-  .cap { height: 34px; font-size: 11px; }
+  .cap { --cut: 3px; --deep: 5px; height: 39px; font-size: 11px; }
   .plan { margin-top: 40px; padding: 0 12px; }
   .ask { padding: 0 20px; }
   .app, .app .head { padding-top: 0; }
@@ -318,7 +315,8 @@ html[data-still] .cap { transition: none; }
   .out .tag { margin-left: 14px; }
   .raw .bare { font-size: 12px; white-space: pre-wrap; word-break: break-all; }
   .stack { zoom: 0.56; }
-  .cap { height: 26px; font-size: 9px; }
+  .cap { --cut: 2px; --deep: 4px; height: 30px; font-size: clamp(8px, 2.4vw, 9px); }
+  .cap span { display: none; }
 }
 @media (forced-colors: active) {
   .light { display: none; }

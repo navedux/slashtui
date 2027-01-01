@@ -52,7 +52,7 @@ const stills = (small, normal, [few, many] = [48, 80], narrow) => `${still(small
 
 const typed = new Set(['prompt-box', 'text-input', 'password-input', 'searchable-select', 'command-palette', 'model-selector', 'field', 'wizard']);
 const handy = ['left', 'right', 'up', 'down', 'space', 'tab', 'enter', 'esc'];
-const keyButton = key => `<button type="button" class="key" data-key="${attribute(key)}">${escape(keyInWords(key))}</button>`;
+const keyButton = key => `<button type="button" class="key" data-key="${attribute(key)}"><span>${escape(keyInWords(key))}</span></button>`;
 const hasKeys = part => part.keys.length > 0;
 /** The keys that also stand under a part as buttons, for hands without a keyboard. */
 const touchKeys = part => handy.filter(key => part.keys.some(({keys}) => keys.includes(key)));

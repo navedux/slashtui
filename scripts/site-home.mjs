@@ -122,12 +122,13 @@ const keyRows = [
   ['shift', ...'zxcvbnm,./', 'up', '?'],
   ['ctrl', 'alt', 'space', 'left', 'down', 'right'],
 ];
-const wide = {delete: 2, tab: 1.5, '\\': 1.5, caps: 1.75, enter: 2.25, shift: 2.25, ctrl: 2, alt: 2, space: 7};
-const signs = {up: '↑', down: '↓', left: '←', right: '→', enter: '↵', space: ''};
+const wide = {esc: 1.4, delete: 1.6, tab: 1.5, '\\': 1.5, caps: 1.75, enter: 2.25, shift: 2.25, ctrl: 2, alt: 2, space: 7};
+/** A phone leaves out the second half of "delete". */
+const signs = {up: '↑', down: '↓', left: '←', right: '→', enter: '↵', space: '', delete: 'del<span>ete</span>'};
 /** These only change what another key does. */
 const held = new Set(['caps', 'shift', 'ctrl', 'alt']);
 /** A keyboard that shows what the part hears. A mouse can press it, and it's only a picture for everyone else: the keys themselves are under their fingers. */
-const board = `<div class="board js" aria-hidden="true">${keyRows.map(row => `<div>${row.map(key => `<button type="button" tabindex="-1" class="cap" data-cap="${attribute(key)}"${held.has(key) ? '' : ` data-key="${attribute(key === 'delete' ? 'backspace' : key)}"`} style="--w:${wide[key] ?? 1}"><i>${escape(signs[key] ?? key)}</i></button>`).join('')}</div>`).join('')}</div>`;
+const board = `<div class="board js" aria-hidden="true">${keyRows.map(row => `<div>${row.map(key => `<button type="button" tabindex="-1" class="cap" data-cap="${attribute(key)}"${held.has(key) ? '' : ` data-key="${attribute(key === 'delete' ? 'backspace' : key)}"`} style="--w:${wide[key] ?? 1}"><i>${signs[key] ?? escape(key)}</i></button>`).join('')}</div>`).join('')}</div>`;
 
 // --- any window ---
 
@@ -159,7 +160,7 @@ const waitlist = `<form class="opts js join" data-waitlist novalidate>
 <input type="email" id="waitlist-email" name="email" autocomplete="email" maxlength="254" aria-describedby="waitlist-wrong" required>
 <div hidden><input type="text" name="leave_empty" tabindex="-1" autocomplete="off"></div>
 <p class="wrong" id="waitlist-wrong" role="alert"></p>
-<button type="submit" class="hl" disabled>join the waitlist</button>
+<button type="submit" class="hl" disabled><span>join the waitlist</span></button>
 </form>
 <p class="say js" data-waitlist-after tabindex="-1">you get one email when it is ready. your address is kept for that, and for nothing else.</p>
 <noscript><p class="say">the waitlist needs JavaScript. everything else here works without it.</p></noscript>`;

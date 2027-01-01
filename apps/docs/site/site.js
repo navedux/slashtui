@@ -348,14 +348,18 @@ async function sendWaitlist(form) {
   after.textContent = `${wrong.text} one email when it is ready, and nothing else.`;
   after.focus();
 }
-/** One press, one message: the button rests until there's an answer. */
+/** One press, one message: the button stays down until there's an answer. */
 async function waitFor(button, work) {
-  const text = button.textContent;
-  Object.assign(button, {disabled: true, textContent: 'sending…'});
+  const words = one('span', button);
+  const text = words.textContent;
+  button.style.minWidth = `${button.offsetWidth}px`;
+  words.textContent = 'sending…';
+  button.disabled = true;
   try {
     return await work();
   } finally {
-    Object.assign(button, {disabled: false, textContent: text});
+    button.disabled = false;
+    words.textContent = text;
   }
 }
 

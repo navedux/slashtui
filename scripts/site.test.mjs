@@ -487,7 +487,38 @@ test('the one mark is a small block: no brackets, no plus signs', () => {
   expect(css).not.toMatch(/content: '[[\]]'/);
   expect(css).not.toMatch(/\b(?:9|11)px 1px\b/); // one arm of a plus
   expect(read('index.html')).not.toMatch(/>\[ | \]</);
-  expect(css).toContain('--block: ');
+  expect(css).toMatch(/\.bay::after \{[^}]*background-size: 5px 5px/);
+});
+
+test('everything with a face goes all the way down when it is pressed, and the switch that is on stays down', () => {
+  const css = (read('style.css') + read('home.css')).replaceAll(/\/\*[^]*?\*\//g, '');
+  const rules = Array.from(css.matchAll(/([^{}]+)\{([^{}]*)\}/g), ([, selectors, body]) => [selectors, body]);
+  const pressed = rules.filter(([selectors, body]) => selectors.includes(':active') && body.includes('--down: var(--deep)')).map(([selectors]) => selectors).join();
+  for (const kind of ['.hl', '.copy.line', '.key', '.cap', '.switches label']) expect(pressed).toContain(kind);
+  expect(rules.find(([selectors]) => selectors.trim() === '.switches label:has(:checked)')?.[1]).toContain('--down: ');
+  // Its face and its words take the same time, or a letter comes after its key.
+  const times = Array.from(css.matchAll(/transform ([^ ,;]+) cubic-bezier\(0\.25, 0\.46, 0\.45, 0\.94\)/g), ([, time]) => time);
+  expect([...new Set(times)]).toEqual(['var(--takes)']);
+});
+
+test('a switch that is being pressed has the words of a lit key, not those of a key pointed at', () => {
+  const hovers = Array.from(read('home.css').matchAll(/(\.(?:cap|switches)\b[^{}]*:hover) \{/g), ([, selector]) => selector);
+  expect(hovers).toHaveLength(2);
+  for (const selector of hovers) expect(selector).toMatch(/:not\([^{}]*:active/);
+});
+
+test('the words of a button go down with its face, so none of them stand bare in it', () => {
+  const bare = [];
+  for (const page of pages) {
+    for (const [, inside] of read(page).matchAll(/<(?:a|button)\b[^>]* class="(?:hl|key)[ "][^>]*>([^]*?)<\/(?:a|button)>/g)) {
+      let open = 0;
+      for (const [, isEnd, isEmpty, words] of inside.matchAll(/<(\/)?[a-z][^>]*?(\/)?>|([^<]+)/g)) {
+        if (!words && !isEmpty) open += isEnd ? -1 : 1;
+        if (open === 0 && words?.trim()) bare.push(`${page}: ${words.trim()}`);
+      }
+    }
+  }
+  expect([...new Set(bare)]).toEqual([]);
 });
 
 test('a slash in front of something only says where you are', () => {
