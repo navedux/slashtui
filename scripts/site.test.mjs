@@ -728,14 +728,36 @@ test('what the script loads is there, and so is the picture on npm', () => {
   for (const file of [...loaded, 'readme-light.svg', 'readme-dark.svg']) expect(existsSync(join(folder, file)), file).toBe(true);
 });
 
-test('the typefaces come from the site itself, start loading with the page, and bring their licence', () => {
-  const asked = Array.from(read('style.css').matchAll(/url\('([^']+)'\)/g), ([, path]) => path);
-  expect(asked).toHaveLength(2);
-  for (const path of asked) {
-    expect(existsSync(join(folder, path)), path).toBe(true);
-    for (const page of pages) expect(read(page)).toContain(`<link rel="preload" href="${path}" as="font" type="font/woff2" crossorigin>`);
+/** What the style sheet says about every typeface it loads. */
+const faces = () => Array.from(read('style.css').matchAll(/@font-face \{ ([^}]*) \}/g), ([, rule]) => Object.fromEntries(rule.split(';').filter(Boolean).map(line => line.trim().split(/: (.*)/s, 2))));
+const stackOf = name => new RegExp(`--${name}: ([^;]+);`).exec(read('style.css'))?.[1].split(', ') ?? [];
+
+test('the typefaces come from the site itself, each has a job, and they bring their licence', () => {
+  const asked = faces().map(({src}) => /url\('([^']+)'\)/.exec(src)[1]);
+  expect(asked.toSorted()).toEqual(readdirSync(join(folder, 'fonts')).filter(name => name.endsWith('.woff2')).map(name => `/fonts/${name}`).toSorted());
+  for (const family of new Set(faces().map(face => face['font-family']))) expect([...stackOf('mono'), ...stackOf('title')]).toContain(family);
+  for (const page of pages) expect(Array.from(read(page).matchAll(/<link rel="preload" href="([^"]+)" as="font" type="font\/woff2" crossorigin>/g), ([, path]) => path).toSorted(), page).toEqual(asked.toSorted());
+  const licence = read('fonts/LICENSE.txt');
+  for (const words of ['SIL OPEN FONT LICENSE', 'Vercel', 'Anomaly', 'Helena Zhang']) expect(licence).toContain(words);
+});
+
+test('a sign is as wide as in a terminal, so it does not come from the typeface that has it in two cells', () => {
+  const [words, signs] = stackOf('mono');
+  const ranges = faces().filter(face => face['font-family'] === words).map(face => face['unicode-range'].split(', ').map(range => range.slice(2).split('-').map(hex => Number.parseInt(hex, 16))));
+  expect(ranges).toHaveLength(3);
+  for (const range of ranges) {
+    const has = sign => range.some(([from, to = from]) => from <= sign.codePointAt(0) && sign.codePointAt(0) <= to);
+    for (const letter of 'aZ09/é') expect(has(letter), letter).toBe(true);
+    for (const sign of '…←→↑↓↵■□▮▲▸▾◆◉○●◢◤✓❯│') expect(has(sign), sign).toBe(false);
   }
-  expect(read('fonts/LICENSE.txt')).toContain('SIL OPEN FONT LICENSE');
+  expect(faces().find(face => face['font-family'] === signs)).not.toHaveProperty('unicode-range');
+});
+
+test('what gets painted has the typefaces of the page', () => {
+  for (const file of ['live/live.js', 'site/tube.js']) {
+    const script = readFileSync(join(import.meta.dirname, '../apps/docs', file), 'utf8');
+    expect(script, file).toContain(stackOf('mono').slice(0, 2).join(', ').replaceAll("'", '"'));
+  }
 });
 
 test('a browser keeps the typefaces, so the next page does not start in another one', () => {

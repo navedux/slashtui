@@ -69,6 +69,8 @@ const accent = 'rgb(0 255 0)';
 // Blue is no ink at all, and no glow either: words on a bright bar.
 const none = 'rgb(0 0 255)';
 const command = 'npx slashtui';
+/** The typefaces of the page. */
+const face = 'OpenMono, "Geist Mono"';
 
 export function drawPicture(pen, at, {typed, rows, hasPrompt, value, caret, isLit, hasKeys, hint, menu, chosen}) {
   const {width, height, isSmall, font, row, inset, prompt} = at;
@@ -77,7 +79,7 @@ export function drawPicture(pen, at, {typed, rows, hasPrompt, value, caret, isLi
   pen.fillRect(0, 0, width, height);
   pen.save();
   pen.translate(0, -at.scrollFor(menu.length));
-  pen.font = `500 ${font}px "Geist Mono"`;
+  pen.font = `500 ${font}px ${face}`;
   pen.textBaseline = 'middle';
   const write = (color, words, column, y) => {
     pen.fillStyle = color;
@@ -286,7 +288,7 @@ export async function tubeOn(element, {commands, parts, tell, isStill, onFail}) 
   const list = element.querySelector('[role="listbox"]');
   const glass = glassOn(canvas);
   canvas.addEventListener('webglcontextlost', onFail);
-  await document.fonts.load('500 20px "Geist Mono"');
+  await document.fonts.load(`500 20px ${face}`);
 
   const sheet = document.createElement('canvas');
   const pen = sheet.getContext('2d');

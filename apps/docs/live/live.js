@@ -36,7 +36,7 @@ function heardRow(line, columns, band) {
 
 /** As many as in the recorded pictures, so a part is never higher than the picture it takes the place of. */
 const windowRows = 40;
-const font = '"Geist Mono", ui-monospace, Menlo, monospace';
+const font = 'OpenMono, "Geist Mono", ui-monospace, Menlo, monospace';
 /** Someone who finished gets a moment to look at the end. */
 const againMs = 2200;
 /** Someone who just got the keys: the part has to start, and a question takes no key in its first 0.3 s. */
@@ -71,7 +71,7 @@ function Ears({onKey}) {
  */
 export async function mount(canvas, {part, columns = 80, size = 15, rows: least = 1, window: high = windowRows, settle = 0, play = playOf(part), options = {}, look = {}, still = false, onChange = () => {}, onKey = () => {}, onLeave = () => {}, onFail = () => {}}) {
   const {Demo, fillsWindow} = await parts[part]();
-  await globalThis.document?.fonts?.load?.(`${size}px ${font}`);
+  await Promise.all([400, 600].map(weight => globalThis.document?.fonts?.load?.(`${weight} ${size}px ${font}`)));
 
   let now = {options, look, live: false, round: 0};
   const listeners = new Set();
