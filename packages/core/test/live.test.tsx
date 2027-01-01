@@ -43,7 +43,7 @@ test('a box around the prompt keeps its height too, although nobody said it has 
     </Box>,
     {stdout: term.stdout, stderr: term.stdout, stdin: term.stdin, env: {SLASHTUI_THEME: 'dark'}},
   );
-  await term.settle(80);
+  await term.settle(); // the jobs come later, and on a busy computer much later
   const screen = term.screen().filter(Boolean);
   expect(screen).toHaveLength(23);
   expect(screen[0]).toBe('title');
