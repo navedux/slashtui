@@ -14,7 +14,7 @@ grid('16 colours', {size, color: 'ansi16'}, (_text, bytes) => {
   expect(bytes).not.toMatch(of256);
 });
 grid('compact', {size, density: 'compact'});
-grid('nothing moves', {size, reducedMotion: true}, text => expect(text).not.toMatch(spins));
+grid('nothing moves', {size, reducedMotion: true, theme: defineTheme({name: 'dots', spinner: 'dots'})}, text => expect(text).not.toMatch(spins));
 grid('a bar instead of a frame', {size, theme: defineTheme({name: 'bar', border: 'bar'})}, text => expect(text).not.toMatch(/[╭╮╰╯]/));
 grid('tokyo-night', {size, theme: tokyoNight});
 grid('high-contrast, on a light background', {size, theme: highContrast, appearance: 'light'}, (_text, bytes) => {

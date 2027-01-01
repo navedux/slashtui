@@ -66,6 +66,10 @@ describe('the status row', () => {
     expect(await status(80, {contextUsed: 6, status: 'idle', hints: many})).toMatch(/^ {2}↑↓ scroll {3}←→ choose {3}↵ confirm {3}esc stop +atlas-2 · 3% context$/);
   });
 
+  test('at 80 columns it still says what the work cost, next to the keys', async () => {
+    expect(await status(80, {status: 'idle', contextUsed: 36, costUsd: 0.42})).toMatch(/^ {2}esc stop {3}ctrl\+o full history +\$0\.42 · atlas-2 · 18% context$/);
+  });
+
   test('gives the facts the whole row when an app shows no keys there', async () => {
     const facts = {inputTokens: 31_000, outputTokens: 5200, contextUsed: 36, costUsd: 0.42, branch: 'main', mode: 'plan'};
     expect(await status(80, {...facts, status: 'idle', hints: undefined})).toMatch(/ plan · main · 36\.2k tokens · \$0\.42 · atlas-2 · 18% context$/);
@@ -76,7 +80,7 @@ describe('the status row', () => {
     expect(await status(94, {contextUsed: 60})).toMatch(/ atlas-2 · ██╱{6} 30% context$/);
   });
 
-  test.each([[64, ''], [80, 'atlas-2 · 18% context'], [94, 'atlas-2 · █╱╱╱╱╱╱╱ 18% context']])('at %i columns the facts stay while the keys change', async (size, facts) => {
+  test.each([[64, '18% context'], [80, 'atlas-2 · 18% context'], [94, 'atlas-2 · █╱╱╱╱╱╱╱ 18% context']])('at %i columns the facts stay while the keys change', async (size, facts) => {
     const seen = new Set<string>();
     for (const {app: card, press = []} of [approvals['an edit']!, approvals['after no']!, approvals['while someone types']!, approvals['a risky command']!]) {
       const app = await openApp(card, {size: [size, 30]});
@@ -149,7 +153,7 @@ test('numbers nobody has yet never show as NaN', async () => {
 test.each([1, 2])('the current step always shows, also in a plan of %i rows', async maxVisible => {
   const items = Array.from({length: 5}, (_, i) => ({id: String(i), label: `step ${i + 1}`, status: i < 3 ? 'done' as const : i === 3 ? 'active' as const : 'todo' as const}));
   const app = await openApp(<PlanList items={items} maxVisible={maxVisible} />);
-  expect(app.text()).toContain('▣ step 4');
+  expect(app.text()).toContain('■ step 4');
   await app.stop();
 });
 

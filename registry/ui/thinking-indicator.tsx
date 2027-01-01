@@ -13,7 +13,7 @@ export interface ThinkingIndicatorProps {
   variant?: 'spinner' | 'shimmer';
 }
 
-/** Before the first word arrives. `⠋ Thinking… 4.2s · esc to stop`. Log: the label, once. */
+/** Before the first word arrives. `■ Thinking… 4.2s · esc to stop`. Log: the label, once. */
 export function ThinkingIndicator({label = 'Thinking', startedAt, tokens, hint, variant = 'spinner'}: ThinkingIndicatorProps) {
   const {icons} = useTheme();
   const elapsed = useElapsed(startedAt);

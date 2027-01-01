@@ -40,6 +40,16 @@ describe('a deploy in a terminal', () => {
     expect(process.exitCode).toBe(0);
   });
 
+  test.each([[24, ['✓ Environment  Production', '', '  Checks']], [19, ['✓ Environment  Production', '  Checks']]] as const)('in a window of %i rows the answers and the question stand like this', async (rows, expected) => {
+    const app = await openApp(<Deploy pace={0.1} />, {size: [80, rows]});
+    await app.press(down, enter, 60);
+    expect(app.screen().slice(0, expected.length).map(row => row.replace(/ {2,}\S of \S$/, ''))).toEqual(expected);
+    await app.press(calm, enter, 60);
+    const at = app.screen().findIndex(row => row.includes('Deploy to production?'));
+    expect(app.screen().slice(0, at).map(row => row.trim())).toEqual(['✓ Environment  Production', '✓ Checks  Types, Lint, Unit tests', ...(rows === 24 ? [''] : [])]);
+    await app.stop();
+  });
+
   test('not now: nothing runs', async () => {
     const app = await openApp(<Deploy pace={0.1} env="production" checks={['types']} />);
     await app.press(calm, enter);
@@ -60,7 +70,7 @@ describe('a deploy in a terminal', () => {
     const text = (await ended(app)).join('\n');
     expect(text).toMatch(/✗ Run {5}browser tests/);
     expect(text).toContain('checkout.spec.ts: the pay button never came');
-    expect(text).toMatch(/○ Upload/);
+    expect(text).toMatch(/□ Upload/);
     expect(text).toContain('✗ Nothing was deployed');
     expect(process.exitCode).toBe(1);
   });

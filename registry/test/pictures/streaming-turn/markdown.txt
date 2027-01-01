@@ -1,4 +1,4 @@
-❯ The payment test fails about one time in five. Find out why.
+❯ The payment test fails about one time in five. Find out why.                
 
   atlas-2
   What went wrong

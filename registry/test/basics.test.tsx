@@ -37,15 +37,18 @@ test('a divider is as wide as its parent, with its words where all words start',
   await app.stop();
 });
 
-test('a badge has brackets where there is no colour', async () => {
+test('a badge has a square where there is no colour, and brackets where there is no square', async () => {
   const badges = <Box gap={2}><Badge>beta</Badge><Badge variant="outline">new</Badge><Badge variant="solid" tone="success">ok</Badge></Box>;
   const app = await openApp(badges, {env: {COLORTERM: 'truecolor'}});
-  expect(app.rows()).toEqual(['beta  [new]   ok ']);
+  expect(app.rows()).toEqual(['beta  ■ new   ok ']);
   expect(app.bytes()).toMatch(/\x1b\[7m(?:\x1b\[[\d;]*m)* ok /);
   await app.stop();
   const plain = await openApp(badges, {color: 'none'});
-  expect(plain.rows()).toEqual(['[beta]  [new]  [ok]']);
+  expect(plain.rows()).toEqual(['■ beta  ■ new  ■ ok']);
   await plain.stop();
+  const ascii = await openApp(badges, {color: 'none', ascii: true});
+  expect(ascii.rows()).toEqual(['[beta]  [new]  [ok]']);
+  await ascii.stop();
 });
 
 test('progress fits its row, with the numbers in one column', async () => {

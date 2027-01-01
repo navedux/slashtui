@@ -4,7 +4,7 @@ import {useEffect, useState} from 'react';
 import {Spinner, type SpinnerProps} from '../ui/spinner.js';
 import {Text} from '../ui/text.js';
 
-export function SpinnerDemo({label = 'Looking for changes', variant = 'dots'}: Partial<SpinnerProps>) {
+export function SpinnerDemo({label = 'Looking for changes', variant = 'theme'}: Partial<SpinnerProps>) {
   const exit = useExit();
   const [isDone, setIsDone] = useState(false);
   // Your own work goes here.

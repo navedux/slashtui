@@ -56,7 +56,7 @@ export function defineTheme(input: ThemeInput): Theme {
   check(input.light);
   if (accent) checkHex('accent', accent);
   for (const [color, value] of Object.entries(palette ?? {})) checkHex(`palette.${color}`, value);
-  if (typeof spinner === 'string' && !spinners[spinner]) throw new Error(`"${spinner}" is not a spinner. Use dots, bars, corner or pulse.`);
+  if (typeof spinner === 'string' && !spinners[spinner]) throw new Error(`"${spinner}" is not a spinner. Use square, dots, bars, corner or pulse.`);
 
   const own = palette && (isDark(palette.background) ? 'dark' : 'light');
   const window = {...base.window, ...(own && {[own]: {background: palette.background, text: palette.text}})};

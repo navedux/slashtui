@@ -72,7 +72,7 @@ describe('blocks', () => {
   });
 
   test('tasks', () => {
-    expect(draw('- [x] done\n- [ ] open')).toEqual(['✓ done', '○ open']);
+    expect(draw('- [x] done\n- [ ] open')).toEqual(['✓ done', '□ open']);
   });
 
   test('quotes and rules', () => {

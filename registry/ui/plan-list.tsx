@@ -19,7 +19,7 @@ export interface PlanListProps {
 }
 
 const signs = {
-  boxes: {todo: '☐', active: '▣', done: '☒', skipped: '☐'},
+  boxes: {todo: '□', active: '■', done: '✓', skipped: '□'},
   dots: {todo: '○', active: '◎', done: '●', skipped: '○'},
   ticks: {todo: '·', active: '●', done: '✓', skipped: '-'},
 };
@@ -27,7 +27,7 @@ const plainSigns = {todo: '[ ]', active: '[*]', done: '[x]', skipped: '[-]'};
 
 /** The agent's list of steps. Log: a line as each step ends. */
 export function PlanList({title, items, marks = 'boxes', maxVisible = 6}: PlanListProps) {
-  const {unicode} = useTheme();
+  const {unicode, draw} = useTheme();
   const sign = unicode ? signs[marks] : plainSigns;
   const lead = ' '.repeat(textWidth(sign.todo) + 1);
   const {columns} = useWidth();
@@ -36,7 +36,7 @@ export function PlanList({title, items, marks = 'boxes', maxVisible = 6}: PlanLi
   if (useLog(undefined)) return steps;
   if (rows < 10 || items.length === 0) return null;
   const row = ({label, status, note}: PlanStep): Span[] => [
-    {text: `${sign[status]} `, tone: status === 'active' ? 'accent' : 'muted'},
+    {text: `${sign[status]} `, tone: status === 'active' ? draw : status === 'done' ? 'success' : 'muted'},
     {text: safeText(label), bold: status === 'active', tone: status === 'active' ? 'default' : 'muted'},
     ...(note || status === 'skipped' ? [{text: `  ${safeText(note ?? 'skipped')}`, tone: 'muted'} as const] : []),
   ];
@@ -51,7 +51,7 @@ export function PlanList({title, items, marks = 'boxes', maxVisible = 6}: PlanLi
   return (
     <Box flexDirection="column" flexShrink={0} width={columns} paddingRight={2}>
       {title && <Text wrap="truncate">{lead}<Text bold truncate="end" maxWidth={columns - 6 - lead.length - left.length}>{safeText(title)}</Text><Text tone="muted">{`  ${left}`}</Text></Text>}
-      {before > 0 && <Line spans={[{text: `${sign.done} `, tone: 'muted'}, {text: `${before} done`, tone: 'muted'}]} />}
+      {before > 0 && <Line spans={[{text: `${sign.done} `, tone: 'success'}, {text: `${before} done`, tone: 'muted'}]} />}
       {shown.map(item => <Line key={item.id} spans={row(item)} />)}
       {after > 0 && <Text tone="muted">{`${lead}${after} more`}</Text>}
     </Box>

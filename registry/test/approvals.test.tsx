@@ -74,7 +74,7 @@ describe.concurrent('rules for approvals, on the real cards', () => {
   test.concurrent('3. A card waits while a draft is there, and gives it back whole', async () => {
     const app = await ask([{}]);
     await app.press('half a sentence', calm + 200);
-    expect(app.seen()).toContain('○ Run this command?');
+    expect(app.seen()).toContain('□ Run this command?');
     expect(app.rows().filter(row => row.includes('╭'))).toHaveLength(1); // only the prompt has a frame
     await app.press(keys.tab, calm);
     expect(app.seen()).toContain('❯ Allow once');

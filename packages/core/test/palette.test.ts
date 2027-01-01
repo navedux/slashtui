@@ -69,7 +69,7 @@ test('extends takes the rest from another theme', () => {
   const mine = defineTheme({name: 'mine', extends: base, accent: '#FF5A52', spinner: 'bars'});
   expect(full(mine, 'dark', 'success')).toBe('#9ECE6A');
   expect([mine.border, mine.spinner]).toEqual(['double', spinners.bars]);
-  expect(() => defineTheme({name: 'mine', spinner: 'stars' as never})).toThrow('"stars" is not a spinner. Use dots, bars, corner or pulse.');
+  expect(() => defineTheme({name: 'mine', spinner: 'stars' as never})).toThrow('"stars" is not a spinner. Use square, dots, bars, corner or pulse.');
 });
 
 describe('the bright band', () => {

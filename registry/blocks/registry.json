@@ -26,7 +26,7 @@
         "words": "release, pipeline, ship, steps, template, starter",
         "keys": [
           {"keys": ["up", "down"], "does": "Moves the pointer in a list"},
-          {"keys": ["space"], "does": "Ticks a check, or takes the tick away"},
+          {"keys": ["space"], "does": "Marks a check, or takes the mark away"},
           {"keys": ["left", "right"], "does": "Moves between the answers of the last question"},
           {"keys": ["enter"], "does": "Takes the answer, and goes on"},
           {"keys": ["esc"], "does": "Stops at any question. Nothing is deployed then"}

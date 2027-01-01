@@ -26,19 +26,24 @@ const environments = Object.entries(places).map(([value, {name, address}]) => ({
 
 /** A command that asks what it doesn't know, does the work, and says where the result is. */
 export function Deploy({env, checks, yes = false, pace}: DeployProps) {
-  const {interactive} = useCapabilities();
+  const {interactive, rows} = useCapabilities();
+  const {gap} = useTheme();
   const [place, setPlace] = useState(env);
   const [chosen, setChosen] = useState(checks);
   const [isSure, setIsSure] = useState(yes);
   const [isOff, setIsOff] = useState(false);
   const stop = () => setIsOff(true);
   const asksForYes = place === 'production' && !yes;
+  /** An empty row between the answers and the question that's open. */
+  const air = (isOpen: boolean) => isOpen && !isOff && rows >= 20 && gap > 0 && <Box height={1} />;
   return (
     <Stack>
       {(!env || !checks || asksForYes) && (
         <Box flexDirection="column">
           {!env && <Select label="Environment" options={environments} flag="--env" onSubmit={setPlace} onCancel={stop} />}
+          {air(!env && !!place && !chosen)}
           {place && !checks && <MultiSelect label="Checks" options={allChecks} defaultValue={['types', 'lint', 'tests']} flag="--checks" onSubmit={setChosen} onCancel={stop} />}
+          {air((!env || !checks) && !!chosen && asksForYes && !isSure)}
           {chosen && asksForYes && <Confirm message="Deploy to production?" danger yes="Deploy" no="Not now" flag="--yes" onConfirm={() => setIsSure(true)} onCancel={stop} />}
         </Box>
       )}

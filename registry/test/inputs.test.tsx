@@ -1,4 +1,4 @@
-import {keys, openApp, runAsLog} from '@slashtui/core/testing';
+import {keys, openApp, runAsLog, type OpenOptions} from '@slashtui/core/testing';
 import {useState} from 'react';
 import {describe, expect, test} from 'vitest';
 import {Confirm} from '../ui/confirm.js';
@@ -57,6 +57,41 @@ describe.concurrent('inputs', () => {
     await app.press('atlas', enter, down);
     expect(app.rows().slice(0, 4).map(row => row.trimEnd())).toEqual(['✓ Name  atlas', '  Region', expect.stringContaining('  Frankfurt'), expect.stringContaining('❯ Virginia')]);
     await app.stop();
+  });
+
+  describe('a wizard', () => {
+    const wizard = (...names: string[]) => (
+      <Wizard<Record<string, string>> title="New project" steps={names.map(name => ({id: name, title: name, render: field => <TextInput {...field} />}))} onComplete={() => {}} />
+    );
+    const top = (app: Awaited<ReturnType<typeof openApp>>, rows: number) => app.screen().slice(0, rows).map(row => row.trimEnd());
+
+    test('has a mark for every step, and room around the question', async () => {
+      const app = await openApp(wizard('Name', 'Team', 'Region'), {size: [60, 24]});
+      expect(top(app, 4)).toEqual([`  New project${' '.repeat(30)}■ □ □  1 of 3`, '', '  Name', '  ❯']);
+      await app.press('atlas', enter, 60);
+      expect(top(app, 6)).toEqual([`  New project${' '.repeat(30)}✓ ■ □  2 of 3`, '', '✓ Name  atlas', '', '  Team', '  ❯']);
+      await app.press('pay', enter, 60, 'eu', enter, 60);
+      expect(top(app, 7)).toEqual([`  New project${' '.repeat(27)}✓ ✓ ✓  last look`, '', '✓ Name  atlas', '✓ Team  pay', '✓ Region  eu', '', '  Is this right?']);
+      await app.stop();
+    });
+
+    test('a low window has no empty rows, and neither has a compact app', async () => {
+      for (const options of [{size: [60, 19]}, {size: [60, 24], density: 'compact'}] as OpenOptions[]) {
+        const app = await openApp(wizard('Name', 'Team'), options);
+        await app.press('atlas', enter, 60);
+        expect(top(app, 3)).toEqual([expect.stringContaining('✓ ■  2 of 2'), '✓ Name  atlas', '  Team']);
+        await app.stop();
+      }
+    });
+
+    test('says it in words in plain characters, and where the marks take too much room', async () => {
+      const ascii = await openApp(wizard('Name', 'Team'), {size: [60, 24], ascii: true});
+      expect(top(ascii, 1)).toEqual([`  New project${' '.repeat(32)}Step 1 of 2`]);
+      await ascii.stop();
+      const long = await openApp(wizard(...'abcdefghijkl'), {size: [60, 24]});
+      expect(top(long, 1)).toEqual([`  New project${' '.repeat(31)}Step 1 of 12`]);
+      await long.stop();
+    });
   });
 
   test('a long question gets shorter before a short answer does', async () => {

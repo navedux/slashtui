@@ -1,4 +1,4 @@
-○ Edit src/pay/charge.ts                                       tab to answer
+□ Edit src/pay/charge.ts                                       tab to answer
 
 ╭────────────────────────────────────────────────────────────────────────────╮
 │ ❯ wait, first                                                              │

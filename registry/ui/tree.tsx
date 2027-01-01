@@ -1,7 +1,7 @@
 // slashui tree 0.1.0 https://slashui.dev/docs/tree
 import {safeText, treeRows, truncateText, useLog, useTheme, useTree, useWidth, type TreeOptions} from '@slashtui/core';
 import {Box} from './box.js';
-import {Text} from './text.js';
+import {Line, Text} from './text.js';
 
 export interface TreeProps extends TreeOptions {
   /** Where a log gets it. */
@@ -28,12 +28,16 @@ export function Tree({logTo = 'stdout', ...options}: TreeProps) {
         const isAt = focused && tree.focused; // elsewhere has the keys: the pointer stays, quietly
         const room = columns - 4 - lines.length - mark.length - icon.length;
         return (
-          <Text key={row} wrap="truncate">
-            <Text tone={isAt ? 'accent' : 'muted'} bold={isAt}>{focused ? `${icons.pointer} ` : '  '}</Text>
-            <Text tone="subtle">{lines}</Text>
-            <Text tone="muted">{mark}</Text>
-            <Text tone={isAt ? 'accent' : node.tone} bold={isAt}>{icon + truncateText(safeText(node.label), room, {position: 'middle', ascii: !unicode})}</Text>
-          </Text>
+          <Line
+            key={row}
+            painted={isAt && columns}
+            spans={[
+              {text: focused ? `${icons.pointer} ` : '  ', tone: isAt ? 'accent' : 'muted', bold: isAt},
+              {text: lines, tone: 'subtle'},
+              {text: mark, tone: 'muted'},
+              {text: icon + truncateText(safeText(node.label), room, {position: 'middle', ascii: !unicode}), tone: isAt ? 'accent' : node.tone, bold: isAt},
+            ]}
+          />
         );
       })}
       {tree.below > 0 && <Text tone="muted">{`  ${tree.below} more`}</Text>}

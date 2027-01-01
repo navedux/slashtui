@@ -1,5 +1,6 @@
   Install packages now?
 
-  ◢ Yes ◤ ◢ No ◤
+    Yes     No  
+  ▀▀▀▀▀▀▀ ▀▀▀▀▀▀
 
   ←→ choose   ↵ confirm   esc no

@@ -4,6 +4,7 @@
     1 + const a = '日本語テスト 🚀 ⚠️ 👩‍💻 é 🇮🇳 日本語テスト 🚀 ⚠️ 👩‍💻 é 🇮🇳';  
     2   const b = 1;
 
-  ◢ Approve ◤ ◢ Reject ◤
+    Approve     Reject  
+  ▀▀▀▀▀▀▀▀▀▀▀ ▀▀▀▀▀▀▀▀▀▀
 
   ←→ choose   ↵ confirm   esc reject

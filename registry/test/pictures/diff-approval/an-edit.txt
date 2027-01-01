@@ -11,6 +11,7 @@
    10     return res.json();
    11   }
 
-  ◢ Approve ◤ ◢ Reject ◤ ◢ Always allow edits in src/pay ◤
+    Approve     Reject     Always allow edits in src/pay  
+  ▀▀▀▀▀▀▀▀▀▀▀ ▀▀▀▀▀▀▀▀▀▀ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
 
   ←→ choose   ↵ confirm   esc reject                   atlas-2 · 18% context

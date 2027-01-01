@@ -4,7 +4,7 @@
 
   Runs in ~/shop
 
-  ❯ Allow once
+  ❯ Allow once                                                              
     Allow pnpm test for this session
     Always allow pnpm test
     Deny

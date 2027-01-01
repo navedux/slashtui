@@ -88,13 +88,14 @@ function Row({mark, label, value, tone}: {mark: string; label: string; value: st
 
 export interface TypedProps {
   /** What useTextEntry() gives you. */
-  entry: Pick<TextEntry, 'rows' | 'empty' | 'caret' | 'above'>;
+  entry: Pick<TextEntry, 'rows' | 'empty' | 'caret' | 'above' | 'error'>;
   placeholder?: string;
 }
 
-/** What someone types, with the terminal's own cursor in it. */
-export function Typed({entry: {rows, empty, caret, above}, placeholder = ''}: TypedProps) {
-  const {icons} = useTheme();
+/** What someone types, with the terminal's own cursor in it. The line under it says that this is the place. In a frame it isn't needed. */
+export function Typed({entry: {rows, empty, caret, above, error}, placeholder = ''}: TypedProps) {
+  const {icons, border, reader} = useTheme();
+  const isLined = useCapabilities().rows >= 16 && border === 'none' && !reader;
   const {columns} = useWidth();
   const box = useCaret(caret && {x: caret.x + 2, y: caret.y});
   return (
@@ -105,6 +106,7 @@ export function Typed({entry: {rows, empty, caret, above}, placeholder = ''}: Ty
           {empty ? <Text tone="muted" truncate="end" maxWidth={columns - 2}>{placeholder}</Text> : row}
         </Text>
       ))}
+      {isLined && <Text tone={error ? 'danger' : 'subtle'}>{icons.line.repeat(columns)}</Text>}
     </Box>
   );
 }

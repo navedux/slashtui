@@ -39,7 +39,7 @@ export const options: Record<string, Record<string, Option>> = {
   box: {title: 'Deployed'},
   stack: {gap: [1, 0, 2]},
   divider: {label: 'Today'},
-  spinner: {label: 'Looking for changes', variant: ['dots', 'line', 'pulse']},
+  spinner: {label: 'Looking for changes', variant: ['theme', 'line', 'pulse']},
   progress: {label: 'Uploading 36 files', showPercent: [true, false], indeterminate: [false, true]},
   'card-frame': {title: '4 of 20 tests failed', tone: ['warning', 'danger']},
   choices: {stacked: [false, true]},

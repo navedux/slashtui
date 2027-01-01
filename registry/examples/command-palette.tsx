@@ -19,6 +19,7 @@ export function CommandPaletteDemo() {
   return (
     <>
       <Text>{note}</Text>
+      <Text> </Text>
       <CommandPalette commands={commands} recentIds={['tests']} />
     </>
   );

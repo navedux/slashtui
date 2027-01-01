@@ -1,7 +1,7 @@
   Move the checkout  7 left
-☒ 5 done
-▣ Step 6 of the work
-☐ Step 7 of the work
-☐ Step 8 of the work
-☐ Step 9 of the work
+✓ 5 done
+■ Step 6 of the work
+□ Step 7 of the work
+□ Step 8 of the work
+□ Step 9 of the work
   3 more

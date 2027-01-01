@@ -69,7 +69,7 @@ describe.concurrent('one whole turn', () => {
     // Slow enough to still be working when we look. Its first question takes the prompt's place, and the queue with it.
     const app = await openApp(<AgentTurn pace={0.5} />);
     await app.press(keys.enter, 100, 'also the refund path', keys.enter);
-    expect(app.screen().join('\n')).toMatch(/○ also the refund path +queued/);
+    expect(app.screen().join('\n')).toMatch(/□ also the refund path +queued/);
     await until(app, 'Approve');
     await app.press(calm, keys.esc);
     await until(app, 'everything you see here stays the same.');

@@ -21,7 +21,6 @@ export function CommandPalette({title = 'Commands', placeholder = 'Type to searc
     <Box flexDirection="column" flexShrink={0}>
       <Box border={windowRows >= 12 || 'none'} focused title={title}>
         <SearchRow query={query} placeholder={placeholder} />
-        {windowRows >= 16 && <Box height={1} />}
         {total === 0 && <Text tone="muted" wrap="truncate">{`  Nothing matches "${query.text}"`}</Text>}
         <OptionRows
           rows={rows.map(({id, command, heading, focused}) => ({

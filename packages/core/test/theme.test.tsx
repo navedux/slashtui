@@ -5,7 +5,7 @@ import {makeTerm} from '../src/testing/index.js';
 import {activate, type Surface} from '../src/theme/active.js';
 import {defineTheme} from '../src/theme/define.js';
 import {useTheme} from '../src/theme/provider.js';
-import {slash} from '../src/theme/slash.js';
+import {slash, spinners} from '../src/theme/slash.js';
 
 const dark: Surface = {appearance: 'dark', colorLevel: 'truecolor', unicode: true, density: 'comfortable'};
 
@@ -55,6 +55,11 @@ describe('frames and marks', () => {
     expect([ascii.icons.success, ascii.icons.pointer, ascii.icons.cut]).toEqual(['v', '>', '...']);
     expect(ascii.spinner.join('')).toBe('-\\|/');
     expect([...Object.values(ascii.icons), ...ascii.spinner].join('')).toMatch(/^[\x20-\x7e]*$/);
+  });
+
+  test('the square of slash is full and empty in turns, so it also moves in a part that knows nothing about brightness', () => {
+    expect(slash.spinner).toBe(spinners.square);
+    expect([...new Set(slash.spinner.frames)]).toEqual([slash.icons.current[0], slash.icons.waiting[0]]);
   });
 
   test('the bar look has a line on the left and nothing else', () => {

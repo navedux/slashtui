@@ -1,6 +1,6 @@
   Branch
-    Type to search
-
+  / Type to search
+  ──────────────────────────────────────────────────────────────────────────
   ❯ main                now                                                 
     pay/charge-twice    2 hours ago
     pay/refunds         yesterday

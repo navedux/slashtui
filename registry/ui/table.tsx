@@ -58,7 +58,8 @@ const gap = 2;
 /** Rows and columns. In a narrow window the least important columns go, and long cells are cut. */
 export function Table<Row extends object>({columns, rows, rowId, onSelect, selectedIndex, onChange, visibleCount = 15, loading = false, emptyMessage = 'Nothing here yet', autoFocus, logTo = 'stdout'}: TableProps<Row>) {
   const {icons, unicode, reader} = useTheme();
-  const room = useWidth().full - 4;
+  const {full} = useWidth();
+  const room = full - 4;
   const laid = useMemo(() => columns.map((column, i) => measure(column as Column<object>, rows, i)), [columns, rows]);
   const list = useRows({rows, rowId, at: selectedIndex, onMove: onChange, onPick: onSelect && (index => onSelect(rows[index]!, index)), visibleCount, autoFocus});
   // Someone who listens gets it as lines. When they can choose something in it, they hear it once it has the keys.
@@ -86,6 +87,7 @@ export function Table<Row extends object>({columns, rows, rowId, onSelect, selec
       {list.rows.map(({index, focused}) => (
         <Line
           key={index}
+          painted={focused && list.focused && full}
           spans={[focused ? {text: `${icons.pointer} `, tone: list.focused ? 'accent' : 'muted', bold: list.focused} : {text: '  '}, ...shown.flatMap((column, i) => [...(i > 0 ? [{text: ' '.repeat(gap)}] : []), ...cell(column, index, focused, i === 0)])]}
         />
       ))}

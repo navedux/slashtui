@@ -3,6 +3,8 @@ import type {SpinnerName} from './roles.js';
 
 /** What moves while something works. `defineTheme({spinner: 'bars'})` takes one of these, or your own. */
 export const spinners: Record<SpinnerName, {frames: readonly string[]; ascii: readonly string[]}> = {
+  /** Full and empty in turns. The parts let it glow, where there's more than one brightness. */
+  square: {frames: [...'■■■■■■■■□□□□□□□□'], ascii: ['-', '\\', '|', '/']},
   dots: {frames: ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'], ascii: ['-', '\\', '|', '/']},
   bars: {frames: ['▁', '▃', '▅', '▇', '█', '▇', '▅', '▃'], ascii: ['.', 'o', 'O', 'o']},
   corner: {frames: ['▖', '▘', '▝', '▗'], ascii: ['-', '\\', '|', '/']},
@@ -86,8 +88,8 @@ export const slash: Theme = {
     error: ['✗', 'x'],
     warning: ['!', '!'],
     info: ['i', 'i'],
-    waiting: ['○', 'o'],
-    current: ['●', '*'],
+    waiting: ['□', 'o'],
+    current: ['■', '*'],
     stopped: ['■', '#'],
     pointer: ['❯', '>'],
     bullet: ['•', '*'],
@@ -104,12 +106,12 @@ export const slash: Theme = {
     empty: ['─', '-'],
     full: ['█', '#'],
     hatch: ['╱', '/'],
-    checked: ['◉', '[x]'],
-    unchecked: ['○', '[ ]'],
+    checked: ['■', '[x]'],
+    unchecked: ['□', '[ ]'],
     open: ['▾', '-'],
     closed: ['▸', '+'],
     mask: ['•', '*'],
     dot: ['·', '-'],
   },
-  spinner: spinners.dots,
+  spinner: spinners.square,
 };

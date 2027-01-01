@@ -59,14 +59,11 @@ export function grid(name: string, options: OpenOptions & {size: [number, number
 /** A spinner stands alone. The same signs next to each other are a drawing. */
 export const spins = /(?<![\u2800-\u28ff])[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏](?![\u2800-\u28ff])/;
 
-/** What moves, held still: spinners, and seconds that count. */
+/** Seconds that count, held still. */
 export const still = (text: string) =>
   text
     .split('\n')
-    .map(row => {
-      const moves = spins.test(row) || /Working|Thinking/.test(row);
-      return moves ? row.replace(spins, '⠋').replace(/(?<![\d.])\d+s\b/, seconds => `${'#'.repeat(seconds.length - 1)}s`) : row;
-    })
+    .map(row => (/■|Working|Thinking/.test(row) ? row.replace(/(?<![\d.])\d+s\b/, seconds => `${'#'.repeat(seconds.length - 1)}s`) : row))
     .join('\n')
     .trimEnd() + '\n';
 

@@ -101,7 +101,7 @@ test('a wizard shows what the command line said, and never a secret', async () =
       onComplete={nothing}
     />,
   );
-  expect(app.rows().slice(0, 4).map(row => row.trim())).toEqual([expect.stringMatching(/^Connect +Last look$/), '✓ Region  Frankfurt', '✓ Token  ********', '✓ Share usage?  Yes']);
+  expect(app.rows().slice(0, 4).map(row => row.trim())).toEqual([expect.stringMatching(/^Connect +✓ ✓ ✓ {2}last look$/), '✓ Region  Frankfurt', '✓ Token  ********', '✓ Share usage?  Yes']);
   expect(app.bytes()).not.toContain('s3cret');
   await app.stop();
 });

@@ -9,9 +9,12 @@ export interface BadgeProps {
   variant?: 'subtle' | 'outline' | 'solid';
 }
 
-/** A short label beside something. Without colour it has brackets, so it never reads as part of the sentence. */
+/** A short label beside something. Without colour it has a square in front, so it never reads as part of the sentence. */
 export function Badge({children, tone = 'muted', variant = 'subtle'}: BadgeProps) {
-  const {colorLevel} = useTheme();
-  if (colorLevel === 'none' || variant === 'outline') return <Text tone={tone}>{`[${children}]`}</Text>;
+  const {colorLevel, icons, unicode} = useTheme();
+  if (colorLevel === 'none' || variant === 'outline') {
+    if (!unicode) return <Text tone={tone}>{`[${children}]`}</Text>;
+    return <Text><Text tone={tone}>{icons.current}</Text>{` ${children}`}</Text>;
+  }
   return variant === 'solid' ? <Text tone={tone} inverse>{` ${children} `}</Text> : <Text tone={tone}>{children}</Text>;
 }

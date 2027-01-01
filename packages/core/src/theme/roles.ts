@@ -94,4 +94,4 @@ export type IconName =
   | 'mask'
   | 'dot';
 
-export type SpinnerName = 'dots' | 'bars' | 'corner' | 'pulse';
+export type SpinnerName = 'square' | 'dots' | 'bars' | 'corner' | 'pulse';

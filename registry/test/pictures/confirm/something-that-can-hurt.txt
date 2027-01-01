@@ -1,5 +1,6 @@
   Delete atlas-api and its database?
 
-  ◢ Delete ◤ ◢ Keep it ◤
+    Delete     Keep it  
+  ▀▀▀▀▀▀▀▀▀▀ ▀▀▀▀▀▀▀▀▀▀▀
 
   ←→ choose   ↵ confirm   esc keep it

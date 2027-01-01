@@ -1,10 +1,13 @@
-  New project                                                      Last look
+  New project                                             ✓ ✓ ✓ ✓  last look
+
 ✓ Project name  atlas-api
 ✓ Template  API
 ✓ Checks before every deploy  skipped
 ✓ Access token  ********
+
   Is this right?
 
-  ◢ Yes ◤ ◢ No, go back ◤
+    Yes     No, go back  
+  ▀▀▀▀▀▀▀ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
 
   ←→ choose   ↵ confirm   esc no, go back

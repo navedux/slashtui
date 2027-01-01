@@ -10,7 +10,7 @@ export interface Line {
 }
 
 type Marks = Pick<Record<IconName, string>, 'bullet' | 'guide' | 'line' | 'success' | 'unchecked'>;
-const unicodeMarks: Marks = {bullet: '•', guide: '│', line: '─', success: '✓', unchecked: '○'};
+const unicodeMarks: Marks = {bullet: '•', guide: '│', line: '─', success: '✓', unchecked: '□'};
 
 export interface MarkdownAt {
   width: number;

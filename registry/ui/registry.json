@@ -213,9 +213,9 @@
         "words": "checkbox, checklist, tick, toggle, choose",
         "keys": [
           {"keys": ["up", "down"], "does": "Moves the pointer. All the other keys of Select work too"},
-          {"keys": ["space"], "does": "Ticks it, or takes the tick away"},
-          {"keys": ["a"], "does": "Ticks all, or none"},
-          {"keys": ["enter"], "does": "Sends what's ticked"},
+          {"keys": ["space"], "does": "Marks it, or takes the mark away"},
+          {"keys": ["a"], "does": "Marks all, or none"},
+          {"keys": ["enter"], "does": "Sends what's marked"},
           {"keys": ["esc"], "does": "Cancels"}
         ],
         "log": "Checks: Types, Lint, on stderr."
@@ -474,14 +474,14 @@
       "name": "badge",
       "title": "Badge",
       "categories": ["basics"],
-      "description": "A short label beside something, like beta or live. Without colour it has brackets, so it never reads as part of the sentence.",
+      "description": "A short label beside something, like beta or live. Without colour it has a small square in front, so it never reads as part of the sentence.",
       "meta": {"words": "tag, chip, pill, status", "log": "Draws nothing."}
     },
     {
       "name": "spinner",
       "title": "Spinner",
       "categories": ["basics"],
-      "description": "Something is running. Use one at a time, so only one thing moves.",
+      "description": "Something is running: a small square that glows. Use one at a time, so only one thing moves.",
       "meta": {"words": "loading, loader, busy, wait", "log": "The label once, on stderr."}
     },
     {

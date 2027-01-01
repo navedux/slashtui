@@ -1,8 +1,8 @@
 // slashui prompt-box 0.1.0 https://slashui.dev/docs/prompt-box
-import {textWidth, truncateText, useCaret, useOwnHints, usePrompt, useTheme, useWidth, type Prompt, type PromptMenu, type PromptOptions} from '@slashtui/core';
+import {textWidth, truncateText, useCaret, useOwnHints, usePrompt, useTheme, useWidth, type Prompt, type PromptMenu, type PromptOptions, type Span} from '@slashtui/core';
 import {Box, useInside} from './box.js';
 import {KeyHints} from './key-hints.js';
-import {Text} from './text.js';
+import {Line, Text} from './text.js';
 
 export interface PromptBoxProps extends Omit<PromptOptions, 'width'> {
   /** What to write here. Shows while it's empty. */
@@ -78,15 +78,11 @@ function Menu({menu: {kind, items, above, below, loading}}: {menu: PromptMenu}) 
   return (
     <Box flexDirection="column" paddingLeft={2} marginBottom={1}>
       {above > 0 && <Text tone="muted">{`  ${above} more`}</Text>}
-      {items.map(item => (
-        <Text key={item.id} wrap="truncate">
-          <Text tone={item.focused ? 'accent' : 'default'} bold={item.focused}>
-            {item.focused ? `${icons.pointer} ` : '  '}
-            {cut(item.name, longest).padEnd(longest)}
-          </Text>
-          {item.hint && hintWidth >= 8 && <Text tone="muted">{`    ${truncateText(item.hint, hintWidth, {ascii: !unicode})}`}</Text>}
-        </Text>
-      ))}
+      {items.map(({id, name, hint, focused}) => {
+        const spans: Span[] = [{text: `${focused ? icons.pointer : ' '} ${cut(name, longest).padEnd(longest)}`, tone: focused ? 'accent' : 'default', bold: focused}];
+        if (hint && hintWidth >= 8) spans.push({text: `    ${truncateText(hint, hintWidth, {ascii: !unicode})}`, tone: 'muted'});
+        return <Line key={id} painted={focused && columns - 4} spans={spans} />;
+      })}
       {below > 0 && <Text tone="muted">{`  ${below} more`}</Text>}
     </Box>
   );

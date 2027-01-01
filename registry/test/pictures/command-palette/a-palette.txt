@@ -2,8 +2,8 @@
 │ ❯ Ask for a change                                                         │
 ╰────────────────────────────────────────────────────────────────────────────╯
   Commands
-    Type to search
-
+  / Type to search
+  ──────────────────────────────────────────────────────────────────────────
   Recent
     Run the tests                                                     ctrl+t
   ❯ Switch branch          pay/charge-twice                                 

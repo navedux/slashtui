@@ -1,6 +1,6 @@
   Model
-    Find a model
-
+  / Find a model
+  ──────────────────────────────────────────────────────────────────────────
     Atlas 2             Northwind     1M  best answers
   ❯ Atlas 2 mini        Northwind   200k  fastest                           
     Quill               Contoso     128k

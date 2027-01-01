@@ -27,7 +27,7 @@ const ends: Record<string, string> = {
   'tool-call-tree': '20 of 20 passed',
   'diff-approval': 'approved',
   'permission-card': '20 of 20 passed',
-  'plan-list': '☒ Run the test twenty times',
+  'plan-list': '✓ Run the test twenty times',
   'agent-run': 'Review',
   'agent-health': 'Billing',
   'context-meter': 'of 200k tokens',
@@ -73,7 +73,7 @@ const ends: Record<string, string> = {
   field: 'https://northwind.example.com',
   'option-rows': 'Go back to 4.2.0',
   states: 'No services yet',
-  'chart-title': 'highest 92k',
+  'chart-title': '█ █ █', // a title needs something under it
 };
 
 test('every part has an example, and every example is of a part', () => {

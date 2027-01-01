@@ -27,7 +27,7 @@ const barWidth = 8;
 /** The meter needs this many columns. */
 const meterFrom = 88;
 /** Room for four keys. It stays free, or the facts would come and go while the keys change. */
-const keysRoom = 46;
+const keysRoom = 40;
 
 /** One row, always: keys on the left, where things stand on the right. What matters least goes first when it's narrow. */
 export function TokenStatusBar(props: TokenStatusBarProps) {

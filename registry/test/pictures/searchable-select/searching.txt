@@ -1,6 +1,6 @@
   Branch                                                              3 of 9
-    pay 
-
+  / pay 
+  ──────────────────────────────────────────────────────────────────────────
   ❯ pay/charge-twice    2 hours ago                                         
     pay/refunds         yesterday
     fix/pay-button      now

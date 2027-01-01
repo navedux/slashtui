@@ -1,7 +1,7 @@
 // slashui choices 0.1.0 https://slashui.dev/docs/choices
-import {layoutDraft, textWidth, useCaret, useTheme, useWidth, type Decision} from '@slashtui/core';
+import {layoutDraft, textWidth, useCapabilities, useCaret, useTheme, useWidth, type Decision} from '@slashtui/core';
 import {Box} from './box.js';
-import {Text} from './text.js';
+import {Line, Text} from './text.js';
 
 /** Next to each other when they fit, under each other when they don't. */
 export const fitsInRow = (labels: readonly string[], width: number) => rowWidth(labels) - 1 <= width;
@@ -12,9 +12,10 @@ export interface ChoicesProps {
   stacked?: boolean;
 }
 
-/** The answers in a card, as slanted buttons, or with a pointer where nothing can be painted. After "no", a line to say what to do instead. */
+/** The answers in a card, as keys with a side in the shade, or with a pointer where nothing can be painted. After "no", a line to say what to do instead. */
 export function Choices({decision: {options, why}, stacked = false}: ChoicesProps) {
-  const {icons, edge, style} = useTheme();
+  const {icons, edge, style, appearance} = useTheme();
+  const {rows} = useCapabilities();
   const {columns} = useWidth();
   const line = why && layoutDraft(why, columns - 2);
   const box = useCaret(line && {x: 2 + line.caret.x, y: line.caret.row});
@@ -33,18 +34,19 @@ export function Choices({decision: {options, why}, stacked = false}: ChoicesProp
   }
   const labels = options.map(({option}) => option.label);
   if (!stacked && edge('accent') && edge('selection') && fitsInRow(labels, columns)) {
-    // When it's tight the slants touch.
+    const air = ' '.repeat(rowWidth(labels) <= columns ? 2 : 1);
     return (
-      <Box columnGap={rowWidth(labels) <= columns ? 1 : 0} flexShrink={0}>
+      <Box columnGap={1} flexShrink={0}>
         {options.map(({option, focused, blocked}) => {
           // Nothing lights up while it has to wait. Grey words on the accent can't be read.
-          const band = focused && !blocked ? 'accent' : 'selection';
+          const isLit = focused && !blocked;
+          const face = air + option.label + air;
+          const side = isLit ? style('accentLow') : appearance === 'light' ? style('track') : {...edge('selection'), dimColor: true};
           return (
-            <Text key={option.value} wrap="truncate">
-              <Text {...edge(band)}>◢</Text>
-              <Text {...style(blocked ? 'muted' : 'default', band)} bold={focused}>{` ${option.label} `}</Text>
-              <Text {...edge(band)}>◤</Text>
-            </Text>
+            <Box key={option.value} flexDirection="column" flexShrink={0}>
+              <Text {...style(blocked ? 'muted' : 'default', isLit ? 'accent' : 'selection')} bold={focused} wrap="truncate">{face}</Text>
+              {rows >= 16 && <Text {...side}>{'▀'.repeat(textWidth(face))}</Text>}
+            </Box>
           );
         })}
       </Box>
@@ -53,10 +55,7 @@ export function Choices({decision: {options, why}, stacked = false}: ChoicesProp
   return (
     <Box flexDirection={stacked ? 'column' : 'row'} columnGap={3} flexShrink={0}>
       {options.map(({option, focused, blocked}) => (
-        <Text key={option.value} tone={focused ? 'accent' : blocked ? 'muted' : 'default'} bold={focused} wrap="truncate">
-          {focused ? `${icons.pointer} ` : '  '}
-          {option.label}
-        </Text>
+        <Line key={option.value} painted={stacked && focused && columns} spans={[{text: `${focused ? icons.pointer : ' '} ${option.label}`, tone: focused ? 'accent' : blocked ? 'muted' : 'default', bold: focused}]} />
       ))}
     </Box>
   );

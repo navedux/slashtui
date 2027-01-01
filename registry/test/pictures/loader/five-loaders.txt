@@ -2,4 +2,4 @@
   ╱╱╱╱╱╱╱╱╱╱╱╱  A slashes one
   ⬢ A hexagon one
   ▅█▇▄  A bars one
-  ⠋ A spinner one
+  ■ A spinner one

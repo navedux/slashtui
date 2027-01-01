@@ -68,7 +68,8 @@ export function drawTurn(turn: Turn, {width, from}: DrawAt, theme: ActiveTheme):
   const start = (isFirst: boolean): Span => ({text: role === 'user' && isFirst ? `${icons.pointer} ` : '  ', tone: 'muted'});
   const blocks: Block[] = rows.map(({spans, end}, i) => ({
     key: String(i),
-    node: <Line spans={spans.length > 0 ? [start(from === 0 && i === 0), ...spans] : []} />,
+    // Your own words stand on a band, so they are easy to find when you scroll back.
+    node: <Line painted={role === 'user' && room + 4} spans={spans.length > 0 ? [start(from === 0 && i === 0), ...spans] : []} />,
     end,
   }));
   if (label && from === 0 && blocks[0]) {

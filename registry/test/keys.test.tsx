@@ -238,7 +238,7 @@ const parts: Record<string, Part> = {
   wizard: {
     app: questions,
     checks: {
-      enter: {press: ['atlas', enter], shows: 'Step 2 of 2'},
+      enter: {press: ['atlas', enter], shows: '✓ ■  2 of 2'},
       esc: {press: ['atlas', enter, 150, esc, 60, '2', enter], shows: '✓ Name  atlas2'},
       tab: {press: ['atlas', enter, tab], shows: '✓ City  skipped'},
     },

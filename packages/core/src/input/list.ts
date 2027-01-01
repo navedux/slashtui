@@ -40,7 +40,7 @@ export interface ListOptions<Row extends ListRow> {
   /** Another scope than the one around it. */
   scope?: Scope;
   active?: boolean;
-  /** Keys of its own, like space to tick. */
+  /** Keys of its own, like space to mark one. */
   more?: readonly KeyBinding[];
   onMore?(command: string, row: Row | undefined, press: KeyPress): void;
   /** Where the pointer goes when its row is gone. Without it, to the row that took its place. */

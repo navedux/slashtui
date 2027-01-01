@@ -1,4 +1,4 @@
   Branch
-    Type to search
-
-    ⠋ Loading
+  / Type to search
+  ──────────────────────────────────────────────────────────────────────────
+    ■ Loading

@@ -102,7 +102,7 @@ export interface MultiSelectOptions<Value extends string> extends InputOptions<V
 }
 
 export interface MultiSelect<Value extends string> extends Omit<Select<Value>, 'query'> {
-  /** How many are ticked. */
+  /** How many are marked. */
   count: number;
 }
 
@@ -144,7 +144,7 @@ export function useMultiSelect<Value extends string>(input: MultiSelectOptions<V
     height,
     loop,
     more: [
-      {keys: ['space'], command: 'tick', description: 'tick'},
+      {keys: ['space'], command: 'tick', description: 'mark'},
       {keys: ['a'], command: 'tickAll', description: 'all'},
     ],
     onMore(command, row) {
@@ -155,7 +155,7 @@ export function useMultiSelect<Value extends string>(input: MultiSelectOptions<V
         if (!hasAll && all.length > max) changed(before, `At most ${max}`);
         else set(hasAll ? before.filter(one => !all.includes(one)) : [...before, ...all.filter(one => !before.includes(one))]);
       } else if (row && before.includes(row.option.value)) set(before.filter(one => one !== row.option.value));
-      else if (before.length >= max) changed(before, `At most ${max}. Untick one first`);
+      else if (before.length >= max) changed(before, `At most ${max}. Take one away first`);
       else if (row) set([...before, row.option.value]);
     },
     onPick: () => submit(now()),

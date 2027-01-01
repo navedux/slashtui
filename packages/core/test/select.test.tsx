@@ -261,11 +261,11 @@ describe.concurrent('searching a list', () => {
 });
 
 describe.concurrent('several of a list', () => {
-  test('space ticks, a ticks all and then none, Enter sends them in the order of the list', async () => {
+  test('space marks one, a marks all and then none, Enter sends them in the order of the list', async () => {
     const {said, say} = listen();
     const app = await open(<><Many say={say} /><Hints /></>);
     await app.press(down, down, ' ', up, ' ');
-    expect(app.rows()).toEqual(['-[ ]Delhi', '❯[x]Berlin', '-[x]Lagos', '-[ ]Lima', 'keys: choose, tick, all, confirm']);
+    expect(app.rows()).toEqual(['-[ ]Delhi', '❯[x]Berlin', '-[x]Lagos', '-[ ]Lima', 'keys: choose, mark, all, confirm']);
     await app.press('a');
     expect(app.rows().filter(row => row.includes('[x]'))).toHaveLength(4);
     await app.press('a');
@@ -284,7 +284,7 @@ describe.concurrent('several of a list', () => {
     await app.press(' ');
     expect(app.text()).not.toContain('wrong');
     await app.press(down, ' ', down, ' ');
-    expect(app.rows()).toEqual(['-[x]Delhi', '-[x]Berlin', '❯[ ]Lagos', '-[ ]Lima', 'wrong: At most 2. Untick one first']);
+    expect(app.rows()).toEqual(['-[x]Delhi', '-[x]Berlin', '❯[ ]Lagos', '-[ ]Lima', 'wrong: At most 2. Take one away first']);
     await app.press('a');
     expect(app.rows().filter(row => row.includes('[x]'))).toHaveLength(2);
     await app.press(up, ' ');
@@ -312,7 +312,7 @@ describe.concurrent('several of a list', () => {
     await app.stop();
   });
 
-  test('what is off is never ticked, and an app can keep the value', async () => {
+  test('what is off is never marked, and an app can keep the value', async () => {
     const {said, say} = listen();
     function Kept() {
       const [value, setValue] = useState(['lima']);

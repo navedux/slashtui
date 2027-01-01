@@ -1,11 +1,13 @@
-                                                                 Step 3 of 4
+                                                             ✓ ✓ ■ □  3 of 4
+
 ✓ Project name  atlas-api
 ✓ Template  API
-  Checks before every deploy                                          0 of 5
-  ❯ ○ Types                                                                 
-    ○ Lint
-    ○ Unit tests
-    ○ Browser tests
-    ○ Licences
 
-  ↑↓ choose   space tick   a all   ↵ confirm   tab skip   esc back
+  Checks before every deploy                                          0 of 5
+  ❯ □ Types                                                                 
+    □ Lint
+    □ Unit tests
+    □ Browser tests
+    □ Licences
+
+  ↑↓ choose   space mark   a all   ↵ confirm   tab skip   esc back

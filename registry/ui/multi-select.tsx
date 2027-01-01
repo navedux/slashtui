@@ -10,10 +10,10 @@ export interface MultiSelectProps<Value extends string> extends MultiSelectOptio
   emptyMessage?: string;
 }
 
-/** Several answers from a list. Space ticks one, `a` ticks all of them. */
+/** Several answers from a list. Space marks one, `a` marks all of them. */
 export function MultiSelect<Value extends string>({hint, emptyMessage = 'Nothing to choose from', ...options}: MultiSelectProps<Value>) {
   const select = useMultiSelect(options);
-  const {icons} = useTheme();
+  const {icons, draw} = useTheme();
   const chosen = `${select.count} of ${options.options.length}`;
   return (
     <Field label={options.label} question={select} hint={hint} value={chosen} titleRight={[{text: chosen, tone: 'muted'}]} disabled={options.disabled}>
@@ -23,7 +23,8 @@ export function MultiSelect<Value extends string>({hint, emptyMessage = 'Nothing
           ...option,
           id: option.value,
           focused,
-          mark: checked ? {text: icons.checked, tone: 'success'} : {text: icons.unchecked, tone: 'muted'},
+          // Where the accent is inside out, the whole row is.
+          mark: {text: checked ? icons.checked : icons.unchecked, tone: focused && draw === 'default' ? 'accent' : checked ? draw : 'muted'},
         }))}
         above={select.above}
         below={select.below}

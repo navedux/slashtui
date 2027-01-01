@@ -1,4 +1,5 @@
   Access token
   ❯ ••••••••• 
+  ──────────────────────────────────────────────────────────────────────────
   From your account page
   ↵ confirm   ctrl+r show

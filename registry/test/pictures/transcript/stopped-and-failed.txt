@@ -1,10 +1,10 @@
-❯ Fix the test
+❯ Fix the test                                                                
 
   I would start with
 ■ Stopped
 
   You switched to atlas-2
 
-❯ Go on
+❯ Go on                                                                       
 
 ✗ The connection was lost. Try again.

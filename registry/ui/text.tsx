@@ -1,5 +1,5 @@
 // slashui text 0.1.0 https://slashui.dev/docs/text
-import {oneLine, truncateText, useTheme, useWidth, type Span, type Tone} from '@slashtui/core';
+import {oneLine, spansWidth, truncateText, useTheme, useWidth, type Span, type Tone} from '@slashtui/core';
 import {Text as InkText, type TextProps as InkTextProps} from 'ink';
 
 export interface TextProps extends InkTextProps {
@@ -25,16 +25,20 @@ export function Text({tone = 'default', truncate, maxWidth, children, ...props}:
 
 export interface LineProps {
   spans: readonly Span[];
+  /** Paints a band behind it, this many cells wide. It says where someone is, or what they wrote. */
+  painted?: number | false;
 }
 
 /** One row of coloured pieces, the way core hands them out. */
-export function Line({spans}: LineProps) {
-  const {style} = useTheme();
+export function Line({spans, painted = false}: LineProps) {
+  const {style, edge} = useTheme();
+  const width = edge('selection') ? painted : false; // a band only where one can be painted
+  const pieces = width === false ? spans : [...spans, {text: ' '.repeat(Math.max(0, width - spansWidth(spans)))}];
   return (
     <InkText wrap="truncate">
-      {spans.length === 0 && ' '}
-      {spans.map(({text, tone = 'default', band, bold, italic, underline, strike}, i) => {
-        const look = style(tone, band);
+      {pieces.length === 0 && ' '}
+      {pieces.map(({text, tone = 'default', band, bold, italic, underline, strike}: Span, i) => {
+        const look = style(tone, band ?? (width === false ? undefined : 'selection'));
         return (
           <InkText
             key={i}

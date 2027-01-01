@@ -4,5 +4,5 @@ one
 under
 the other
 
-[default]  [muted]  [accent]  [success]  [warning]  [danger]  [info]  [code]
-[link]
+■ default  ■ muted  ■ accent  ■ success  ■ warning  ■ danger  ■ info  ■ code
+■ link

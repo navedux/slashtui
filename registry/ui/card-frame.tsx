@@ -10,7 +10,8 @@ export function useCardRoom(choices: number): {rows: number; framed: boolean} {
   const {rows} = useCapabilities();
   const {border, gap} = useTheme();
   // Around it: the frame or an empty row, the title, "3 more lines", an empty row, the choices, the status row, and one row the terminal needs.
-  const inFrame = rows - (border === 'none' || border === 'bar' ? 1 : 2) - gap - 5 - choices;
+  // Choices in one row are keys, and where there's room a key has a side under it.
+  const inFrame = rows - (border === 'none' || border === 'bar' ? 1 : 2) - gap - 5 - choices - (choices === 1 && rows >= 16 ? 1 : 0);
   if (rows >= 10 && inFrame >= 3) return {rows: inFrame, framed: true};
   return {rows: Math.max(1, rows - 3 - choices - (rows < 10 ? 0 : 1)), framed: false};
 }

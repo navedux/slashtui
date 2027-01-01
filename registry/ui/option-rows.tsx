@@ -1,5 +1,5 @@
 // slashui option-rows 0.1.0 https://slashui.dev/docs/option-rows
-import {oneLine, textWidth, truncateText, useCaret, useTheme, useWidth, type Span} from '@slashtui/core';
+import {oneLine, textWidth, truncateText, useCapabilities, useCaret, useTheme, useWidth, type Span} from '@slashtui/core';
 import {Box} from './box.js';
 import {Text} from './text.js';
 
@@ -71,16 +71,22 @@ export interface SearchRowProps {
   active?: boolean;
 }
 
-/** What someone searches for, above the list. */
+/** What someone searches for, above the list. A slash says it's a search, and a line says where the list starts. */
 export function SearchRow({query: {text, x}, placeholder, active = true}: SearchRowProps) {
+  const {icons, reader} = useTheme();
+  const {rows} = useCapabilities();
   const {columns} = useWidth();
   // The end of a long search shows, because that's where someone types.
   let shown = text;
   while (textWidth(shown) > columns - 3) shown = shown.slice(1);
   const box = useCaret(active ? {x: 2 + Math.max(0, x - textWidth(text) + textWidth(shown)), y: 0} : undefined);
   return (
-    <Box ref={box}>
-      {text ? <Text>{`  ${shown}`}</Text> : <Text tone="muted" truncate="end" maxWidth={columns}>{`  ${placeholder}`}</Text>}
+    <Box ref={box} flexDirection="column" flexShrink={0}>
+      <Text wrap="truncate">
+        <Text tone="muted">/ </Text>
+        {text ? shown : <Text tone="muted" truncate="end" maxWidth={columns - 2}>{placeholder}</Text>}
+      </Text>
+      {rows >= 16 && !reader && <Text tone="subtle">{icons.line.repeat(columns)}</Text>}
     </Box>
   );
 }
