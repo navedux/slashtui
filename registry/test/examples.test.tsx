@@ -106,7 +106,7 @@ describe.concurrent.each([48, 80])('in a window of %i columns', columns => {
     const began = performance.now();
     const took = () => performance.now() - began;
     let isThere = false;
-    while (!isThere && took() < 2 * lengthOf(play) + 4000) {
+    while (!isThere && took() < 45_000) { // GitHub's machines can be much slower than ours
       const text = app.text();
       for (const row of text.split('\n')) if (textWidth(row) > columns - 2) wide.add(row);
       isThere = took() >= lengthOf(play) && flat(text).includes(ends[name]!);

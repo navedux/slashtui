@@ -1,10 +1,23 @@
-# The same checks as on your own computer, on every push and every pull request.
+# The same checks as on your own computer. A push is checked when it changes what people install or copy.
+# The website and the scripts are checked on the owner's computer, before anything is pushed.
 name: Check
 
 on:
   push:
-  pull_request:
+    branches: [main] # the same commit on two branches is checked once
+    paths:
+      - packages/**
+      - registry/**
+      - examples/**
+      - pnpm-lock.yaml
+      - .github/workflows/check.yml
+  pull_request: # what other people send is always checked
+  workflow_dispatch: # by hand, for a commit that was left out
   workflow_call: # release.yml runs them too
+
+concurrency: # a newer push stops the checks of the one before it
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read

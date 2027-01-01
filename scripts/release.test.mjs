@@ -17,6 +17,29 @@ test('there are checks, and a release', () => {
   expect(workflows).toEqual(['.github/workflows/check.yml', '.github/workflows/release.yml']);
 });
 
+// The website and the scripts are checked on the owner's computer, before anything is pushed.
+test.skipIf(!hasRuby).each([
+  ['packages/core/src/index.ts', true],
+  ['registry/ui/select.tsx', true],
+  ['examples/streaming/app.tsx', true],
+  ['pnpm-lock.yaml', true],
+  ['apps/docs/site/style.css', false],
+  ['scripts/site.mjs', false],
+  ['README.md', false],
+])('GitHub checks a push that changes %s: %s', (file, isChecked) => {
+  const {push} = parse('.github/workflows/check.yml').true; // YAML's own idea of the word "on"
+  expect(push.branches).toEqual(['main']); // the same commit on two branches is checked once
+  for (const path of push.paths) expect(existsSync(join(root, path.replace('/**', ''))), path).toBe(true);
+  expect(push.paths.some(path => (path.endsWith('/**') ? file.startsWith(path.slice(0, -2)) : file === path))).toBe(isChecked);
+});
+
+test.skipIf(!hasRuby)('GitHub always checks what other people send, and stops the checks of an older push', () => {
+  const {true: on, concurrency} = parse('.github/workflows/check.yml');
+  expect(Object.keys(on)).toEqual(['push', 'pull_request', 'workflow_dispatch', 'workflow_call']);
+  expect(on.pull_request).toBeNull(); // no filter
+  expect(concurrency['cancel-in-progress']).toBe(true);
+});
+
 describe.each(workflows)('%s', path => {
   const text = read(path);
 
