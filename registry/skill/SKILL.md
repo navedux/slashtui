@@ -5,7 +5,7 @@ description: Use when building or changing a terminal interface with React and I
 
 # Terminal interfaces with slashui
 
-slashtui has finished parts for terminal apps. The look is copied into the project. What the parts do (keys, typing, approvals, scrollback, resizing) stays in the npm package `@slashtui/core`.
+slashui has finished parts for terminal apps. The look is copied into the project. What the parts do (keys, typing, approvals, scrollback, resizing) stays in the npm package `@slashtui/core`.
 
 ## Find a part and add it
 

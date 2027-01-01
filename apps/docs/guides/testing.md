@@ -32,6 +32,16 @@ process.exit();
 npx tsx look.tsx
 ```
 
+It prints the screen, and under it the rows that are empty:
+
+```text
+  Template
+    API
+  ❯ Website
+
+  ↑↓ choose   ↵ confirm
+```
+
 - `app.press()` takes text, `keys.enter`, `keys.ctrl('c')` and numbers. A number waits that many milliseconds.
 - `app.resize(48, 24)` makes the window narrower.
 - Read the screen before `app.stop()`, and print after it. While an app runs, the console belongs to it.

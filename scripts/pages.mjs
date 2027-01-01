@@ -13,15 +13,17 @@ const root = join(import.meta.dirname, '..');
 const read = path => readFileSync(join(root, path), 'utf8');
 
 export const addCommand = name => `npx shadcn@latest add ${site}/r/${name}.json`;
+/** The address of a part or a guide. The one for agents is short, because people type it and say it. */
+export const pathOf = ({name}) => (name === 'coding-agents' ? '/agents' : `/docs/${name}`);
 
 // Worked out, because nobody can read `Exclude<Role, …>`.
 const tones = ['default', ...roles.filter(role => role !== 'text' && !/Band$|Word$|^onAccent$/.test(role))];
 const special = {Tone: {takes: [], code: `type Tone = ${tones.map(tone => `'${tone}'`).join(' | ')};`}};
 const fromElsewhere = new Set(['ReactNode', 'Ref', 'DOMElement', 'Promise', 'Date', 'Set', 'ReadonlySet', 'Omit', 'Pick', 'Extract', 'Exclude', 'Record', 'Partial', 'Required', 'Readonly', 'Parameters', 'ReturnType', 'NonNullable']);
 
-const asInterface = (name, takes, {props, ink}) =>
+const asInterface = (name, written, {props, ink}) =>
   [
-    `interface ${name}${takes.length > 0 ? `<${takes.join(', ')}>` : ''} {`,
+    `interface ${name}${written.length > 0 ? `<${written.join(', ')}>` : ''} {`,
     ...props.flatMap(({name: prop, required, type, doc, default: value}) => {
       const note = [doc, value && `Default: ${value}`].filter(Boolean).join(' ');
       return [...(note ? [`  /** ${note} */`] : []), `  ${prop}${required ? '' : '?'}: ${type};`];
@@ -47,8 +49,8 @@ function typesFor(texts, known) {
     for (const [name] of text.replaceAll(/\/\*\*.*?\*\/|\/\/.*|'[^'\n]*'/g, '').matchAll(/\b[A-Z]\w+\b/g)) {
       if (known.has(name) || inside.has(name) || found.has(name) || fromElsewhere.has(name)) continue;
       const declared = special[name] ?? typeCalled(name);
-      const {takes} = declared;
-      const code = declared.code ?? asInterface(name, takes, propsOf(name, interfaces));
+      const {takes, written} = declared;
+      const code = declared.code ?? asInterface(name, written, propsOf(name, interfaces));
       found.set(name, {name, takes, code});
       const outer = known;
       known = new Set([...known, ...takes]);
@@ -63,8 +65,8 @@ function typesFor(texts, known) {
 /** What a file exports to put on screen: its comment, and its props. */
 function componentsIn(source) {
   return Array.from(source.matchAll(/^\/\*\* (.*?) \*\/\nexport function ([A-Z]\w*)/gm), ([, line, name]) => {
-    const takes = interfaces.get(`${name}Props`)?.takes ?? [];
-    return {name, line, takes, ...(interfaces.has(`${name}Props`) ? propsOf(`${name}Props`, interfaces) : {props: []})};
+    const {takes = [], written = []} = interfaces.get(`${name}Props`) ?? {};
+    return {name, line, takes, written, ...(interfaces.has(`${name}Props`) ? propsOf(`${name}Props`, interfaces) : {props: []})};
   });
 }
 
@@ -164,6 +166,7 @@ export function partAsMarkdown(page) {
     `# ${title}`,
     line,
     more,
+    `The other parts, and the rules for all of them: ${site}/llms.txt`,
     '## Add it',
     code(addCommand(name), 'sh'),
     `It lands in \`components/slashui/\`, or in \`src/components/slashui/\` when there's a \`src\` folder, with the parts it's made of. Then, in a file next to \`components\`:`,
@@ -175,9 +178,9 @@ export function partAsMarkdown(page) {
     ...(withProps.length > 0
       ? [
           '## Props',
-          ...withProps.flatMap(({name: component, line: what, takes, props, ink}) => [
+          ...withProps.flatMap(({name: component, line: what, written, props, ink}) => [
             ...(withProps.length > 1 || component !== title ? [`### ${component}`, what] : []),
-            code(asInterface(`${component}Props`, takes, {props, ink}), 'ts'),
+            code(asInterface(`${component}Props`, written, {props, ink}), 'ts'),
           ]),
           ...(types.length > 0 ? ['### Types', code(types.map(type => type.code).join('\n\n'), 'ts')] : []),
         ]
@@ -193,18 +196,30 @@ export function partAsMarkdown(page) {
 }
 
 /** A guide is a Markdown file: its title, one sentence, and the rest. */
-function guideOf(name) {
+function guideOf([name, words]) {
   const text = read(`apps/docs/guides/${name}.md`);
   const [, title, line] = /^# (.+)\n\n(.+)\n/.exec(text);
-  return {name, title, line, text};
+  return {name, title, line, words, text};
 }
-/** In the order someone would read them. */
-const order = ['start', 'connect', 'coding-agents', 'keys', 'logs', 'themes', 'testing', 'what-is-a-tui', 'react-tui-libraries'];
+/** In the order someone would read them, with other words people look for them by. */
+const order = {
+  start: 'install, setup, set up, quick start, first app, requirements',
+  connect: 'openai, anthropic, llm, api, streaming, chat',
+  'coding-agents': 'agents, claude code, cursor, codex, mcp, skill',
+  keys: 'keyboard, shortcuts, hotkeys, ctrl',
+  logs: 'exit codes, pipe, flags, no color, screen reader, accessibility',
+  themes: 'colours, colors, dark mode, light mode, frames, borders',
+  testing: 'test, screenshot, snapshot, check',
+  'what-is-a-tui': 'terminal user interface, cli, gui, meaning',
+  'react-tui-libraries': 'compare, alternatives, ink, opentui',
+};
 
 const summary = 'Ready-made terminal UI components for AI agents and command line tools, built with Ink, React and TypeScript.';
 
+const entry = one => `- [${one.title}](${site}${pathOf(one)}.md): ${[one.line, one.more].filter(Boolean).join(' ')}`;
+const byKind = parts => Object.values(groups).map(group => `## ${group}\n\n${parts.filter(part => part.group === group).map(entry).join('\n')}`).join('\n\n');
+
 function shortList(parts, guides) {
-  const entry = ({name, title, line, more = ''}) => `- [${title}](${site}/docs/${name}.md): ${[line, more].filter(Boolean).join(' ')}`;
   return `# slashui
 
 > ${summary} One command copies a part into the project, and it's yours to change. What a part does (keys, history, approvals, typing) stays in the npm package \`@slashtui/core\`.
@@ -220,13 +235,14 @@ function shortList(parts, guides) {
 - The files in \`components/slashui/\` belong to the project. Change how they look there, and leave keys, timers and escape codes out of them.
 - Give every question a \`flag\`, so a log says which option answers it. Never answer an approval for the person.
 - Look at what you made: ${site}/docs/testing.md shows how to get the screen as text.
+- Every page of ${site} is also text: put \`.md\` behind its address.
 - It needs Node 22, Ink 8, React 19.3, ES modules, and \`"jsx": "react-jsx"\` in tsconfig.json.
 
 ## Guides
 
 ${guides.map(entry).join('\n')}
 
-${Object.values(groups).map(group => `## ${group}\n\n${parts.filter(part => part.group === group).map(entry).join('\n')}`).join('\n\n')}
+${byKind(parts)}
 
 ## More
 
@@ -238,13 +254,15 @@ ${Object.values(groups).map(group => `## ${group}\n\n${parts.filter(part => part
 export function buildPages() {
   const listed = ['blocks', 'ui'].flatMap(folder => JSON.parse(read(`registry/${folder}/registry.json`)).items);
   const parts = listed.map(pageOf);
-  const guides = order.map(guideOf);
-  const missing = readdirSync(join(root, 'apps/docs/guides')).filter(file => !order.includes(file.replace('.md', '')));
+  const guides = Object.entries(order).map(guideOf);
+  const missing = readdirSync(join(root, 'apps/docs/guides')).filter(file => !(file.replace('.md', '') in order));
   if (missing.length > 0) throw new Error(`${missing.join(', ')} has no place in the order of the guides`);
 
-  const files = new Map([...guides.map(({name, text}) => [`docs/${name}.md`, text]), ...parts.map(part => [`docs/${part.name}.md`, partAsMarkdown(part)])]);
+  const files = new Map([...guides.map(guide => [guide, guide.text]), ...parts.map(part => [part, partAsMarkdown(part)])].map(([one, text]) => [`${pathOf(one).slice(1)}.md`, text]));
   files.set('llms-full.txt', `# slashui\n\n> ${summary}\n\n${[...files.values()].map(text => text.trim()).join('\n\n---\n\n')}\n`);
   files.set('llms.txt', shortList(parts, guides));
+  files.set('parts.md', `# All parts\n\n${parts.length} terminal UI components. The rules for all of them, and the guides: ${site}/llms.txt\n\n${byKind(parts)}\n`);
+  files.set('changelog.md', read('CHANGELOG.md'));
 
   const skill = read('registry/skill/SKILL.md');
   const [, name, description] = /^---\nname: (.+)\ndescription: (.+)\n---\n/.exec(skill);

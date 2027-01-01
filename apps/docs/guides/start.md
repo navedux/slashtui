@@ -103,7 +103,7 @@ The files in `components/slashui/` are the look: layout, words, marks, colours. 
 
 `@slashtui/core` is what they do: keys, typing, approvals, scrolling, and staying correct while someone drags the window. A fix there comes with `npm update`, and your files don't change.
 
-To see what's new in a part you've copied, run its `add` command again with `--diff`. That one needs a `components.json`, which [Build with a coding agent](https://slashui.dev/docs/coding-agents.md) has in full.
+To see what's new in a part you've copied, run its `add` command again with `--diff`. That one needs a `components.json`, which [Build with a coding agent](https://slashui.dev/agents.md) has in full.
 
 ## Next
 

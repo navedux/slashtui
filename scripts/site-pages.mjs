@@ -7,8 +7,8 @@ import {fillIn, markWidths, themeCode, usualOf} from '../apps/docs/site/code.js'
 import {options} from '../registry/examples/options.ts';
 import {escape} from './cells.mjs';
 import {dial} from './logo.mjs';
-import {attribute, codeBlock, colored, copyButton, markdownToHtml, sentence} from './markdown.mjs';
-import {addCommand, keyInWords, makeItYours} from './pages.mjs';
+import {attribute, codeBlock, colored, copyButton, copyLine, markdownToHtml, sentence} from './markdown.mjs';
+import {addCommand, keyInWords, makeItYours, pathOf} from './pages.mjs';
 import {site} from './registry.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -46,9 +46,9 @@ const trail = (...steps) => ({
 
 const rowsHtml = rows => rows.map(row => `<div>${row || ' '}</div>`).join('');
 /** A picture of a terminal, as wide as its columns. */
-export const still = (rows, columns, width = '') => `<div class="still${width}" style="--columns:${columns}">${rowsHtml(rows)}</div>`;
+export const still = (rows, columns, width = '', narrow) => `<div class="still${width}" style="--columns:${columns};--rows:${rows.length}${narrow ? `;--narrow:${narrow}` : ''}">${rowsHtml(rows)}</div>`;
 /** The same at 48 columns for a narrow place and at 80 for the rest. Only one of them shows. */
-const stills = (small, normal, [few, many] = [48, 80]) => `${still(small, few, ' small')}${still(normal, many, ' normal')}`;
+const stills = (small, normal, [few, many] = [48, 80], narrow) => `${still(small, few, ' small', narrow)}${still(normal, many, ' normal')}`;
 
 const typed = new Set(['prompt-box', 'text-input', 'password-input', 'searchable-select', 'command-palette', 'model-selector', 'field', 'wizard']);
 const handy = ['left', 'right', 'up', 'down', 'space', 'tab', 'enter', 'esc'];
@@ -64,36 +64,58 @@ export const hintFor = part =>
 export const tallest = {deploy: 18};
 const roomFor = (rows, {screen}) => ({rows, screen: Array.from({length: rows}, (_, i) => screen[i] ?? '')});
 
-const endOf = ({screen}, rows) => ({rows, screen: screen.slice(-rows)});
+const endOf = ({screen}, rows) => roomFor(rows, {screen: screen.slice(-rows)});
 /** A part that runs. Until it does, and without JavaScript, its fullest moment stands there. */
-export function demo(part, read, {picture = part.name, name = nameOf(part.title), columns, widths, hold, given, atLeast = 0, more = ''} = {}) {
+export function demo(part, read, {picture = part.name, name = nameOf(part.title), columns, widths, hold, given, more = ''} = {}) {
   const recorded = read(picture);
   // A window that is held to a number of rows shows the end of a long screen, like a terminal does.
-  const fit = hold ? shot => endOf(shot, hold.window) : (shot, rows = 0) => roomFor(Math.max(shot.rows, tallest[part.name] ?? 0, rows), shot);
-  // `atLeast` is for a place that's narrower than the recording. More lines break there.
-  const [small, normal] = [fit(recorded.small, atLeast), fit(recorded.normal)];
+  const fit = shot => (hold ? endOf(shot, hold.window) : roomFor(Math.max(shot.rows, tallest[part.name] ?? 0), shot));
+  const [small, normal] = [fit(recorded.small), fit(recorded.normal)];
+  // In a place that's narrower than the recording more lines break.
+  const narrow = hold ? small.rows : Math.max(small.rows, recorded.narrow ?? 0);
   const isLive = hasKeys(part);
   const role = isLive ? ` role="application" tabindex="0" data-takes-keys aria-label="${name}, running. Its keys work while you are in it, and ${part.name === 'split-pane' ? 'Shift+Tab' : 'Tab'} leaves it."` : ` role="img" aria-label="${name} in a terminal"`;
   const touch = touchKeys(part);
-  return `<div class="stage"><div class="demo" data-part="${part.name}" data-rows="${small.rows} ${normal.rows}"${columns ? ` data-columns="${columns}"` : ''}${hold ? ` data-hold="${attribute(JSON.stringify(hold))}"` : ''}${given ? ` data-options="${attribute(JSON.stringify(given))}"` : ''}${more}${role}${columns === 48 ? ' style="--wide:min(100%,432px)"' : ''}>${columns === 48 ? still(small.screen, 48) : stills(small.screen, normal.screen, widths)}</div>${touch.length > 0 ? `<div class="touch js">${touch.map(keyButton).join('')}</div>` : ''}</div>`;
+  return `<div class="stage"><div class="demo" data-part="${part.name}" data-rows="${small.rows} ${normal.rows} ${narrow}"${columns ? ` data-columns="${columns}"` : ''}${hold ? ` data-hold="${attribute(JSON.stringify(hold))}"` : ''}${given ? ` data-options="${attribute(JSON.stringify(given))}"` : ''}${more}${role}${columns === 48 ? ' style="--wide:min(100%,432px)"' : ''}>${columns === 48 ? still(small.screen, 48) : stills(small.screen, normal.screen, widths, narrow)}</div>${touch.length > 0 ? `<div class="touch js">${touch.map(keyButton).join('')}</div>` : ''}</div>`;
 }
+
+// --- the sheet everything is drawn on ---
+
+export const sheet = (id, body) => `<section class="s" id="${id}">
+${body}
+</section>`;
+/** The first line says it, the rest adds to it. */
+export const head = (title, [first, ...rest], more = '') => `<div class="head${more}"><h2>${title}</h2><p><b>${first}</b>${rest.map(line => ` ${line}`).join('')}</p></div>`;
+/** A part on its stand. It's lit while the part runs, and its marks close in on whoever has the keys. */
+export const bay = inside => `<div class="bay"><i class="lamp"></i>${inside}</div>`;
+export const hint = (part, text = hintFor(part)) => (hasKeys(part) ? `<p class="try">${text}<b class="has">you have the keys. esc leaves.</b></p>` : '');
+/** A part that is as wide as its cell. */
+export const fit = ' data-fit';
+/** A whole session that is full from the start, where only the choice moves. One that grows would push everything around it. */
+export const asking = (window, next, back) => ({
+  // A browser has the first question up after 0.4 s, and a question takes no key in its first 0.3 s.
+  hold: {window, settle: 900, play: Array.from({length: 40}, () => [2400, next, 1100, next, 1100, back, 1100, back]).flat()},
+  given: {request: 'The payment test fails about one time in five. Find out why.', pace: 0},
+});
 
 /** Choices in a row, with a line under the one that's on. */
 export const tabs = (name, choices, chosen, label) =>
   `<div class="tabs js" role="radiogroup" aria-label="${attribute(label)}">${choices.map(([value, text = value]) => `<label><input type="radio" name="${name}" value="${attribute(String(value))}"${value === chosen ? ' checked' : ''}><span>${escape(String(text))}</span></label>`).join('')}</div>`;
 
-export const copyLine = text => `<div class="copy line"><code>${escape(text)}</code>${copyButton}</div>`;
 
 export const accents = {yellow: '#ffd21f', orange: '#ff7a2f', red: '#ff5a52', pink: '#ff7ac2', violet: '#a98bff', blue: '#5b9dff', cyan: '#3fd3df', green: '#52d98b'};
 export const swatch = (value, name, color) => `<label><input type="radio" name="accent" value="${value}" aria-label="${name}"${value ? '' : ' checked'}><span style="--color:${color}"></span></label>`;
-/** What someone can change about every part at once. */
-const look = `<form class="opts js" data-look>
+/** What someone can change about every part at once. One line, until they open it. */
+const look = `<details class="look js">
+<summary><span>look</span><b data-look-says>slash, no frame, dots, comfortable</b><span class="links"><span class="shut">change</span><span class="opened">close</span></span></summary>
+<form class="opts js" data-look>
 <span>theme</span>${tabs('theme', themes.map(({name}) => [name, name.replace('-', ' ')]), 'slash', 'Theme')}
 <span>accent</span><div class="tabs swatches" role="radiogroup" aria-label="Accent">${swatch('', 'the one of the theme', 'var(--own)')}${Object.entries(accents).map(([name, color]) => swatch(color, name, color)).join('')}</div>
 <span>frame</span>${tabs('border', frames.map(frame => [frame]), 'none', 'Frame')}
 <span>loader</span>${tabs('spinner', [['dots'], ['bars'], ['corner'], ['pulse']], 'dots', 'Loader')}
 <span>spacing</span>${tabs('density', [['comfortable'], ['compact']], 'comfortable', 'Spacing')}
-</form>`;
+</form>
+</details>`;
 
 /** That look as code. It changes with the choices. */
 export const lookCode = `<div class="copy"><pre data-theme-code><code>${colored(themeCode({}), 'tsx')}</code></pre>${copyButton}</div>`;
@@ -120,14 +142,13 @@ export function pieceBlock(part, {follows = false} = {}) {
 
 // --- the frame around every page ---
 
-const linkTo = ({name}) => `/docs/${name}`;
 const byGroup = parts => Map.groupBy(parts, ({group}) => group);
 
 function finder({parts, guides}) {
-  const entry = (one, kind, title) => `<li role="none" data-words="${attribute(`${title} ${kind} ${one.words ?? ''}`.toLowerCase())}"><a role="option" aria-selected="false" id="find-${one.name}" href="${linkTo(one)}"><span>${escape(title)}</span><span>${escape(kind.toLowerCase())}</span></a></li>`;
+  const entry = (one, kind, title, path = pathOf(one)) => `<li role="none" data-words="${attribute(`${title} ${kind} ${one.words ?? ''}`.toLowerCase())}"><a role="option" aria-selected="false" id="find-${one.name}" href="${path}"><span>${escape(title)}</span><span>${escape(kind.toLowerCase())}</span></a></li>`;
   return `<dialog class="find" aria-label="Search">
 <label><span aria-hidden="true">/</span><input type="search" placeholder="a part or a guide" aria-label="Search parts and guides" role="combobox" aria-expanded="true" aria-controls="found" aria-autocomplete="list" autocomplete="off" spellcheck="false" data-1p-ignore data-lpignore="true"></label>
-<ul role="listbox" id="found" aria-label="Parts and guides">${parts.map(part => entry(part, part.group, nameOf(part.title))).join('')}${guides.map(guide => entry(guide, 'Guide', guide.title)).join('')}</ul>
+<ul role="listbox" id="found" aria-label="Parts and guides">${parts.map(part => entry(part, part.group, nameOf(part.title))).join('')}${guides.map(guide => entry(guide, 'Guide', guide.title)).join('')}${entry({name: 'changelog', words: 'releases, versions, updates'}, 'Project', 'Changelog', '/changelog')}</ul>
 <p role="status"></p>
 </dialog>`;
 }
@@ -145,7 +166,7 @@ function foot(all) {
   return `<footer>
 <div class="cells">
 ${list('Parts', ['/parts', parts], Array.from(byGroup(parts), ([group, some]) => [`/parts#${placeOf(group)}`, group, some.length]))}
-${list('Guides', ['/docs/start', guides], guides.map(guide => [linkTo(guide), escape(guide.title)]))}
+${list('Guides', ['/docs/start', guides], guides.map(guide => [pathOf(guide), escape(guide.title)]))}
 ${list('Project', [], [['/changelog', 'Changelog'], [`${source}/issues`, 'Report a bug'], ['https://www.npmjs.com/package/slashtui', 'npm'], [`${source}/blob/main/LICENSE`, 'MIT licence'], ['/llms.txt', 'llms.txt'], ['/#pro', 'slashui Pro']])}
 <div class="cell call"><p><b>it's all on GitHub.</b> a star helps other people find it.</p><div class="go">${star()}${copyLine('npx slashtui')}</div></div>
 <div class="cell word">
@@ -157,16 +178,16 @@ ${bigName(all)}
 </footer>`;
 }
 
-/** Before anything is drawn: the theme someone picked last time. */
-const early = `<script>{const r=document.documentElement;r.dataset.js='';try{const l=JSON.parse(localStorage.getItem('look'));if(l){r.dataset.theme=l.theme;for(const k in l.colors)r.style.setProperty(k,l.colors[k])}}catch{}}</script>`;
+/** Before anything is drawn: the theme someone picked last time, and how they like to add a part. */
+const early = `<script>{const r=document.documentElement,k=n=>JSON.parse(localStorage.getItem(n));r.dataset.js='';try{const l=k('look'),w=k('way');if(w)r.dataset.way=w;if(l){r.dataset.theme=l.theme;for(const c in l.colors)r.style.setProperty(c,l.colors[c])}}catch{}}</script>`;
 
 /** Counts visits for the owner. Stores nothing in the browser. The key is public, and only works for slashui.dev. */
 const counter = '<script defer src="https://collect.tracwell.app/script.js" data-project-key="tw_live_20f1eddaa8f6497dbaddec761e73e919" data-collection-mode="private" data-respect-do-not-track="true"></script>';
 
-export function page(all, {title, description, path, markdown, data, fonts, isHome = false, main}) {
+export function page(all, {title, description, path, hasText = false, data, fonts, isHome = false, isBook = false, main}) {
   const about = attribute(plain(description));
-  const isOneOf = list => list.some(one => linkTo(one) === path);
-  const here = path === '/parts' || isOneOf(all.parts) ? '/parts' : isOneOf(all.guides) ? '/docs/start' : undefined;
+  const isOneOf = list => list.some(one => pathOf(one) === path);
+  const here = path === '/agents' ? path : path === '/parts' || isOneOf(all.parts) ? '/parts' : isOneOf(all.guides) ? '/docs/start' : undefined;
   const way = (address, text) => `<a href="${address}"${address === here ? ` aria-current="${path === here ? 'page' : 'true'}"` : ''}>${text}</a>`;
   return `<!doctype html>
 <html lang="en" data-theme="slash">
@@ -187,21 +208,22 @@ ${path ? `<link rel="canonical" href="${addressOf(path)}">\n<meta property="og:u
 <link rel="icon" href="/icon.svg">
 ${fonts.map(file => `<link rel="preload" href="/fonts/${file}" as="font" type="font/woff2" crossorigin>`).join('\n')}
 <link rel="stylesheet" href="/style.css">
-${isHome ? '<link rel="stylesheet" href="/home.css">\n' : ''}${markdown ? `<link rel="alternate" type="text/markdown" href="${markdown}">\n` : ''}${early}
+${isHome ? '<link rel="stylesheet" href="/home.css">\n' : ''}${hasText ? `<link rel="alternate" type="text/markdown" href="${path}.md">\n` : ''}${early}
 ${isHome ? '<link rel="modulepreload" href="/tube.js">\n' : ''}<script type="module" src="/site.js"></script>
 ${isHome ? '<script type="module" src="/home.js"></script>\n' : ''}${counter}
 <noscript><style>.js{display:none!important}</style></noscript>
 ${data ? `<script type="application/ld+json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>\n` : ''}</head>
 <body>
 <a class="skip" href="#content">Skip to the content</a>
+<a class="skip" href="${hasText ? `${path}.md` : '/llms.txt'}">For agents: ${hasText ? 'this page as text' : 'every part and the rules, as text'}</a>
 <header class="top">
 <a class="logo" href="/">${dial()}<span>slashui</span></a>
-<nav aria-label="Site">${way('/parts', `parts <i>${all.parts.length}</i>`)}${way('/docs/start', 'guides')}</nav>
+<nav aria-label="Site">${way('/parts', `parts <i>${all.parts.length}</i>`)}${way('/docs/start', 'guides')}${way('/agents', 'agents')}</nav>
 <button type="button" class="js" data-do="find" aria-keyshortcuts="/"><span><i aria-hidden="true">/</i> <span>search</span> <span>parts and guides</span></span></button>
 <button type="button" class="js" data-do="theme" aria-keyshortcuts="T"><b aria-hidden="true"></b><span>theme <i data-theme-name>slash</i></span></button>
 ${star(`<b class="count js">${starSign}<span data-stars></span></b>`)}
 </header>
-<main id="content" tabindex="-1"${isHome ? '' : ' class="part"'}>
+<main${isBook ? '' : ' id="content" tabindex="-1"'}>
 ${main}
 </main>
 ${foot(all)}
@@ -212,35 +234,75 @@ ${finder(all)}
 `;
 }
 
-/** All pages, with a mark at the one you're on. */
-function rail({parts, guides}, here) {
-  const entry = (one, title) => `<li><a href="${linkTo(one)}"${one.name === here ? ' aria-current="page"' : ''}>${escape(title)}</a></li>`;
-  const group = (title, entries) => `<h2>${escape(title.toLowerCase())}</h2><ul>${entries.join('')}</ul>`;
-  return `<nav class="rail list" aria-label="All pages">
-${group('Guides', guides.map(guide => entry(guide, guide.title)))}
-${Array.from(byGroup(parts), ([title, some]) => group(title, some.map(part => entry(part, nameOf(part.title))))).join('\n')}
+// --- a page to read ---
+
+/** All pages by kind. The kind of this one is open, and the places on the page stand under its name. */
+function map({parts, guides}, here, places) {
+  const entry = (one, title) => {
+    const isHere = one.name === here;
+    return `<li><a href="${pathOf(one)}"${isHere ? ' aria-current="page"' : ''}>${escape(title)}</a>${isHere && places.length > 0 ? `<ul>${places.map(([id, text]) => `<li><a href="#${id}">${text}</a></li>`).join('')}</ul>` : ''}</li>`;
+  };
+  const kind = (title, some, called) => `<details${some.some(({name}) => name === here) ? ' open' : ''}><summary>${title.toLowerCase()} <i>${some.length}</i></summary><ul>${some.map(one => entry(one, called(one))).join('')}</ul></details>`;
+  return `<nav class="map" id="map" popover aria-label="All pages">
+<p class="links"><button type="button" popovertarget="map" popovertargetaction="hide">close</button></p>
+${kind('Guides', guides, ({title}) => title)}
+${Array.from(byGroup(parts), ([group, some]) => kind(group, some, ({title}) => nameOf(title))).join('\n')}
 </nav>`;
 }
-const beside = (all, here, main) => `<div class="s">\n${rail(all, here)}\n<article>\n${main.filter(Boolean).join('\n')}\n</article>\n</div>`;
+
+/** The page before this one and the one after it: all guides, and then all parts. */
+export function turnings({parts, guides}, here) {
+  const way = [...guides, ...parts];
+  const at = way.findIndex(({name}) => name === here);
+  if (at < 0) return '';
+  const to = (one, rel, word) => (one ? `<a class="cell" rel="${rel}" href="${pathOf(one)}"><span>${word}</span>${escape(one.group ? nameOf(one.title) : one.title)}</a>` : '<span class="cell"></span>');
+  return `<nav class="turnings cells" aria-label="Previous and next">${to(way[at - 1], 'prev', 'previous')}${to(way[at + 1], 'next', 'next')}</nav>`;
+}
+
+/** What a page is called in a list. */
+const titleOf = ({parts, guides}, here) => {
+  const part = parts.find(({name}) => name === here);
+  return part ? nameOf(part.title) : guides.find(({name}) => name === here).title;
+};
+
+/** The frame of a page to read: the map, the page, and the ways on from it. */
+function book(all, here, pieces) {
+  const body = pieces.filter(Boolean).join('\n');
+  const places = Array.from(body.matchAll(/<h2 id="([^"]+)"[^>]*>(.*?)<\/h2>/g), ([, id, text]) => [id, text.replaceAll(/<[^>]+>/g, '')]);
+  return `<div class="book">
+${map(all, here, places)}
+<article id="content" tabindex="-1">
+<p class="tools links"><button type="button" popovertarget="map">all pages</button>${here ? `<span class="here" aria-hidden="true">${escape(titleOf(all, here))}</span>` : ''}${here ? '<button type="button" class="js" data-do="copy-page"><span>copy page</span><span>copied</span></button>' : ''}</p>
+${body}
+${turnings(all, here)}
+</article>
+</div>`;
+}
 
 // --- all parts ---
 
 /** What people call it when they look for one, behind its name. */
-const called = words => ` <small>/ ${words}</small>`;
+const called = words => ` <small>${words}</small>`;
+
+const kindLines = {
+  'Whole screens': 'a coding agent and a deploy command, put together from the parts below.',
+  Agent: 'what a coding agent shows, from the prompt to the last test.',
+  Questions: 'ask for one thing, or for ten in a row. where nobody can answer, a line says which flag does.',
+  Data: 'rows, trees, logs and edits that people can walk through.',
+  Charts: 'drawn with the characters a terminal already has.',
+  Motion: 'something to look at while the work goes on.',
+  Layout: 'where things stand, and what opens on top of them.',
+  Basics: 'the small pieces the other parts are made of.',
+  'To build your own': "frames, rows and empty screens, for a part we don't have.",
+};
 
 export function partsPage(all, read, fonts) {
-  const groups = [...byGroup(all.parts).keys()];
-  // A whole screen gets the whole width.
-  const isScreen = part => part.group === groups[0];
-  const isFirst = part => part === all.parts.find(({group}) => group === part.group);
-  const card = part => `<article${isFirst(part) ? ` id="${placeOf(part.group)}"` : ''} data-kind="${attribute(part.group)}"${isScreen(part) ? ' class="wide"' : ''}><h2><a href="${linkTo(part)}">${nameOf(part.title)}</a></h2><p>${sentence(part.line)}</p>${demo(part, read, isScreen(part) ? {} : {columns: 48})}</article>`;
-  const main = `<h1>All parts${called('terminal UI components')}</h1>
-<p class="say">${all.parts.length} of them, and each one is running. <b>open one to change its options.</b></p>
-${tabs('kind', [['', 'all'], ...groups.map(group => [group, group.toLowerCase()])], '', 'Kind of part')}
-<div class="gallery">
-${all.parts.map(card).join('\n')}
-</div>`;
-  return page(all, {title: `All ${all.parts.length} terminal UI components for Ink and React - slashui`, description: `All ${all.parts.length} terminal UI components of slashui, running: agent screens, charts, inputs, tables, loaders and layout. Free to copy and change.`, path: '/parts', data: trail(['Components']), fonts, main});
+  const kinds = [...byGroup(all.parts)];
+  const card = part => `<div class="cell">${bay(`${demo(part, read, {more: fit, ...(part.name === 'agent-turn' && asking(24, ':down', ':up'))})}<div class="foot"><div><h3><a href="${pathOf(part)}">${nameOf(part.title).toLowerCase()}</a></h3><p>${sentence(part.line)}</p></div>${hint(part, '')}</div>`)}</div>`;
+  const main = `<div class="s"><div class="head first"><h1>All parts${called('terminal UI components')}</h1><p><b>${all.parts.length} of them, and each one is running.</b> <span class="js">click one and use its keys.</span> open one to change its options and to add it.</p></div></div>
+<nav class="kinds" aria-label="Kinds of parts"><div>${kinds.map(([group, some]) => `<a href="#${placeOf(group)}">${group.toLowerCase()} <i>${some.length}</i></a>`).join('')}</div></nav>
+${kinds.map(([group, some]) => sheet(placeOf(group), `${head(group, [kindLines[group]])}\n<div class="both cells">\n${some.map(card).join('\n')}\n</div>`)).join('\n')}`;
+  return page(all, {title: `All ${all.parts.length} terminal UI components for Ink and React - slashui`, description: `All ${all.parts.length} terminal UI components of slashui, running: agent screens, charts, inputs, tables, loaders and layout. Free to copy and change.`, path: '/parts', hasText: true, data: trail(['Components']), fonts, main});
 }
 
 // --- a part ---
@@ -266,7 +328,13 @@ function logHtml({out, err, code}) {
   return `<p>What the example writes when nobody is there${code ? `. It leaves with exit code ${code}` : ''}:</p>${stream('stdout', out)}${stream('stderr', err)}`;
 }
 
-const promptFor = ({name, title}) => `I'm building a terminal app with React and Ink. Add ${title} with \`${addCommand(name)}\`, then read ${site}/docs/${name}.md. Use only the props it lists. The copied file is mine to edit.`;
+/** Two ways to get a part. The one someone picks stays picked on every page. */
+const addIt = ({name, title}) => `<section class="add" aria-labelledby="add">
+<h2 id="add" class="sr">Add it</h2>
+${tabs('way', [['command', 'command line'], ['agent', 'your agent']], 'command', 'How to add it')}
+<div data-for="command">${copyLine(addCommand(name))}<p>the file lands in <code>components/slashui</code> and is yours to change. <a href="/docs/start">what you need first</a></p></div>
+<div data-for="agent">${copyLine(`Read ${site}/docs/${name}.md and add ${title} to this app.`)}<p>it reads <a href="/docs/${name}.md">${name}.md</a>, adds the part and puts it to work. <a href="/agents">more for agents</a></p></div>
+</section>`;
 
 export function partPage(part, all, read, fonts) {
   const {name, title, line, more, use, example, script, components, types, keys, log} = part;
@@ -275,13 +343,11 @@ export function partPage(part, all, read, fonts) {
   // One short sentence says too little on its own.
   const description = short.length < 90 ? `${short} Free to copy and change, for Ink and React.` : short;
   const withProps = components.filter(({props}) => props.length > 0);
-  const hint = hintFor(part);
   const main = [
     `<h1>${nameOf(title)}${called(titles[name])}</h1>`,
     `<p class="say">${sentence([line, more].filter(Boolean).join(' '))}</p>`,
-    copyLine(addCommand(name)),
-    hint && `<p class="say">${hint}</p>`,
-    demo(part, read, {more: ' data-main'}),
+    addIt(part),
+    bay(`${demo(part, read, {more: ' data-main'})}<div class="foot">${hint(part)}</div>`),
     ownOptions(name),
     look,
     pieceBlock(part, {follows: true}),
@@ -299,27 +365,28 @@ export function partPage(part, all, read, fonts) {
       ? `<p>${sentence(`Paste it into a file next to \`components\`. The command above puts the rest there, in \`components/slashui/\`.`)}</p>`
       : `<p>${sentence('Paste it into a file next to `components`, or add it with the first command and run it with the second. Everything lands in `components/slashui/`, or in `src/components/slashui/` when there is a `src` folder.')}</p>${copyLine(example.add)}${copyLine(example.run)}`,
     codeBlock(example.code, 'tsx'),
-    script && `<h2 id="yours">Put your own work in</h2><p><code>${script.file}</code>: ${sentence(script.line)}</p>${codeBlock(`${use}\n\n${script.types.map(type => type.code).join('\n\n')}`, 'ts')}`,
-    `<h2 id="agent">With your coding agent</h2>${copyLine(promptFor(part))}`,
+    script && `<h2 id="yours">Put your own work in</h2><p><code class="long">${script.file}</code>: ${sentence(script.line)}</p>${codeBlock(`${use}\n\n${script.types.map(type => type.code).join('\n\n')}`, 'ts')}`,
     `<h2 id="log">In a log</h2><p>${sentence(log)} More about <a href="/docs/logs">logs and CI</a>.</p>${logHtml(written)}`,
     `<h2 id="change">Make it yours</h2><ul>${makeItYours(part).map(text => `<li>${sentence(text)}</li>`).join('')}</ul>`,
-    `<p class="links"><a href="/docs/${name}.md">this page as Markdown</a></p>`,
   ];
-  return page(all, {title: `${nameOf(title)}: ${titles[name]} - slashui`, description, path: linkTo(part), data: trail(['Components', '/parts'], [nameOf(title)]), markdown: `/docs/${name}.md`, fonts, main: beside(all, name, main)});
+  return page(all, {title: `${nameOf(title)}: ${titles[name]} - slashui`, description, path: pathOf(part), hasText: true, data: trail(['Components', '/parts'], [nameOf(title)]), fonts, isBook: true, main: book(all, name, main)});
 }
 
 // --- the rest ---
 
-export function guidePage({name, title, line, text}, all, fonts) {
-  const rest = text.slice(text.indexOf(line) + line.length);
-  const main = [`<h1>${escape(title)}</h1>`, `<p class="say">${sentence(line)}</p>`, markdownToHtml(rest), `<p class="links"><a href="/docs/${name}.md">this page as Markdown</a></p>`];
-  return page(all, {title: `${titles[name]} - slashui`, description: inShort(line), path: `/docs/${name}`, data: trail(...(name === 'start' ? [] : [['Guides', linkTo({name: 'start'})]]), [title]), markdown: `/docs/${name}.md`, fonts, main: beside(all, name, main)});
+/** What a browser and a search engine hear about a guide. */
+export const aboutGuide = ({name, title, line}) => ({title: `${titles[name]} - slashui`, description: inShort(line), path: pathOf({name}), hasText: true, data: trail(...(name === 'start' ? [] : [['Guides', pathOf({name: 'start'})]]), [title])});
+
+export function guidePage(guide, all, fonts) {
+  const {name, title, line, text} = guide;
+  const main = [`<h1>${escape(title)}</h1>`, `<p class="say">${sentence(line)}</p>`, markdownToHtml(text.slice(text.indexOf(line) + line.length))];
+  return page(all, {...aboutGuide(guide), fonts, isBook: true, main: book(all, name, main)});
 }
 
 export function changelogPage(all, fonts) {
   const [title, ...rest] = readFileSync(join(root, 'CHANGELOG.md'), 'utf8').split('\n');
-  return page(all, {title: 'Changelog - slashui', path: '/changelog', data: trail(['Changelog']), description: 'What is new in slashui, version by version, with one line for each part that changed.', fonts, main: beside(all, undefined, [`<h1>${escape(title.replace('# ', ''))}</h1>`, markdownToHtml(rest.join('\n'))])});
+  return page(all, {title: 'Changelog - slashui', path: '/changelog', hasText: true, data: trail(['Changelog']), description: 'What is new in slashui, version by version, with one line for each part that changed.', fonts, isBook: true, main: book(all, undefined, [`<h1>${escape(title.replace('# ', ''))}</h1>`, markdownToHtml(rest.join('\n'))])});
 }
 
 export const notFound = (all, fonts) =>
-  page(all, {title: 'Nothing here - slashui', description: 'There is no page at this address on slashui.dev.', fonts, main: beside(all, undefined, [dial({slash: false}), '<h1>There is no page here</h1>', '<p class="say">The address may have a typing mistake in it. Every part and every guide is in <a href="/parts">all parts</a> and in the search, or start at <a href="/">the first page</a>.</p>'])});
+  page(all, {title: 'Nothing here - slashui', description: 'There is no page at this address on slashui.dev.', fonts, isBook: true, main: book(all, undefined, [dial({slash: false}), '<h1>There is no page here</h1>', '<p class="say">The address may have a typing mistake in it. Every part and every guide is in <a href="/parts">all parts</a> and in the search, or start at <a href="/">the first page</a>.</p>'])});

@@ -2,34 +2,18 @@
 import {spinners} from '../packages/core/dist/src/index.js';
 import {frames, themes} from '../packages/demo/dist/packages/demo/src/themes.js';
 import {escape} from './cells.mjs';
-import {attribute} from './markdown.mjs';
+import {attribute, copyLine} from './markdown.mjs';
 import {addCommand} from './pages.mjs';
 import {site} from './registry.mjs';
-import {accents, addressOf, bigName, copyLine, demo, hintFor, lookCode, nameOf, octocat, page, pieceBlock, source, still, swatch, tabs} from './site-pages.mjs';
+import {accents, addressOf, asking, bay, bigName, demo, fit, head, hint, hintFor, lookCode, nameOf, octocat, page, pieceBlock, sheet, source, still, swatch, tabs} from './site-pages.mjs';
 
 const round = number => Math.round(number * 10) / 10;
 
-// --- the sheet everything is drawn on ---
-
-const sheet = (id, body) => `<section class="s" id="${id}">
-${body}
-</section>`;
-/** The first line says it, the rest adds to it. */
-const head = (title, [first, ...rest], more = '') => `<div class="head${more}"><h2>${title}</h2><p><b>${first}</b>${rest.map(line => ` ${line}`).join('')}</p></div>`;
 /** Light falls on the page in slashes. Only for the eye. */
 const light = kind => `<canvas class="light js" data-light="${kind}" aria-hidden="true"></canvas>`;
 
-const hint = part => {
-  const text = hintFor(part);
-  return text && `<p class="try">${text}<b class="has">you have the keys. esc leaves.</b></p>`;
-};
 /** What it is, and how to try it. */
 const foot = (part, line, more = hint(part)) => `<div class="foot"><p><a href="/docs/${part.name}">${nameOf(part.title).toLowerCase()}</a> ${line}</p>${more}</div>`;
-/** A part on its stand. It's lit while the part runs, and its marks close in on whoever has the keys. */
-const bay = inside => `<div class="bay"><i class="lamp"></i>${inside}</div>`;
-
-/** A part that is as wide as its cell. */
-const fit = ' data-fit';
 
 // --- same edit ---
 
@@ -59,11 +43,11 @@ const desk = [
   ['context-meter', 'context', 'what fills the context window, dot by dot.'],
   ['agent-turn', 'whole session', 'the parts above, put together.'],
 ];
-/** The line from a switch to the part. The outer ones turn by 45 degrees on their way, like on a board. */
+/** The line from a switch to the part. The outer ones turn on their way, like on a board. It's as wide as the gap. */
 const wire = bend => {
-  const path = bend === 'down' ? 'M.5 56V0' : `M0 ${bend === 0 ? 34.5 : bend > 0 ? 0.5 : 68.5}H10L${bend === 0 ? 10 : 78} 34.5H88`;
-  const size = bend === 'down' ? '1 56' : '88 69';
-  return `<svg class="wire" viewBox="0 0 ${size}" aria-hidden="true"><path d="${path}" pathLength="100"/><path class="pulse" d="${path}" pathLength="100"/></svg>`;
+  const path = bend === 'down' ? 'M.5 56V0' : `M0 ${bend === 0 ? 34.5 : bend > 0 ? 0.5 : 68.5}H10L${bend === 0 ? 10 : 54} 34.5H64`;
+  const size = bend === 'down' ? '1 56' : '64 69';
+  return `<svg class="wire" viewBox="0 0 ${size}" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" pathLength="100"/><path class="pulse" d="${path}" pathLength="100"/></svg>`;
 };
 const bends = [1, 0, -1, 1, 0, -1, 'down'];
 
@@ -150,7 +134,7 @@ const board = `<div class="board js" aria-hidden="true">${keyRows.map(row => `<d
 const [least, most, usual] = [40, 120, 96];
 /** The window as on a drawing: how wide it is stands over it, and under it a scale with a line for each column. */
 const edge = (part, read) => `<div class="bay edge">
-<p class="measure js" aria-hidden="true"><span>[ <output>${usual}</output> columns ]</span></p><i class="lamp"></i>
+<p class="measure js" aria-hidden="true"><span><output>${usual}</output> columns</span></p><i class="lamp"></i>
 ${demo(part, read, {more: ` data-most="${most}"`})}
 <input type="range" class="js" name="edge" min="${least}" max="${most}" value="${usual}" aria-label="Width of the window, in columns">
 <div class="rule js" aria-hidden="true">${[40, 60, 80, 100, 120].map(at => `<span style="--at:${at}">${at}</span>`).join('')}</div>
@@ -183,13 +167,6 @@ const waitlist = `<form class="opts js join" data-waitlist novalidate>
 export function homePage(all, read, fonts) {
   const part = name => all.parts.find(one => one.name === name);
   const toAgent = name => `Read ${site}/llms.txt and add ${name} to this app.`;
-  // The part that says the most in one look. It's full from the start and only its choice moves:
-  // a session that grows would push everything in it around.
-  // A browser has the first question up after 0.4 s, and a question takes no key in its first 0.3 s.
-  const asking = (window, next, back) => ({
-    hold: {window, settle: 900, play: Array.from({length: 40}, () => [2400, next, 1100, next, 1100, back, 1100, back]).flat()},
-    given: {request: 'The payment test fails about one time in five. Find out why.', pace: 0},
-  });
   const approval = part('diff-approval');
   const show = (name, line, more) => bay(`${demo(part(name), read, {more: fit, ...more})}${foot(part(name), line)}`);
   const inTurn = (name, entries, more = {}) => bay(turns(name, entries.map(([one, line]) => [one, `${demo(part(one), read, {more: fit, ...more[one]})}${foot(part(one), line)}`])));
@@ -214,7 +191,7 @@ ${sheet('same', `${head('Same edit', ['people judge your tool by what they see i
 <div class="scan" style="--at:${rest / 1000}">${light('scan')}
 <div class="raw"><p class="tag">without slashui</p><pre class="bare">${bare}<span class="cursor"> </span></pre></div>
 <div class="beam" aria-hidden="true"><i></i></div>
-<div class="out"><p class="tag">with slashui ${hintFor(approval)}</p>${demo(approval, read, {more: fit, atLeast: 21})}</div>
+<div class="out"><p class="tag">with slashui ${hintFor(approval)}</p>${demo(approval, read, {more: fit})}</div>
 <input type="range" class="js" min="0" max="1000" value="${rest}" aria-label="Where the light stands: without slashui on its left, with slashui on its right">
 </div>`)}
 
@@ -260,7 +237,7 @@ ${foot(part('app-shell'), 'a whole screen, made of the free parts.', '<p class="
 ${sheet('add', `${head('Add one', ['the code lands in your project. change every line.', 'it works in any Node project: no Tailwind, no web app, no components.json.'])}
 <div class="ways cells">
 ${[
-    ['with your agent', 'it reads the docs, adds the part and puts it to work.', toAgent('diff-approval'), '/docs/coding-agents', 'how agents use it'],
+    ['with your agent', 'it reads the docs, adds the part and puts it to work.', toAgent('diff-approval'), '/agents', 'how agents use it'],
     ['with the command line', 'one command for each part. the file is yours from then on.', addCommand('diff-approval'), '/docs/start', 'get started'],
     ['see them all first', "every part, in your terminal. that's slashtui, with a t.", 'npx slashtui', '/parts', `all ${all.parts.length} parts`],
   ].map(([title, line, command, path, more]) => `<div class="cell"><div><h3>${title}</h3><p>${line}</p></div>${copyLine(command)}<p class="links"><a href="${path}">${more}</a></p></div>`).join('\n')}

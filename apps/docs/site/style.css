@@ -8,11 +8,14 @@
 :root {
   --line: color-mix(in srgb, var(--text) 32%, var(--ground));
   --raised: color-mix(in srgb, var(--text) 6%, var(--ground));
-  /* The sheet: its lines, the crosses on them, and how far in from them things stand. */
+  --panel: color-mix(in srgb, var(--text) 3%, var(--ground));
+  /* The sheet: its lines, the marks on them, and how far in from them things stand. */
   --hair: color-mix(in srgb, var(--text) 13%, var(--ground));
   --tick: color-mix(in srgb, var(--text) 78%, var(--ground));
   --ink: linear-gradient(var(--tick) 0 0);
   --side: 40px;
+  /* The small block on the corners of what you can press, and in front of a link. */
+  --block: 5px;
   /* How high the bar at the top is. Whatever stops under it counts with that. */
   --bar: 64px;
   /* What a button or a highlight is cut to: ◢ like this ◤ */
@@ -38,7 +41,7 @@ body {
 }
 ::selection { background: var(--accentBand); color: var(--onAccent); }
 :focus-visible { outline: 1px solid var(--text); outline-offset: 5px; }
-main:focus, [data-waitlist-after]:focus { outline: none; }
+:is(main, article):focus, [data-waitlist-after]:focus { outline: none; }
 a { color: inherit; text-decoration: none; }
 button, input { padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; text-align: left; }
 button { cursor: pointer; touch-action: manipulation; user-select: none; }
@@ -46,13 +49,13 @@ code, pre { font: inherit; }
 pre { overflow-x: auto; white-space: pre; scrollbar-width: thin; }
 ul, ol { padding: 0; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.skip { position: absolute; left: 24px; top: 12px; z-index: 2; padding: 6px 14px; background: var(--accentBand); color: var(--onAccent); }
+.skip { position: absolute; left: 24px; top: 12px; z-index: 3; padding: 6px 14px; background: var(--accentBand); color: var(--onAccent); }
 .skip:not(:focus) { clip-path: inset(50%); }
 
 /* --- around every page --- */
 
 /* One bar with a place for everything. It's always there. */
-.top { --in: 22px; position: sticky; top: 0; z-index: 1; display: flex; align-items: center; height: var(--bar); color: var(--muted); font-size: 14px; }
+.top { --in: 22px; position: sticky; top: 0; z-index: 2; display: flex; align-items: center; height: var(--bar); color: var(--muted); font-size: 14px; }
 /* Its ground and its line go on to both ends of the window. */
 .top::before { content: ''; position: absolute; inset: 0 calc(50% - 50vw); z-index: -1; border-bottom: 1px solid var(--hair); background: var(--ground); }
 .top :is(a, button) { display: flex; align-items: center; gap: 1ch; white-space: nowrap; }
@@ -73,7 +76,9 @@ ul, ol { padding: 0; }
 .top [data-do='theme'] b { width: 14px; height: 14px; border: 1px solid var(--accentBand); background: linear-gradient(135deg, transparent 50%, var(--accentBand) 50%); }
 /* The longest name fits, so the bar stands still when it changes. */
 .top [data-theme-name] { display: inline-block; min-width: 13ch; letter-spacing: 0; text-transform: none; }
-.top .star { height: 48px; margin-left: 16px; padding: 0 20px; font-size: 13px; }
+.top .star { --out: 2px; --block: 3px; height: 36px; margin: 0 14px 0 22px; padding: 0 16px; font-size: 13px; }
+/* It's on every page, so its blocks wait until it's pointed at. */
+.top .star:not(:hover, :focus-visible)::after { opacity: 0; }
 .count { display: flex; align-items: center; justify-content: center; gap: 0.6ch; align-self: stretch; min-width: 7ch; margin: 6px -8px 6px 2px; padding-left: 14px; border-left: 1px solid color-mix(in srgb, var(--onAccent) 26%, transparent); font-weight: 500; font-variant-numeric: tabular-nums; }
 .count svg { width: 13px; height: 13px; }
 /* The sign starts where the page does. What's left of it is room for the ring of whoever comes by keyboard. */
@@ -90,33 +95,33 @@ article > .dial { height: 120px; margin-bottom: 32px; }
 
 /* --- the sheet --- */
 
-/* Places with lines around them, and a cross on every corner. */
+/* A page is one sheet: a line down both sides, and one over every part of it. Those go on to both ends of the window. */
+.s { position: relative; padding-bottom: 120px; border-inline: 1px solid var(--hair); }
+:is(.s, footer)::before { content: ''; position: absolute; top: 0; left: 50%; width: 100vw; margin-left: -50vw; border-top: 1px solid var(--hair); pointer-events: none; }
+/* A block where two of them meet. */
+:where(.top, .s, footer, article h2)::after { content: ''; position: absolute; inset: -2px -3px auto; height: 5px; background: var(--ink) 0 0 / 5px 5px no-repeat, var(--ink) 100% 0 / 5px 5px no-repeat; pointer-events: none; }
+.top::after { inset: auto -2px -2px; }
+/* Right under a bar there is a line already. */
+:is(.s:first-child, .kinds + .s)::before, :is(.s:first-child, .kinds + .s)::after { content: none; }
+
+/* What it is, and next to it what it's for. */
+.head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 46ch); align-items: end; gap: 24px 64px; padding: 104px var(--side) 0; }
+.head.first { padding-top: 88px; }
+.head h1 { font: 500 64px/1 var(--mono); letter-spacing: -0.06em; text-wrap: balance; }
+.head h2 { font: 500 52px/1.04 var(--mono); letter-spacing: -0.055em; text-wrap: balance; }
+h1 small { color: var(--muted); font: 400 18px/1.4 var(--mono); letter-spacing: -0.01em; }
+.head small { display: block; margin-top: 18px; }
+.head p { color: var(--muted); overflow-wrap: anywhere; text-wrap: pretty; }
+.head p b { color: var(--text); font-weight: 400; }
+.head.mid { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 20px; text-align: center; }
+.head.mid p { max-width: 54ch; }
+
+/* Places with lines around them. */
 .cells { display: grid; gap: 16px; }
 .cell { position: relative; min-width: 0; padding: 0; border: 0; }
 .cells > .cell { box-shadow: 0 0 0 1px var(--hair); }
-.cells > .cell::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-  background: var(--ink) 0 5px / 11px 1px, var(--ink) 5px 0 / 1px 11px, var(--ink) 100% 5px / 11px 1px, var(--ink) calc(100% - 5px) 0 / 1px 11px, var(--ink) 0 calc(100% - 5px) / 11px 1px, var(--ink) 5px 100% / 1px 11px, var(--ink) 100% calc(100% - 5px) / 11px 1px, var(--ink) calc(100% - 5px) 100% / 1px 11px;
-  background-repeat: no-repeat;
-  pointer-events: none;
-}
-
-/* Where a line that goes on to both ends of the window meets the sheet. */
-:where(.top, section.s, footer)::after {
-  content: '';
-  position: absolute;
-  inset: -5px -6px auto;
-  height: 11px;
-  background: var(--ink) 0 5px / 11px 1px, var(--ink) 5px 0 / 1px 11px, var(--ink) 100% 5px / 11px 1px, var(--ink) calc(100% - 5px) 0 / 1px 11px;
-  background-repeat: no-repeat;
-  pointer-events: none;
-}
-.top::after { inset: auto -6px -6px; }
 
 footer { position: relative; padding-top: 16px; border-inline: 1px solid var(--hair); color: var(--muted); }
-footer::before { content: ''; position: absolute; top: 0; left: 50%; width: 100vw; margin-left: -50vw; border-top: 1px solid var(--hair); pointer-events: none; }
 footer .cells { grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr) minmax(0, 0.9fr) minmax(0, 1.3fr); }
 footer .cell { padding: 32px var(--side) 36px; }
 footer :is(a, button):not(.hl) { display: flex; align-items: center; gap: 1ch; min-height: 32px; }
@@ -135,6 +140,7 @@ footer .word { grid-column: 1 / -1; padding-block: 0 40px; }
 .prompt input { flex: 1; min-width: 0; height: 44px; outline: none; color: var(--text); caret-color: var(--accent); }
 .prompt input::placeholder { color: var(--muted); }
 .prompt .links { margin: 0; }
+footer .links > a { gap: 0; }
 .word .mark { cursor: text; }
 .word:has(input:focus) { --hair: var(--tick); }
 footer .last { display: flex; flex-wrap: wrap; align-items: center; gap: 0 32px; padding: 20px var(--side) 28px; color: var(--subtle); }
@@ -142,30 +148,51 @@ footer .last { display: flex; flex-wrap: wrap; align-items: center; gap: 0 32px;
 
 /* --- pieces --- */
 
-/* Whatever asks for a click stands in brackets: a solid block, a gap, and thin brackets around it.
-   They close in when someone points at it, like a sight that locks on. */
+/* A small block on each corner of a box. `--near` is how far in they stand. */
+:is(.hl, .copy.line, .bay, .switches label)::after {
+  --ink: linear-gradient(var(--tick) 0 0);
+  --far: calc(100% - var(--near));
+  --blocks: var(--ink) var(--near) var(--near) / var(--block) var(--block), var(--ink) var(--far) var(--near) / var(--block) var(--block), var(--ink) var(--near) var(--far) / var(--block) var(--block), var(--ink) var(--far) var(--far) / var(--block) var(--block);
+  content: '';
+  position: absolute;
+  background: var(--blocks);
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+/* Two kinds of button: a lit one for the step that matters, and glass for a line to copy.
+   Point at one and a line grows from each block to the next. Press it and they close in. */
 @property --lock { syntax: '<length>'; inherits: true; initial-value: 0px; }
-:is(.hl, .copy.line)::before, :is(.hl, .copy.line)::after { content: ''; position: absolute; pointer-events: none; }
-:is(.hl, .copy.line)::before { inset: 6px; z-index: -1; background: var(--block); }
+@property --reach { syntax: '<percentage>'; inherits: true; initial-value: 0%; }
+:is(.hl, .copy.line)::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--fill); box-shadow: var(--light); pointer-events: none; }
+/* The blocks move inside of a box that stays, so a press at the very edge still counts. */
 :is(.hl, .copy.line)::after {
-  inset: 0;
-  --ink: linear-gradient(var(--bracket) 0 0);
-  --near: var(--lock);
-  --far: calc(100% - var(--lock));
-  background: var(--ink) var(--near) 50% / 1px calc(100% - 2 * var(--lock)), var(--ink) var(--near) var(--near) / 10px 1px, var(--ink) var(--near) var(--far) / 10px 1px, var(--ink) var(--far) 50% / 1px calc(100% - 2 * var(--lock)), var(--ink) var(--far) var(--near) / 10px 1px, var(--ink) var(--far) var(--far) / 10px 1px;
+  inset: calc(-2px - var(--out) - var(--block));
+  --near: calc(2px - var(--lock));
+  /* The lines go through the middle of the blocks. */
+  --mid: calc(var(--near) + (var(--block) - 1px) / 2);
+  --end: calc(100% - var(--mid));
+  --long: calc(100% - 2 * var(--near));
+  --line-of: var(--tick) var(--reach), transparent 0 calc(100% - var(--reach)), var(--tick) 0;
+  background: var(--blocks), linear-gradient(90deg, var(--line-of)) 50% var(--mid) / var(--long) 1px, linear-gradient(90deg, var(--line-of)) 50% var(--end) / var(--long) 1px, linear-gradient(var(--line-of)) var(--mid) 50% / 1px var(--long), linear-gradient(var(--line-of)) var(--end) 50% / 1px var(--long);
   background-repeat: no-repeat;
 }
+.hl::after { pointer-events: auto; }
+/* The fine lines and the light are the ones of the screen at the top. Paper has no light of its own. */
 .hl {
-  --bracket: var(--text);
-  --block: var(--accentBand);
+  --out: 3px;
+  --tick: var(--text);
+  --shine: light-dark(transparent, color-mix(in srgb, var(--accentBand) 50%, transparent));
+  --fill: repeating-linear-gradient(transparent 0 2px, color-mix(in srgb, var(--onAccent) 7%, transparent) 2px 3px), radial-gradient(90% 180% at 50% 50%, light-dark(var(--accentBand), color-mix(in srgb, var(--accentBand), white 30%)), var(--accentBand) 70%);
+  --light: 0 0 30px -6px var(--shine);
   display: inline-flex;
   position: relative;
   isolation: isolate;
   align-items: center;
   justify-content: center;
   gap: 12px;
-  height: 60px;
-  padding: 0 30px;
+  height: 50px;
+  padding: 0 24px;
   white-space: nowrap;
   color: var(--onAccent);
   font-size: 14px;
@@ -174,19 +201,13 @@ footer .last { display: flex; flex-wrap: wrap; align-items: center; gap: 0 32px;
   text-transform: uppercase;
 }
 .hl svg { flex: none; width: 18px; height: 18px; fill: currentColor; }
-.key::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--accentBand); clip-path: var(--slant); }
 .say { max-width: 72ch; margin: 18px 0 32px; color: var(--muted); text-wrap: pretty; }
 .say b { color: var(--text); font-weight: 400; }
-.say b::before { content: '/ '; color: var(--accent); }
 .say.with { margin-top: 56px; }
 .links { display: flex; flex-wrap: wrap; gap: 0 26px; margin-top: 18px; }
 .links > * { display: flex; align-items: center; min-height: 40px; }
-.links > *::before, .links > *::after, .copy:not(.line) > button span::before, .copy:not(.line) > button span::after { color: var(--subtle); }
-.links > *::before { content: '[' / ''; }
-.links > *::after { content: ']' / ''; }
-.links > * { gap: 0.6ch; }
-.copy:not(.line) > button span::before { content: '[' / ''; }
-.copy:not(.line) > button span::after { content: ']' / ''; }
+/* A link that stands on its own has one in front of it. */
+:is(.links > :not(.here), .foot a, .files span, .copy:not(.line) > button span, .readout .theme b)::before { content: ''; display: inline-block; flex: none; width: 6px; height: 6px; margin-right: 10px; background: var(--subtle); vertical-align: 0.1em; }
 
 /* Choices in a row. Radio buttons, so arrow keys work and a form knows what's on. */
 .tabs { display: flex; flex-wrap: wrap; gap: 4px 22px; }
@@ -197,7 +218,8 @@ footer .last { display: flex; flex-wrap: wrap; align-items: center; gap: 0 32px;
 .tabs label:has(:checked) { color: var(--text); }
 .tabs label:has(:checked)::after { bottom: 2px; height: 4px; background: var(--accentBand); clip-path: var(--thin-slant); }
 .tabs label:has(:focus-visible), .copy:has(:focus-visible) { outline: 1px solid var(--text); outline-offset: 3px; }
-.copy.line:has(:focus-visible) { outline-offset: 5px; }
+/* The ring goes from block to block. */
+.hl:focus-visible, .copy.line:has(:focus-visible) { outline: 1px solid var(--text); outline-offset: calc(var(--out) + (var(--block) - 1px) / 2); }
 .swatches { gap: 4px; margin-left: -4px; }
 .swatches label { width: 40px; justify-content: center; }
 .swatches label::after { content: none; }
@@ -215,25 +237,40 @@ footer .last { display: flex; flex-wrap: wrap; align-items: center; gap: 0 32px;
 .join [aria-invalid] { border-color: var(--danger); }
 .join .wrong { grid-column: 2; min-height: 1.7em; color: var(--danger); }
 .join .hl { grid-column: 2; justify-self: start; }
-.join .hl:disabled { --bracket: var(--line); --block: var(--line); cursor: default; }
+.join .hl:disabled { --tick: var(--line); --fill: var(--line); --light: none; cursor: default; }
 .join input::placeholder { color: var(--subtle); }
 
 /* Something to copy. In a single line all of it is the button. */
-.copy { position: relative; margin: 14px 0; padding: 18px 22px; background: var(--raised); }
+.copy { position: relative; margin: 14px 0; padding: 18px 22px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--hair); }
 .copy pre { padding-right: 9ch; }
 .copy .prose { overflow-wrap: anywhere; white-space: pre-wrap; }
 .copy pre code { color: var(--muted); }
-.copy > button { position: absolute; top: 18px; right: 22px; background: var(--raised); box-shadow: -2ch 0 0 var(--raised); color: var(--muted); }
+.copy > button { position: absolute; top: 18px; right: 22px; background: var(--panel); box-shadow: -2ch 0 0 var(--panel); color: var(--muted); }
 .copy > button::before { content: ''; position: absolute; inset: -12px -16px; }
 .copy > button span { text-transform: lowercase; }
 .copy > button span + span, .copy > button[data-done] span:first-child { display: none; }
 .copy > button[data-done] span + span { display: inline; color: var(--text); }
-.copy.line { --bracket: var(--subtle); --block: var(--raised); isolation: isolate; display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 60px; padding: 16px 28px; background: none; overflow-wrap: anywhere; }
-.copy.line > button { position: static; flex: none; align-self: stretch; margin: -4px 0; padding-left: 24px; border-left: 1px solid var(--line); background: none; box-shadow: none; }
+.copy.line {
+  --out: -3px;
+  --tick: var(--text);
+  --shine: color-mix(in srgb, var(--text) 6%, transparent);
+  --fill: linear-gradient(color-mix(in srgb, var(--text) 9%, var(--ground)), color-mix(in srgb, var(--text) 5%, var(--ground)));
+  --light: inset 0 0 0 1px color-mix(in srgb, var(--text) 13%, transparent), inset 0 1px color-mix(in srgb, var(--text) 12%, transparent), inset 0 0 24px var(--shine);
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  min-height: 50px;
+  padding: 11px 22px;
+  background: none;
+  box-shadow: none;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.copy.line > button { position: static; flex: none; align-self: stretch; min-height: 0; padding-left: 22px; border-left: 1px solid var(--line); background: none; box-shadow: none; }
 .copy.line > button::before { inset: 0; }
 .copy:has(:focus-visible) :focus-visible { outline: none; }
-.stage + .copy { margin-top: 40px; }
-.copy + .stage { margin-top: 36px; }
 
 /* --- a terminal --- */
 
@@ -245,7 +282,7 @@ footer .last { display: flex; flex-wrap: wrap; align-items: center; gap: 0 32px;
 /* Where the window ends, and how big it is. Empty rows above it belong to the terminal. */
 .demo[data-part]:not([data-fill])::after { content: attr(data-size) / ''; display: block; width: var(--wide, min(100%, 720px)); height: 30px; margin-top: 12px; padding-top: 6px; border-top: 1px solid var(--line); color: var(--subtle); font-size: 13px; line-height: 24px; text-align: right; font-variant-numeric: tabular-nums; }
 .demo canvas { display: block; user-select: none; }
-.demo[data-live] .still { display: none; }
+.demo[data-live] .still { display: none !important; }
 .still { width: calc(var(--columns) * 0.6em); overflow: hidden; font-size: min(var(--most, 15px), calc(100cqw / var(--columns) / 0.6)); line-height: 1.34; white-space: pre; }
 .mark { container-type: inline-size; position: relative; }
 .mark .demo { overflow: hidden; }
@@ -254,6 +291,14 @@ footer .last { display: flex; flex-wrap: wrap; align-items: center; gap: 0 32px;
 .mark .small { --letters: 84; }
 /* Whole pixels, like the running part. Otherwise the page would move when it starts. */
 .still div { height: 1.34em; height: round(1.34em, 1px); }
+/* The running one has bigger letters in a narrow place. Its room is there from the start, or a link to a kind would stop too early. */
+[data-fit] .still { --room: var(--rows); min-height: calc(var(--room) * round(1.34 * min(15px, 100cqw / 24), 1px)); }
+@container (max-width: 431px) { [data-fit] .still { --room: var(--narrow, var(--rows)); } }
+/* A band goes from the top of its row to the bottom, and the ends of a button are shapes, so they close in every font. */
+.still :is(span, .rise, .fall) { display: inline-block; height: 100%; vertical-align: top; }
+.still :is(.rise, .fall) { background: currentColor; }
+.still .rise { clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+.still .fall { clip-path: polygon(0 0, 100% 0, 0 100%); }
 .still i { display: inline-block; width: 0.6em; font-style: normal; text-align: center; }
 .still .wide { width: 1.2em; }
 .still .normal, .still.normal { display: none; }
@@ -269,8 +314,60 @@ footer .last { display: flex; flex-wrap: wrap; align-items: center; gap: 0 32px;
 .touch { display: none; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
 .touched { display: none; }
 @media (pointer: coarse) { .touch { display: flex; } .touched { display: inline; } .typed { display: none; } }
-.key { position: relative; isolation: isolate; min-width: 44px; height: 40px; padding: 0 14px; color: var(--text); text-align: center; }
-.key::before { background: var(--raised); }
+.key { min-width: 44px; height: 40px; padding: 0 14px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); color: var(--text); text-align: center; }
+
+/* --- a part on its stand --- */
+
+/* The panel, and a block on each corner around it, like the buttons have. */
+.bay { --pad: 34px; position: relative; isolation: isolate; min-width: 0; padding: 44px var(--pad) 7px; }
+.bay::before { content: ''; position: absolute; inset: 7px; z-index: -1; background: linear-gradient(color-mix(in srgb, var(--text) 5%, transparent), transparent 140px), var(--panel); box-shadow: inset 0 0 0 1px var(--hair); }
+.bay::after { inset: 0; --near: var(--lock); }
+.bay:has(.demo:focus) { --lock: 4px; --tick: var(--text); }
+/* Comes on when the part runs: a bright edge, and its light on the panel. */
+.lamp { position: absolute; inset: 7px 7px auto; z-index: -1; height: 190px; max-height: calc(100% - 14px); background: radial-gradient(56% 100% at 50% 0, light-dark(color-mix(in srgb, var(--accent) 4%, transparent), color-mix(in srgb, var(--accent) 13%, transparent)), transparent); opacity: 0; pointer-events: none; }
+.lamp::before { content: ''; position: absolute; inset: 0 12% auto; height: 1px; background: linear-gradient(90deg, transparent, var(--accent) 30% 70%, transparent); }
+.bay:has([data-live]) > .lamp { opacity: 1; }
+/* Who has the keys shows on the stand, not as a second box inside of it. */
+.bay .demo[data-takes-keys]:focus { outline-color: transparent; }
+.bay:has(.demo:focus)::before { box-shadow: inset 0 0 0 1px var(--line); }
+.bay:has(.demo:focus-visible)::before { box-shadow: inset 0 0 0 1px var(--text); }
+.bay .demo[data-part]::after { content: none; }
+/* Its name and how big it is, and under them what it's for. */
+.foot { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; align-content: flex-start; justify-content: space-between; gap: 0 24px; margin-top: 30px; padding-bottom: 18px; color: var(--muted); font-size: 13px; line-height: 1.5; box-shadow: 0 -1px var(--hair); }
+.foot::after { content: attr(data-size) / ''; position: absolute; top: 0; right: 0; color: var(--subtle); line-height: 44px; font-variant-numeric: tabular-nums; }
+.foot:not([data-size])::after { content: none; }
+.foot a { display: flex; align-items: center; width: max-content; min-height: 44px; color: var(--text); }
+.try b { font-weight: 400; }
+.has, .bay:has(.demo:focus) .try b { display: none; }
+.bay:has(.demo:focus) .try .has { display: inline; color: var(--text); }
+
+/* In a cell the lines are there already. */
+.cells .bay { --pad: 28px; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); height: 100%; padding-bottom: 0; }
+.cells .bay .stage { align-self: center; }
+.cells .bay::after { content: none; }
+.cells .bay::before { inset: 0; box-shadow: none; }
+.cells .lamp { inset: 0 0 auto; }
+/* Two next to each other. */
+.both { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 56px; }
+
+/* --- words next to what they're about --- */
+
+.pair { grid-template-columns: 330px minmax(0, 1fr); }
+.pair .cell { padding: 32px var(--side); }
+.pair p { max-width: 44ch; color: var(--muted); text-wrap: pretty; }
+.pair p b { color: var(--text); font-weight: 400; }
+/* Code that has a place of its own needs no second one. */
+:is(.pair, .bay) .copy { margin: 0; padding: 0; background: none; box-shadow: none; }
+:is(.pair, .bay) .copy > button { top: 0; right: 0; background: var(--ground); box-shadow: -2ch 0 0 var(--ground); }
+.bay .copy > button { background: var(--raised); box-shadow: -2ch 0 0 var(--raised); font-size: 13px; }
+.ways { margin-top: 72px; }
+/* The commands start where the code below them starts. */
+.ways .cell { display: grid; grid-template-columns: var(--say, 290px) minmax(0, 1fr); align-items: center; gap: 0 28px; padding: 30px var(--side) 18px; }
+.ways :is(h2, h3) { font: 400 18px/1.4 var(--mono); letter-spacing: -0.02em; }
+.ways .cell p:not(.links) { color: var(--muted); text-wrap: pretty; }
+.ways h3 + p { margin-top: 8px; }
+.ways .cell > .copy { grid-row: 1 / 3; grid-column: 2; gap: 16px; margin: 0; }
+.ways .links { margin: 6px 0 0; }
 
 /* The screen at the top. It has its room before anything is drawn. The field covers all of it, and what it says is drawn on the glass. */
 .tube { position: relative; aspect-ratio: 1200 / 430; cursor: text; }
@@ -289,57 +386,146 @@ html[data-js]:not([data-flat]) .hero .mark { display: none; }
 .two h1 { font: 400 24px/1.45 var(--mono); text-wrap: balance; }
 .two h1 + p { max-width: 52ch; margin-top: 16px; color: var(--muted); text-wrap: pretty; }
 /* What to do next: one button, and one line to copy that is as high. */
-.go { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 36px; }
+.go { display: flex; flex-wrap: wrap; gap: 20px 26px; margin-top: 36px; }
 .go .copy { margin: 0; }
-.s { display: grid; grid-template-columns: 264px minmax(0, 1fr); gap: 0 54px; padding-bottom: 168px; }
-h2, .part h1 { font: 500 20px/1.35 var(--mono); letter-spacing: 0.03em; text-transform: uppercase; text-wrap: balance; }
-.part h1 small { color: var(--muted); font: inherit; letter-spacing: 0; text-transform: none; }
-.rail { position: sticky; top: calc(var(--bar) + 24px); align-self: start; }
 .bare { color: var(--muted); font-size: min(15px, 3.1vw); line-height: 1.34; }
 
 /* --- all parts --- */
 
-.part { padding: 44px 0 0; }
-.gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 88px 64px; margin: 56px 0 144px; }
-.gallery .wide { grid-column: 1 / -1; }
-.gallery h2 { font: inherit; letter-spacing: 0; text-transform: none; }
-.gallery h2 a { display: inline-flex; align-items: center; height: 40px; }
-.gallery h2 a::before { content: '/ '; margin-right: 1ch; color: var(--accent); }
-.gallery p { max-width: 56ch; margin-bottom: 24px; color: var(--muted); }
+/* The kinds stay under the bar. Where they don't fit, they go on past the edge. */
+.kinds { position: sticky; top: var(--bar); z-index: 1; height: 48px; border-inline: 1px solid var(--hair); font-size: 13px; }
+.kinds::before { content: ''; position: absolute; inset: -1px calc(50% - 50vw) 0; z-index: -1; border-block: 1px solid var(--hair); background: var(--ground); }
+.kinds > div { display: flex; height: 100%; overflow-x: auto; scrollbar-width: none; scroll-target-group: auto; }
+.kinds a { position: relative; display: flex; flex: 1 0 auto; align-items: center; justify-content: center; gap: 1ch; padding: 0 14px; color: var(--muted); white-space: nowrap; }
+.kinds a + a { border-left: 1px solid var(--hair); }
+.kinds a:focus-visible { outline-offset: -2px; }
+.kinds i { color: var(--subtle); font-style: normal; }
+.kinds a:target-current { color: var(--text); }
+.kinds a:target-current::after { content: ''; position: absolute; inset: auto 14px 0; height: 4px; background: var(--accentBand); clip-path: var(--thin-slant); }
+html:has(.kinds) { scroll-padding-top: calc(var(--bar) + 47px); }
+.s:has(+ .kinds) { padding-bottom: 64px; }
+.kinds ~ .s { padding-bottom: 96px; }
+.kinds ~ .s .head { padding-top: 72px; }
+.kinds ~ .s .head h2 { font-size: 40px; }
+.kinds ~ .s .both { margin-top: 40px; }
+.foot h3 { font: inherit; }
+/* In a card, who has the keys stands where the size was. */
+.kinds ~ .s .try { position: absolute; top: 0; right: 0; line-height: 44px; }
+.kinds ~ .s .bay:has(.demo:focus) .foot::after { content: none; }
 
-/* --- a part, a guide --- */
+/* --- a page to read --- */
 
-.list { max-height: calc(100vh - var(--bar) - 64px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--track) transparent; }
-.list h2 { margin: 20px 0 2px; color: var(--subtle); font: inherit; letter-spacing: 0; text-transform: none; }
-.list h2:first-child { margin-top: 0; }
-.list ul { list-style: none; }
-.list a { display: flex; align-items: center; min-height: 32px; color: var(--muted); }
-.list a[aria-current] { color: var(--accent); }
-.list a[aria-current]::before { content: '/'; width: 1.4ch; }
-article h2 { margin: 72px 0 16px; }
-.gallery article h2 { margin: 0; }
+.book { display: grid; grid-template-columns: 272px minmax(0, 1fr); border-inline: 1px solid var(--hair); }
+
+/* The way to every page. On a small screen a button opens it over the page. */
+.map { --in: 24px; display: block; position: sticky; inset: var(--bar) auto auto; align-self: start; width: auto; max-height: calc(100dvh - var(--bar)); margin: 0; padding: 20px 0 32px; border: 0; overflow: hidden auto; overscroll-behavior: contain; background: none; color: var(--muted); font-size: 14px; scrollbar-width: thin; scrollbar-color: var(--track) transparent; }
+.map > .links { display: none; }
+.map summary { display: flex; align-items: center; gap: 12px; min-height: 36px; padding: 0 var(--in); list-style: none; cursor: pointer; user-select: none; }
+.map summary::-webkit-details-marker { display: none; }
+/* The block of an open one is bright. */
+.map summary::before { content: ''; width: 5px; height: 5px; margin: 0 2px; background: var(--subtle); }
+.map [open] > summary::before { background: var(--text); }
+.map [open] > summary { color: var(--text); }
+.map summary i { margin-left: auto; color: var(--subtle); font-style: normal; font-variant-numeric: tabular-nums; }
+.map :is(a, summary):focus-visible { outline-offset: -2px; }
+.map ul { padding-bottom: 12px; list-style: none; }
+.map a { display: flex; align-items: center; min-height: 32px; padding: 2px var(--in) 2px calc(var(--in) + 21px); line-height: 1.4; }
+.map a[aria-current] { color: var(--text); }
+.map a[aria-current]::before { content: '/' / ''; width: 21px; margin-left: -21px; color: var(--accent); }
+/* The places on this page. */
+.map ul ul { margin: 4px 0 8px calc(var(--in) + 21px); padding: 0; border-left: 1px solid var(--line); scroll-target-group: auto; }
+.map ul ul a { min-height: 28px; padding-left: 16px; font-size: 13px; }
+.map ul ul a:target-current { color: var(--text); }
+
+article { --in: 68px; min-width: 0; padding: 64px var(--in) 16px; border-left: 1px solid var(--hair); }
+.tools { float: right; margin: 0 0 0 32px; color: var(--muted); }
+.tools :is([popovertarget], .here) { display: none; }
+.tools .here { overflow: hidden; margin-right: auto; color: var(--text); text-overflow: ellipsis; white-space: nowrap; }
+.here::before { content: '/' / ''; margin-right: 1ch; color: var(--accent); }
+[data-do='copy-page'] span { min-width: 9ch; }
+[data-do='copy-page'] span + span, [data-do='copy-page'][data-done] span:first-child { display: none; }
+[data-do='copy-page'][data-done] span + span { display: inline; color: var(--text); }
+article h1 { font: 500 44px/1.1 var(--mono); letter-spacing: -0.05em; text-wrap: balance; }
+article h1 small { display: inline-block; }
+article .say { margin: 20px 0 36px; }
+/* Every part of a page has a line over it, from one side to the other. */
+article h2 { position: relative; margin: 88px calc(-1 * var(--in)) 20px; padding: 44px var(--in) 0; border-top: 1px solid var(--hair); font: 500 26px/1.25 var(--mono); letter-spacing: -0.035em; text-wrap: balance; }
+article h2::after { inset: -3px -3px auto; }
 article h3 { margin: 40px 0 10px; font: inherit; font-weight: 500; color: var(--accent); }
-article > p:not(.say, .links), article > ul, article > ol { max-width: 72ch; margin: 14px 0; color: var(--muted); }
+article > p:not(.say, .links), article > ul, article > ol { max-width: 72ch; margin: 14px 0; color: var(--muted); text-wrap: pretty; }
 article > ul, article > ol { padding-left: 2.4ch; }
-article > ul { list-style: '/ '; }
-article li { margin: 8px 0; }
-article li::marker { color: var(--accent); }
-article > p:not(.links) a, article li a, article td a, article dd a, .say a { color: var(--text); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--text) 48%, var(--ground)); text-decoration-thickness: 0.09em; text-underline-offset: 0.28em; }
+article > ul { list-style: square; }
+article > :is(ul, ol) > li { margin: 8px 0; }
+article li::marker { color: var(--subtle); }
+article > p:not(.links) a, article > :is(ul, ol) a, article td a, article dd a, .add p a, .say a, .head p a { color: var(--text); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--text) 48%, var(--ground)); text-decoration-thickness: 0.09em; text-underline-offset: 0.28em; }
 article :is(p, li, td, dd) code { color: var(--text); overflow-wrap: break-word; }
+/* Short code stays in one piece. This many letters fit on the smallest phone. */
+:is(p, li) > code:not(.long) { white-space: nowrap; }
 article strong { color: var(--text); font-weight: 500; }
-table { display: block; width: 100%; margin: 20px 0; border-collapse: collapse; overflow-x: auto; scrollbar-width: thin; }
+
+/* Two ways to add a part. The one someone picks is the one that shows, on every page. */
+.add .copy { margin: 12px 0; }
+.add p { color: var(--muted); font-size: 14px; text-wrap: pretty; }
+html[data-js]:not([data-way='agent']) [data-for='agent'], html[data-way='agent'] [data-for='command'] { display: none; }
+article > .bay { margin-top: 44px; }
+article > .bay .foot { align-content: center; min-height: 44px; padding: 0; }
+
+/* What someone can change about it, and last the look of all parts. */
+[data-own] { margin: 36px 0 0; }
+.look { margin: 2px 0 36px; }
+.look summary { display: grid; grid-template-columns: 148px minmax(0, 1fr) auto; align-items: center; min-height: 44px; list-style: none; cursor: pointer; }
+.look summary::-webkit-details-marker { display: none; }
+.look summary > span:first-child { color: var(--subtle); }
+.look summary b { color: var(--muted); font-weight: 400; }
+.look .links { margin: 0; }
+.look .opened, .look[open] .shut { display: none; }
+.look[open] .opened { display: flex; }
+.look .opts { margin: 10px 0 0; }
+
+table { width: 100%; margin: 20px 0; border-collapse: collapse; font-size: 14px; line-height: 1.6; }
 th { color: var(--subtle); font-weight: 400; text-align: left; }
-th, td { padding: 8px 28px 8px 0; color: var(--muted); vertical-align: top; }
-th { color: var(--subtle); }
+th, td { padding: 10px 28px 10px 0; color: var(--muted); vertical-align: top; }
+tbody tr { border-top: 1px solid var(--hair); }
+.keys td { vertical-align: middle; }
 .keys td:first-child { white-space: nowrap; }
-.props > div { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 4px 24px; padding: 14px 0; }
+.props > div { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 4px 24px; padding: 14px 0; border-top: 1px solid var(--hair); }
 .props dt code { color: var(--text); }
 .props small { display: block; color: var(--muted); font-size: 13px; }
 .props dd > code { color: var(--muted); overflow-wrap: anywhere; white-space: pre-wrap; }
 .props dd p { max-width: 64ch; color: var(--muted); }
-figure { margin: 32px 0; }
-figcaption { margin-bottom: 12px; color: var(--subtle); }
+figure { margin: 16px 0; padding: 20px 24px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--hair); }
+.state { padding-inline: 34px; }
+figcaption { margin-bottom: 12px; color: var(--subtle); font-size: 13px; }
 .log pre { color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+/* The page before and the page after. */
+.turnings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+article > .turnings { margin: 104px calc(-1 * var(--in)) 0; }
+.s > .turnings { --in: var(--side); margin-top: 120px; }
+.s:has(> .turnings) { padding-bottom: 16px; }
+.turnings a { display: grid; gap: 4px; padding: 26px var(--in) 28px; color: var(--text); font-size: 18px; letter-spacing: -0.02em; line-height: 1.4; }
+.turnings a span { color: var(--subtle); font-size: 13px; letter-spacing: 0; }
+.turnings [rel='next'] { text-align: right; }
+
+/* --- for agents --- */
+
+.ways:has(h2) { --say: 360px; }
+.ways:has(h2) .cell { align-items: baseline; gap: 14px 40px; padding-block: 32px; }
+.ways h2 + div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.ways h2 + div > .copy { margin: 0; }
+.ways h2 + div p { max-width: 68ch; }
+.ways p code { color: var(--text); }
+.ways:has(h2) pre { font-size: 13px; line-height: 1.6; }
+.text { overflow: auto; max-height: 330px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.text:focus-visible { outline-offset: 8px; }
+.bay pre { font-size: 13px; line-height: 1.6; }
+.foot a + b { position: absolute; top: 0; right: 0; color: var(--subtle); font-weight: 400; line-height: 44px; }
+.files { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 16px; list-style: none; font-size: 13px; }
+.files .cell { padding: 14px 28px 26px; }
+.files a { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.files span { display: flex; align-items: center; }
+.files b { color: var(--subtle); font-weight: 400; font-variant-numeric: tabular-nums; }
+.files p { color: var(--muted); text-wrap: pretty; }
 
 /* --- search --- */
 
@@ -357,35 +543,43 @@ figcaption { margin-bottom: 12px; color: var(--subtle); }
 /* --- hands --- */
 
 @media (hover: hover) {
-  .tabs label:hover, .top a:hover, .top button:hover, .list a:hover, footer a:hover, footer button:hover { color: var(--text); }
+  .tabs label:hover, :is(.top, footer) :is(a:not(.hl), button):hover, .map :is(a, summary):hover, .kinds a:hover { color: var(--text); }
   .top nav a:hover, .top button:hover { background: var(--raised); }
-  .gallery h2 a:hover { text-decoration: underline; text-decoration-thickness: 0.09em; text-underline-offset: 0.28em; }
-  .links > *:hover::before, .links > *:hover::after { color: var(--text); }
-  .hl:not(:disabled):hover, .copy.line:hover { --lock: 3px; }
-  .copy.line:hover { --bracket: var(--text); }
+  :is(.links > :not(.here), .foot a, .copy > button span):hover::before, .files a:hover span::before { translate: 3px; background: var(--text); }
+  .turnings a:hover { background: var(--panel); }
+  .hl:not(:disabled):hover { --lock: 2px; --reach: 50%; --light: 0 0 46px -4px var(--shine); }
+  .copy.line:hover { --reach: 50%; --shine: color-mix(in srgb, var(--text) 14%, transparent); }
   article a:hover, .say a:hover { text-decoration-color: currentColor; }
   .copy > button:hover, .copy.line:hover > button { color: var(--accent); }
-  .key:hover { color: var(--onAccent); }
-  .key:hover::before { background: var(--accentBand); }
+  .key:hover { background: var(--accentBand); color: var(--onAccent); }
 }
-.key:active { color: var(--onAccent); }
-.key:active::before { background: var(--accentBand); }
-.hl:focus-visible, .copy.line:has(:focus-visible) { --lock: 3px; }
-.hl:not(:disabled):active, .copy.line:active { --lock: 5px; }
+.key:active { background: var(--accentBand); color: var(--onAccent); }
+.hl:not(:disabled):active, .copy.line:active { --lock: -3px; }
 @media (forced-colors: active) {
   :root { --tick: CanvasText; --hair: CanvasText; --line: CanvasText; }
-  .hl, .copy.line { --bracket: CanvasText !important; }
+  /* Fills and light are gone there. A line says what they said. */
+  :is(.hl, .copy.line)::before { border: 1px solid; }
+  label:has(:checked), [aria-selected='true'], .top [aria-current], .kinds a:target-current { outline: 2px solid Highlight; outline-offset: -2px; }
 }
 @media (pointer: coarse) {
   input:is([type='text'], [type='search'], [type='email']) { font-size: 16px; }
   .key, .tabs label, .opts :is(input[type='text'], input[type='email']) { height: 44px; }
   .swatches label { width: 44px; }
-  footer :is(a, button):not(.hl), .links > *, .gallery h2 a, .find li a { min-height: 44px; }
+  footer :is(a, button):not(.hl), .links > *, .find li a, .map :is(a, summary), .map ul ul a { min-height: 44px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html { scroll-behavior: smooth; }
-  .hl, .copy.line { transition: --lock 150ms cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+  html, .kinds > div { scroll-behavior: smooth; }
+  .hl, .copy.line, html:not([data-still]) .bay { transition: --lock 150ms cubic-bezier(0.25, 0.46, 0.45, 0.94), --reach 280ms cubic-bezier(0.19, 1, 0.22, 1); }
+  :is(.hl, .copy.line)::before { transition: box-shadow 200ms ease; }
+  :is(.links > *, .foot a, .files span, .copy > button span)::before { transition: 150ms cubic-bezier(0.25, 0.46, 0.45, 0.94); transition-property: translate, background-color; }
+  html:not([data-still]) .lamp { transition: opacity 700ms ease; }
   html:not([data-still]) .logo:hover .turn { animation: turn 0.96s steps(8) 2; }
+  @media (max-width: 900px) {
+    html:not([data-still]) .map { transition: transform 200ms cubic-bezier(0.32, 0.72, 0, 1), overlay 200ms allow-discrete, display 200ms allow-discrete; }
+    html:not([data-still]) .map:popover-open { transition-duration: 320ms; }
+    .map:not(:popover-open) { transform: translateX(-100%); }
+    @starting-style { .map:popover-open { transform: translateX(-100%); } }
+  }
 }
 
 /* --- narrow --- */
@@ -393,38 +587,90 @@ figcaption { margin-bottom: 12px; color: var(--subtle); }
 /* The bar gives up words first, then the room around them. A screen reader still says all of them. */
 @media (max-width: 1199px) {
   .top { --in: 16px; }
+  .top [data-do='find'] { font-size: 13px; }
   footer .cells { grid-template-columns: minmax(0, 1fr) minmax(0, 1.27fr) minmax(0, 0.85fr); }
   footer .call { grid-column: 1 / -1; flex-direction: row; align-items: center; }
   .call p { margin-top: 0; }
+  .book { grid-template-columns: 240px minmax(0, 1fr); }
+  .map { --in: 16px; }
+  article { --in: 40px; }
+  .ways:has(h2) { --say: 300px; }
 }
-@media (max-width: 1023px) { .top [data-do='theme'] span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (max-width: 1099px) {
+  .top [data-do='theme'] { min-width: 44px; justify-content: center; gap: 0; }
+  .top [data-do='theme'] span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-width: 1023px) {
+  .book { grid-template-columns: 220px minmax(0, 1fr); }
+  article { --in: 32px; }
+  .files { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* The row of kinds goes on past the edge, and looks like it. */
+  .kinds > div { padding-right: 24px; mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); }
+}
 @media (max-width: 900px) {
   :root { --side: 20px; }
+  .s { padding-bottom: 88px; }
+  .head, .head.mid { grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 16px; padding-top: 64px; text-align: left; }
+  .head.first { padding-top: 56px; }
+  .head h1 { font-size: 48px; }
+  .head h2 { font-size: 36px; }
+  .bay, .cells .bay { --pad: 20px; }
+  .both, .pair, .ways .cell { grid-template-columns: minmax(0, 1fr); }
+  .ways { margin-top: 48px; }
+  .ways .cell { gap: 0; padding: 24px 20px 12px; }
+  .ways .cell > .copy { grid-area: auto; margin: 16px 0 12px; }
+  .ways:has(h2) .cell { padding: 24px 20px; }
+  .kinds ~ .s .head { padding-top: 48px; }
+  .kinds ~ .s .head h2 { font-size: 32px; }
+  .book { grid-template-columns: minmax(0, 1fr); }
+  article { --in: 20px; padding-top: 12px; border-left: 0; }
+  /* The way to every page stays under the bar, and says which one this is. */
+  .tools { float: none; position: sticky; top: var(--bar); z-index: 1; display: flex; flex-wrap: nowrap; align-items: center; gap: 1ch; margin: -12px calc(-1 * var(--in)) 20px; padding: 0 var(--in); background: var(--ground); box-shadow: 0 1px var(--hair); }
+  .tools [popovertarget] { display: flex; flex: none; }
+  .tools .here { display: block; line-height: 44px; }
+  html:has(.tools) { scroll-padding-top: calc(var(--bar) + 60px); }
+  article h2 { margin-top: 64px; padding-top: 36px; }
+  article > .turnings { margin-top: 80px; }
+  .look summary { grid-template-columns: auto minmax(0, 1fr) auto; gap: 2ch; }
+  .state { padding-inline: 20px; }
+  table { display: block; overflow-x: auto; scrollbar-width: thin; }
+  /* What a key does has to be there to read, so the keys go under each other. */
+  .keys { display: table; }
+  .keys td:first-child { white-space: normal; }
+  .keys .key { margin: 2px 0; }
+  :is(th, td):last-child { padding-right: 0; }
   .top .far { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .hero { padding: 12px 0 88px; }
   .two { grid-template-columns: minmax(0, 1fr); gap: 56px; margin-top: 44px; }
-  .s { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-bottom: 112px; }
-  .rail { position: static; }
-  .rail.list { display: none; }
   .two h1 { font-size: 20px; }
-  .gallery { grid-template-columns: minmax(0, 1fr); gap: 64px; }
   .opts { grid-template-columns: minmax(0, 1fr); }
   .opts > span, .opts > label { margin-top: 8px; }
   .join .wrong, .join .hl { grid-column: 1; }
   .copy { padding: 16px 18px; }
-  .copy.line { gap: 16px; padding: 16px 20px; }
+  .copy.line { gap: 16px; padding: 11px 16px; }
   .copy.line > button { padding-left: 16px; }
-  .copy > button { top: 16px; right: 18px; }
+  /* A row of its own, or the end of a command is under it. Long lines run to the edge, so they look like they go on. */
+  .copy:not(.line) { display: flex; flex-direction: column; padding-top: 0; }
+  .copy:not(.line) > button { position: static; order: -1; align-self: flex-end; height: 44px; background: none; box-shadow: none; }
+  .copy:not(.line) > button::before { inset: 0 -18px; }
+  .copy:not(.line) pre { margin-right: -17px; padding-right: 17px; }
   .props > div { grid-template-columns: minmax(0, 1fr); }
+  /* A browser that can't open it over the page leaves it on top of the page. */
+  @supports selector(:popover-open) {
+    .map { --in: 20px; position: fixed; inset: 0 auto 0 0; width: min(340px, calc(100vw - 56px)); height: 100dvh; max-height: none; padding-top: 8px; border-right: 1px solid var(--line); background: var(--ground); }
+    .map:not(:popover-open) { display: none; }
+    .map::backdrop { background: color-mix(in srgb, var(--ground) 78%, transparent); }
+    .map > .links { display: flex; justify-content: flex-end; margin: 0; padding: 0 var(--in); }
+  }
 }
 /* From one side of the window to the other. */
-@media (max-width: 699px) {
+@media (max-width: 767px) {
   :root { --bar: 56px; }
   .top { --in: 14px; margin: 0 -24px; padding-right: 12px; }
-  .top::after { inset-inline: 18px; }
+  .top::after { inset-inline: 22px; }
   .top > .logo { margin-left: 0; padding-left: 24px; }
   .top nav i { display: none; }
-  .top .star { height: 44px; margin-left: 12px; padding: 0 16px; }
+  .top .star { height: 34px; margin: 0 4px 0 18px; padding: 0 10px; }
   footer .cells { grid-template-columns: minmax(0, 1fr); }
   footer .cell { padding-block: 24px; }
   footer ul { display: flex; flex-wrap: wrap; gap: 0 24px; }
@@ -438,20 +684,44 @@ figcaption { margin-bottom: 12px; color: var(--subtle); }
 }
 @media (max-width: 607px) { .tube { aspect-ratio: 342 / 270; } }
 /* No room for the name: the sign stands in for it. */
-@media (max-width: 599px) {
+@media (max-width: 679px) {
   .top { --in: 10px; padding-right: 8px; }
   .top .logo span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .logo .dial { height: 28px; }
   .top nav a { font-size: 13px; letter-spacing: 0.03em; }
   .top [data-do='find'] { flex-basis: 44px; text-align: center; }
-  .top [data-do='theme'] { min-width: 44px; justify-content: center; gap: 0; }
-  .top .star { gap: 8px; margin-left: 8px; padding: 0 13px; }
+  .top .star { gap: 8px; margin-left: 14px; padding: 0 8px; }
   .count { min-width: 3ch; margin-right: 0; padding-left: 8px; }
   .count svg { display: none; }
 }
+@media (max-width: 560px) {
+  .head h1 { font-size: 44px; }
+  .head h2 { font-size: 32px; }
+  .kinds ~ .s .head h2 { font-size: 28px; }
+  /* Its name and its size are enough there. */
+  .kinds ~ .s .try { display: none; }
+  .bay, .cells .bay { --pad: 17px; }
+  article h1 { font-size: 34px; }
+  article h1 small { display: block; margin-top: 8px; font-size: 16px; }
+  .tools [data-do='copy-page'] { display: none; }
+  article h2 { font-size: 22px; }
+  .files { grid-template-columns: minmax(0, 1fr); }
+  .files .cell { padding-inline: 20px; }
+  .turnings a { font-size: 16px; }
+  figure { padding: 16px; }
+}
 @media (max-width: 480px) {
-  .go { gap: 12px; }
   .go > * { flex: 1 1 100%; justify-content: center; }
 }
-@media (max-width: 389px) { .top > .logo { padding-left: 16px; } .top [data-do='theme'] { display: none; } .last [data-do='theme'] { display: flex; } }
-@media (max-width: 340px) { .count { display: none; } }
+/* The theme goes to the end of the page then. */
+@media (max-width: 489px) {
+  .top { --in: 7px; padding-right: 6px; }
+  .top > .logo { padding-left: 20px; }
+  .top nav a { font-size: 12px; letter-spacing: 0.02em; }
+  .top [data-do='find'] { font-size: 12px; }
+  .top [data-do='theme'] { display: none; }
+  .last [data-do='theme'] { display: flex; }
+  .top .star { gap: 6px; margin-left: 12px; padding: 0 6px; }
+}
+@media (max-width: 389px) { .count { display: none; } .top .star { padding: 0 8px; } }
+@media (max-width: 340px) { .top { --in: 5px; } .top > .logo { padding-left: 16px; } }

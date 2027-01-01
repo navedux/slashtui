@@ -25,6 +25,10 @@ describe('a cell', () => {
     expect((await paint('✓ 日 a'))[0]).toBe('<i>✓</i> <i class="wide">日</i> a');
   });
 
+  test('with the slanted end of a button says which way it goes, so the page can draw it', async () => {
+    expect((await paint(`\x1b[${role(2)}m◢\x1b[0mok◤`))[0]).toBe('<i class="c-accent rise">◢</i>ok<i class="fall">◤</i>');
+  });
+
   test('stays text, whatever it says', async () => {
     const [row] = await paint('a < b && "c"');
     expect(row).toBe('a &lt; b &amp;&amp; "c"');
@@ -39,13 +43,19 @@ describe('a cell', () => {
 describe('a recording', () => {
   const folder = mkdtempSync(join(tmpdir(), 'slashtui-clips-'));
   const read = name => JSON.parse(readFileSync(join(folder, `${name}.json`), 'utf8'));
-  beforeAll(() => promisify(execFile)('node', [join(import.meta.dirname, 'clips.mjs'), '--out', folder, 'select', 'badge', 'prompt-box']), 60_000);
+  beforeAll(() => promisify(execFile)('node', [join(import.meta.dirname, 'clips.mjs'), '--out', folder, 'select', 'badge', 'prompt-box', 'diff-approval']), 60_000);
 
   test('is the fullest moment of a play, and knows how high it gets', () => {
     const {rows, screen} = read('select').normal;
     expect(textOf(screen[0])).toMatch(/Template/);
     expect(screen.length).toBeLessThanOrEqual(rows);
     expect(rows).toBeLessThan(14);
+  });
+
+  test('knows how high it gets on the narrowest phone, where more lines break', () => {
+    const {small, narrow} = read('diff-approval');
+    expect(narrow).toBe(21); // what the real one takes there, see live.test.mjs
+    expect(narrow).toBeGreaterThan(small.rows);
   });
 
   test.each([['small', 48], ['normal', 80]])('has nothing wider than its window: %s', (width, columns) => {

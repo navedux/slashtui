@@ -316,8 +316,8 @@ export async function tubeOn(element, {commands, parts, tell, isStill, onFail}) 
   const fit = () => {
     const {clientWidth: width, clientHeight: height} = element;
     if (width === 0) return;
-    // Room for the light around the glass.
-    edge = width < 560 ? 22 : 44;
+    // Room for the light around the glass, as far as the window has it.
+    edge = Math.min(width < 560 ? 22 : 44, (document.documentElement.clientWidth - width) / 2);
     at = layoutOf(width, height);
     const scale = Math.min(devicePixelRatio, 2);
     const [wide, high] = [width, height].map(value => value + edge * 2);

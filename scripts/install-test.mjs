@@ -91,7 +91,8 @@ setTimeout(() => app.unmount(), 100);
 
   // What the docs tell a coding agent to do: open the app in a small terminal and read the screen.
   const {stdout: screen} = await run('npx', ['--yes', 'tsx', 'guide-testing-1.tsx']);
-  if (!/Template/.test(screen) || !/❯ Website/.test(screen)) throw new Error(`An agent should see the screen:\n${screen}`);
+  const [, shown] = /```text\n([^]*?)\n```/.exec(files.get('docs/testing.md')) ?? [];
+  if (screen.replaceAll(/ +$/gm, '').trimEnd() !== shown) throw new Error(`The page about testing says it prints something else:\n${shown}\nIt prints:\n${screen}`);
   const asked = await run('node', ['out/guide-logs-1.js']).catch(error => error);
   const answered = await run('node', ['out/guide-logs-1.js', '--template', 'site']);
   const says = files.get('docs/logs.md').split('\n').find(line => line.startsWith('[waiting]'));

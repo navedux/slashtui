@@ -63,6 +63,8 @@ async function setLook(change) {
 function showLook() {
   for (const label of all('[data-theme-name]')) label.textContent = look.theme.replace('-', ' ');
   for (const input of all('[data-look] input')) input.checked = input.value === (look[input.name] ?? '');
+  const accent = one('[data-look] [name="accent"]:checked')?.ariaLabel;
+  for (const place of all('[data-look-says]')) place.textContent = [look.theme.replace('-', ' '), look.accent && accent, look.border === 'none' ? 'no frame' : `${look.border} frame`, look.spinner, look.density].filter(Boolean).join(', ');
   for (const pre of all('[data-theme-code]')) showCode(pre, themeCode({...look, accent: look.accent || undefined}));
   const colors = getComputedStyle(page);
   for (const place of all('[data-color]')) place.textContent = colors.getPropertyValue(`--${place.dataset.color}`).trim();
@@ -105,7 +107,7 @@ function demoOn(element) {
   const {dataset} = element;
   const canvas = document.createElement('canvas');
   const takesKeys = 'takesKeys' in dataset;
-  const [small, normal] = dataset.rows.split(' ').map(Number);
+  const [small, normal, narrow] = dataset.rows.split(' ').map(Number);
   let options = JSON.parse(dataset.options ?? '{}');
   let app;
   let isStarting = false;
@@ -131,7 +133,7 @@ function demoOn(element) {
     if ('fit' in dataset) {
       // As many columns as there is room for. A part needs 40 of them, and 80 are a usual window.
       const columns = Math.min(80, Math.max(40, Math.floor(width / most / 0.6)));
-      return {columns, size: Math.min(most, width / columns / 0.6), rows: columns < 60 ? small : normal};
+      return {columns, size: Math.min(most, width / columns / 0.6), rows: columns < 48 ? narrow : columns < 60 ? small : normal};
     }
     const columns = Number(dataset.columns) || (width < 560 ? 48 : 80);
     const size = Math.min(most, width / (Number(dataset.most) || columns) / 0.6);
@@ -216,7 +218,9 @@ function demoOn(element) {
     if ('fit' in dataset) element.style.minHeight = `${next.rows * Math.round(next.size * 1.34)}px`;
     // How many rows it takes at any other width is only known once it runs.
     showSize(('fit' in dataset || [48, 80].includes(next.columns)) && next.rows);
-    app?.setColumns(next.columns, next.size, next.rows);
+    if (app) app.setColumns(next.columns, next.size, next.rows);
+    // Out of sight it's off, and what it drew last has the old width.
+    else showPicture();
   }).observe(element);
   new IntersectionObserver(
     entries => {
@@ -254,8 +258,9 @@ function demoOn(element) {
     element,
     check,
     async press(name) {
-      element.focus({preventScroll: true});
-      for (let i = 0; !app && i < 100; i++) await new Promise(done => setTimeout(done, 50));
+      // From further down the page it comes into view first, or nobody would see what the key did.
+      element.focus({preventScroll: isInView});
+      for (let i = 0; !(app && isInView) && i < 100; i++) await new Promise(done => setTimeout(done, 50));
       app?.press(name);
       speak();
     },
@@ -313,7 +318,7 @@ addEventListener('input', ({target}) => {
   else if (target.name === 'word') {
     const big = demoIn(target.closest('.word'));
     big.setOptions({...JSON.parse(big.element.dataset.options), ...(target.value.trim() && {children: target.value})});
-  } else if (target.name === 'kind') for (const card of all('[data-kind]')) card.hidden = target.value !== '' && card.dataset.kind !== target.value;
+  } else if (target.name === 'way') stored.set('way', (page.dataset.way = target.value));
   else for (const turn of all(`[data-turn="${target.name}"]`)) turn.classList.toggle('later', turn.dataset.value !== target.value);
 });
 
@@ -421,8 +426,26 @@ const showStill = () => {
   page.toggleAttribute('data-still', isStill);
   document.dispatchEvent(new Event('still'));
 };
+/** The button says so for a moment. */
+function showCopied(button) {
+  button.dataset.done = '';
+  tell('Copied');
+  setTimeout(() => delete button.dataset.done, 1500);
+}
 const jobs = {
   theme: nextTheme,
+  /** All of this page as text, the way an agent gets it. */
+  async 'copy-page'(button) {
+    const {href} = one('link[type="text/markdown"]');
+    try {
+      const text = fetch(href).then(answer => (answer.ok ? answer.blob() : Promise.reject(new Error(answer.status))));
+      // Safari only lets us copy right after the click, so it gets the promise and waits for the text itself.
+      await navigator.clipboard.write([new ClipboardItem({'text/plain': text.then(blob => new Blob([blob], {type: 'text/plain'}))})]);
+      showCopied(button);
+    } catch {
+      location.assign(href);
+    }
+  },
   find: openFind,
   shuffle,
   still() {
@@ -442,9 +465,7 @@ async function copyBeside(button) {
     tell('Press ctrl+c to copy it');
     return false;
   }
-  button.dataset.done = '';
-  tell('Copied');
-  setTimeout(() => delete button.dataset.done, 1500);
+  showCopied(button);
   return true;
 }
 
@@ -471,7 +492,7 @@ if (glass) {
       text: 'copy the line for your agent',
       run: async () => ((await copyBeside(one('#add .copy button'))) ? 'copied: add diff-approval' : 'press ctrl+c to copy it'),
     },
-    {name: 'parts', text: `all ${rows.filter(row => one('a', row).lastElementChild.textContent !== 'guide').length} parts`, run: () => location.assign('/parts')},
+    {name: 'parts', text: `all ${one('.top nav i').textContent} parts`, run: () => location.assign('/parts')},
     {name: 'agents', text: 'parts for coding agents', run: goTo('#agents')},
     {name: 'charts', text: 'charts in characters', run: goTo('#charts')},
     {name: 'motion', text: 'spinners, and other things that move', run: goTo('#motion')},
@@ -491,8 +512,6 @@ if (glass) {
 
 addEventListener('click', ({target}) => {
   if (target.closest?.('.word .mark')) one('.word input').focus();
-  // Every kind is shown again before the page goes to one of them.
-  if (target.closest?.('a[href^="/parts#"]')) one('[name="kind"][value=""]')?.click();
   const button = target.closest?.('button');
   if (!button) return;
   if ('copy' in button.dataset) copyBeside(button);
@@ -502,7 +521,7 @@ addEventListener('click', ({target}) => {
     const ctrl = one('.cap[data-down]');
     delete ctrl?.dataset.down;
     demoIn(button.closest('.stage') ?? button.closest('.hands') ?? button.closest('article'))?.press(`${ctrl ? 'ctrl+' : ''}${button.dataset.key}`);
-  } else jobs[button.dataset.do]?.();
+  } else jobs[button.dataset.do]?.(button);
 });
 // A press on a key of the page must not take the keys away from the part.
 addEventListener('pointerdown', event => event.target.closest?.('[data-key], .cap') && event.preventDefault());
@@ -535,6 +554,29 @@ countStars(stored).then(showStars);
 
 showLook();
 showStill();
-const here = one('.list [aria-current]');
-const list = here?.closest('.list');
-if (list && here.offsetTop > list.clientHeight - 80) list.scrollTop = here.offsetTop - 200;
+for (const input of all('[name="way"]')) input.checked = input.value === (page.dataset.way ?? 'command');
+
+// --- the row of kinds ---
+
+const kinds = one('.kinds > div');
+if (kinds) {
+  // On a phone it's longer than the window. The kind someone is at stays in view.
+  addEventListener('scrollend', () => {
+    const here = all('a', kinds).findLast(link => one(link.hash).getBoundingClientRect().top < innerHeight / 2);
+    if (here) kinds.scrollTo({left: here.offsetLeft - 60});
+  });
+}
+
+// --- the way to every page ---
+
+const map = one('.map');
+if (map) {
+  const showHere = () => {
+    const here = one('[aria-current]', map);
+    if (here?.offsetTop > map.clientHeight - 200) map.scrollTop = here.offsetTop - 120;
+  };
+  map.addEventListener('toggle', showHere);
+  // A place on this page is under the list.
+  map.addEventListener('click', ({target}) => target.closest('[href^="#"]') && map.matches(':popover-open') && map.hidePopover());
+  showHere();
+}

@@ -9,7 +9,8 @@ import {pathToFileURL} from 'node:url';
 import {themes} from '../packages/demo/dist/packages/demo/src/themes.js';
 import {buildLive} from './live.mjs';
 import {icon} from './logo.mjs';
-import {buildPages, writePages} from './pages.mjs';
+import {buildPages, pathOf, writePages} from './pages.mjs';
+import {agentsPage} from './site-agents.mjs';
 import {homePage} from './site-home.mjs';
 import {addressOf, changelogPage, guidePage, notFound, partPage, partsPage} from './site-pages.mjs';
 
@@ -50,10 +51,11 @@ export function buildSite(folder = join(root, 'apps/docs/dist'), read = recorded
   };
   put('index.html', homePage(all, read, fonts));
   put('parts.html', partsPage(all, read, fonts));
-  for (const part of parts) put(`docs/${part.name}.html`, partPage(part, all, read, fonts));
-  for (const guide of guides) put(`docs/${guide.name}.html`, guidePage(guide, all, fonts));
+  const fileOf = one => `${pathOf(one).slice(1)}.html`;
+  for (const part of parts) put(fileOf(part), partPage(part, all, read, fonts));
+  for (const guide of guides) put(fileOf(guide), guide.name === 'coding-agents' ? agentsPage(guide, all, read, fonts, path => readFileSync(join(folder, path), 'utf8')) : guidePage(guide, all, fonts));
   put('changelog.html', changelogPage(all, fonts));
-  const addresses = ['/', '/parts', ...[...guides, ...parts].map(({name}) => `/docs/${name}`), '/changelog'];
+  const addresses = ['/', '/parts', ...[...guides, ...parts].map(pathOf), '/changelog'];
   put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${addresses.map(path => `<url><loc>${addressOf(path)}</loc></url>`).join('\n')}\n</urlset>\n`);
   put('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${addressOf('/sitemap.xml')}\n`);
   put('404.html', notFound(all, fonts));
@@ -62,7 +64,10 @@ export function buildSite(folder = join(root, 'apps/docs/dist'), read = recorded
   cpSync(join(root, 'apps/docs/site/fonts'), join(folder, 'fonts'), {recursive: true});
   // Cloudflare reads this. A typeface has its version in its name, so a browser can keep it and doesn't have to ask on every page.
   // And the Markdown copy of a page says which page it belongs to, so a search shows the page.
-  put('_headers', `/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/docs/*.md\n  Link: <${addressOf('/docs/:splat')}>; rel="canonical"\n`);
+  const copyOf = (file, path) => `\n${file}\n  Link: <${addressOf(path)}>; rel="canonical"\n`;
+  put('_headers', `/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n${copyOf('/docs/*.md', '/docs/:splat')}${['/agents', '/parts', '/changelog'].map(path => copyOf(`${path}.md`, path)).join('')}`);
+  // And this. The page for agents stood with the guides until January 2027.
+  put('_redirects', '/docs/coding-agents /agents 301\n/docs/coding-agents.md /agents.md 301\n');
   // The pictures are the README's, and npm can only show one that's online.
   for (const file of ['home.css', 'home.js', 'site.js', 'stars.js', 'code.js', 'copy.js', 'tube.js', 'waitlist.js', 'readme-dark.svg', 'readme-light.svg', 'share.png']) copyFileSync(join(root, 'apps/docs/site', file), join(folder, file));
   return all;
@@ -87,7 +92,7 @@ export async function serve(folder, port) {
   return {url: `http://localhost:${server.address().port}`, close: () => server.close()};
 }
 
-const filesIn = path => readdirSync(path, {recursive: true, withFileTypes: true}).filter(entry => entry.isFile()).map(entry => join(entry.parentPath, entry.name));
+const filesIn = path => (statSync(path).isFile() ? [path] : readdirSync(path, {recursive: true, withFileTypes: true}).filter(entry => entry.isFile()).map(entry => join(entry.parentPath, entry.name)));
 const changedAt = path => statSync(path, {throwIfNoEntry: false})?.mtimeMs ?? 0;
 
 /** Whether every recording is there, and newer than everything that can be seen in it. */
@@ -97,7 +102,7 @@ export function isRecorded(parts, clips, sources) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const sources = ['packages/core/src', 'packages/demo/src', ...['ui', 'blocks', 'themes', 'examples', 'states'].map(name => `registry/${name}`)].map(path => join(root, path));
+  const sources = ['packages/core/src', 'packages/demo/src', ...['ui', 'blocks', 'themes', 'examples', 'states'].map(name => `registry/${name}`), 'scripts/clips.mjs', 'scripts/cells.mjs'].map(path => join(root, path));
   if (!isRecorded(buildPages().parts, clips, sources)) {
     console.log('Recording every part first. This takes about 40 seconds.');
     const {status} = spawnSync('node', [join(root, 'scripts/clips.mjs')], {stdio: ['ignore', 'inherit', 'ignore']});

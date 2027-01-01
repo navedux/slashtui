@@ -1,11 +1,11 @@
 // Reads props out of the source, so docs and descriptions can't say something the code doesn't do.
 // It knows our own way of writing an interface: one member per line, with its comment above it.
 
-/** Every interface in a file: its name, what stands for a type in it, what it extends, and its members. */
+/** Every interface in a file: its name, what stands for a type in it (`written` with what that has to be), what it extends, and its members. */
 export function interfacesIn(source) {
   const found = new Map();
   // Another name for the same props, or for some of them.
-  for (const [, name, same] of source.matchAll(/^export type (\w+Props) = ([^;{|&]+(?:'[^;{&]*)?);$/gm)) found.set(name, {takes: [], parents: [same], members: []});
+  for (const [, name, same] of source.matchAll(/^export type (\w+Props) = ([^;{|&]+(?:'[^;{&]*)?);$/gm)) found.set(name, {takes: [], written: [], parents: [same], members: []});
   const heads = /^(?:export )?interface (\w+)(?:<([^{]*?)>)?(?: extends ([^{]+?))? \{\n([\s\S]*?)^\}/gm;
   for (const [, name, takes = '', parents = '', body] of source.matchAll(heads)) {
     const members = [];
@@ -30,7 +30,7 @@ export function interfacesIn(source) {
       doc = '';
       open = '';
     }
-    found.set(name, {takes: splitTop(takes).map(part => /^\w+/.exec(part)[0]), parents: splitTop(parents), members});
+    found.set(name, {takes: splitTop(takes).map(part => /^\w+/.exec(part)[0]), written: splitTop(takes), parents: splitTop(parents), members});
   }
   return found;
 }

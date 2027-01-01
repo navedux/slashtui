@@ -4,7 +4,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {describe, expect, test} from 'vitest';
 import {freeProblems} from './check-free.mjs';
-import {buildPages, writePages} from './pages.mjs';
+import {buildPages, pathOf, writePages} from './pages.mjs';
 import {buildRegistry} from './registry.mjs';
 
 const {parts, guides, files} = buildPages();
@@ -66,6 +66,17 @@ test('a type that has a namesake inside core is the one people can import', () =
   expect(files.get('docs/prompt-box.md')).toContain('interface Command {\n  id: string;\n  label: string;');
 });
 
+test('a name that stands for a type says what that type has to be', () => {
+  expect(files.get('docs/select.md')).toContain('interface SelectProps<Value extends string> {');
+});
+
+test('every guide has other words to find it by', () => {
+  for (const {title, words} of guides) {
+    expect(words, title).toMatch(/^[a-z]+(?: [a-z]+)*(?:, [a-z]+(?: [a-z]+)*)+$/);
+    expect(words.split(', ').filter(word => title.toLowerCase().includes(word)), title).toEqual([]);
+  }
+});
+
 test('a whole screen says where your own work goes, and what it has to give back', () => {
   const page = files.get('docs/agent-turn.md');
   expect(page).toContain('Put your own agent here');
@@ -92,11 +103,23 @@ describe('the files for agents', () => {
     const long = read('llms-full.txt');
     expect(short).toMatch(/^# slashui\n\n> .+\n/);
     expect(short).toContain('renderApp()');
-    for (const {name, title} of [...guides, ...parts]) {
-      expect(short).toContain(`- [${title}](https://slashui.dev/docs/${name}.md): `);
-      expect(long).toContain(read(`docs/${name}.md`).trim());
+    for (const one of [...guides, ...parts]) {
+      expect(short).toContain(`- [${one.title}](https://slashui.dev${pathOf(one)}.md): `);
+      expect(long).toContain(read(`${pathOf(one).slice(1)}.md`).trim());
     }
     expect(short.length).toBeLessThan(20_000);
+    expect(short).toContain('put `.md` behind its address');
+  });
+
+  test('an agent that was sent to one part finds the rules and the other parts from there', () => {
+    for (const {name} of parts) expect(read(`docs/${name}.md`).split('## Add it')[0], name).toContain('https://slashui.dev/llms.txt');
+  });
+
+  test('all parts and the changelog are there as text too', () => {
+    const list = read('parts.md');
+    expect(list).toMatch(/^# /);
+    for (const {title, name, line} of parts) expect(list).toContain(`- [${title}](https://slashui.dev/docs/${name}.md): ${line}`);
+    expect(read('changelog.md')).toBe(readFileSync(join(import.meta.dirname, '../CHANGELOG.md'), 'utf8'));
   });
 
   test('the skill can be found and checked', () => {
