@@ -77,6 +77,8 @@ async function record(part, columns) {
 
 /** What a phone has room for, and what a normal window is. */
 const twoWidths = [48, 80];
+/** What a card on the website has room for. An app leaves two of them free, and at 60 a part gets its wide look. */
+const cardWidth = 62;
 /** The narrowest place on the website. A part has no picture there, only the room it needs. */
 const narrowest = 40;
 
@@ -122,8 +124,8 @@ const each = (count, jobs, run) => {
 if (values.job) {
   const part = all.find(({name}) => name === values.job);
   // Six seconds are enough for the longest one. Many never end by themselves.
-  const [stills, narrow, states, {out, err, code}] = await Promise.all([Promise.all((part.widths ?? twoWidths).map(columns => record(part, columns))), record(part, narrowest), statesOf(part.name), runAsLog(h(part.Demo, part.options), {ms: 6000})]);
-  writeFileSync(join(values.out, `${part.name}.json`), JSON.stringify({small: stills[0], normal: stills[1], narrow: narrow.rows, states, log: {out, err, code: code ?? 0}}));
+  const [stills, medium, narrow, states, {out, err, code}] = await Promise.all([Promise.all((part.widths ?? twoWidths).map(columns => record(part, columns))), record(part, cardWidth), record(part, narrowest), statesOf(part.name), runAsLog(h(part.Demo, part.options), {ms: 6000})]);
+  writeFileSync(join(values.out, `${part.name}.json`), JSON.stringify({small: stills[0], medium, normal: stills[1], narrow: narrow.rows, states, log: {out, err, code: code ?? 0}}));
 } else {
   const unknown = positionals.filter(name => !all.some(part => part.name === name));
   if (unknown.length > 0) {

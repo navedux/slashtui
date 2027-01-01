@@ -43,7 +43,7 @@ describe('a cell', () => {
 describe('a recording', () => {
   const folder = mkdtempSync(join(tmpdir(), 'slashtui-clips-'));
   const read = name => JSON.parse(readFileSync(join(folder, `${name}.json`), 'utf8'));
-  beforeAll(() => promisify(execFile)('node', [join(import.meta.dirname, 'clips.mjs'), '--out', folder, 'select', 'badge', 'prompt-box', 'diff-approval']), 60_000);
+  beforeAll(() => promisify(execFile)('node', [join(import.meta.dirname, 'clips.mjs'), '--out', folder, 'select', 'badge', 'prompt-box', 'diff-approval', 'tabs']), 60_000);
 
   test('is the fullest moment of a play, and knows how high it gets', () => {
     const {rows, screen} = read('select').normal;
@@ -58,8 +58,12 @@ describe('a recording', () => {
     expect(narrow).toBeGreaterThan(small.rows);
   });
 
-  test.each([['small', 48], ['normal', 80]])('has nothing wider than its window: %s', (width, columns) => {
+  test.each([['small', 48], ['medium', 62], ['normal', 80]])('has nothing wider than its window: %s', (width, columns) => {
     for (const name of ['select', 'badge', 'prompt-box']) for (const row of read(name)[width].screen) expect(textOf(row).length).toBeLessThanOrEqual(columns);
+  });
+
+  test('has the wide look in a card: the names of all tabs stand in a row', () => {
+    expect(textOf(read('tabs').medium.screen[0]).trim().split(/ {2,}/)).toEqual(['Open 3', 'In review 1', 'Closed']);
   });
 
   test('comes with every state and with what a log gets', () => {

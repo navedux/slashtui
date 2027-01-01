@@ -28,3 +28,15 @@ export function themeCode({theme = inCore, accent, border = 'none', spinner = 'd
 
 /** How many columns the name at the top of the website has, on a phone and on the rest. */
 export const markWidths = [90, 138];
+
+/** Bigger text than this looks like a poster and not like a terminal. */
+export const most = 15;
+/**
+ * How many columns a part gets in a place, and how big its letters are. It needs 40 of them, and 80 are a usual window.
+ * From 62 on it has its wide look: that starts at 60, and an app leaves two free. A place that's only a little too narrow for those gets smaller letters. style.css knows the 465 too.
+ */
+export function fitIn(width) {
+  const room = Math.floor(width / most / 0.6);
+  const columns = room < 62 && width >= 465 ? 62 : Math.min(80, Math.max(40, room));
+  return {columns, size: Math.min(most, width / columns / 0.6)};
+}

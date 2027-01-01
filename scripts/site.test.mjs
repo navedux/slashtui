@@ -5,6 +5,7 @@ import {afterAll, beforeAll, describe, expect, test} from 'vitest';
 import {copyLine, markdownToHtml} from './markdown.mjs';
 import {themes} from '../packages/demo/dist/packages/demo/src/themes.js';
 import {keysInWords, pathOf} from './pages.mjs';
+import {fitIn} from '../apps/docs/site/code.js';
 import {countStars, shortNumber} from '../apps/docs/site/stars.js';
 import {joinList} from '../apps/docs/site/waitlist.js';
 import {tallest} from './site-pages.mjs';
@@ -15,6 +16,7 @@ import {buildSite, isRecorded, serve} from './site.mjs';
 const still = {rows: 2, screen: ['<i>✓</i> a &lt; b', '<span class="c-accent">done</span>']};
 const recorded = () => ({
   small: still,
+  medium: still,
   normal: still,
   narrow: 3,
   states: [{title: 'A list', small: ['on'], normal: ['one']}, {title: 'Nothing to choose', small: ['tw'], normal: ['two']}],
@@ -473,7 +475,7 @@ test.each([['agent-turn', ['index.html', 'parts.html', 'docs/agent-turn.html']],
 test('a deploy has room for its longest ending from the start', () => {
   for (const page of ['parts.html', 'docs/deploy.html']) {
     const [, rows, stills] = /data-part="deploy" data-rows="([^"]+)"([^]*?)<div class="touch/.exec(read(page));
-    expect(rows, page).toBe(`${tallest.deploy} ${tallest.deploy} ${tallest.deploy}`);
+    expect(new Set(rows.split(' ')), page).toEqual(new Set([String(tallest.deploy)]));
     for (const still of stills.split('class="still').slice(1)) expect(still.match(/<div>/g), page).toHaveLength(tallest.deploy);
   }
 });
@@ -664,11 +666,35 @@ test('the parts stand by kind, and a row that stays leads to each kind', () => {
 });
 
 test.each(['parts.html', 'index.html'])('on %s a part has its room before it runs, on a phone too, so a link stops where it should', page => {
-  const places = Array.from(read(page).matchAll(/ data-part="([^"]+)" data-rows="(\d+) (\d+) (\d+)"[^>]* data-fit[^>]*><div class="still small" style="([^"]*)">[^]*?<div class="still normal" style="([^"]*)">/g));
+  const places = Array.from(read(page).matchAll(/ data-part="([^"]+)" data-rows="(\d+) (\d+) (\d+) (\d+)"[^>]* data-fit[^>]*><div class="still small" style="([^"]*)">[^]*?<div class="still medium" style="([^"]*)">[^]*?<div class="still normal" style="([^"]*)">/g));
   expect(places.length).toBeGreaterThanOrEqual(page === 'parts.html' ? parts.length : 3);
-  for (const [, name, small, normal, narrow, ...styles] of places) expect(styles, name).toEqual([`--columns:48;--rows:${small};--narrow:${narrow}`, `--columns:80;--rows:${normal}`]);
+  expect(places).toHaveLength(read(page).match(/ data-fit[ >]/g).length);
+  // One picture for a phone, one for a card and one for a whole window, each as high as the part that will run there.
+  for (const [, name, small, normal, narrow, medium, ...styles] of places) expect(styles, name).toEqual([`--columns:48;--rows:${small};--narrow:${narrow}`, `--columns:62;--rows:${medium}`, `--columns:80;--rows:${normal}`]);
   // More lines break at 40 columns than in the recording at 48.
   expect(places.find(([, name]) => name === 'diff-approval').slice(2, 5)).toEqual(['2', '2', '3']);
+});
+
+test.each([[1200, 80], [720, 80], [576, 64], [543, 62], [501, 62], [465, 62], [464, 51], [306, 40]])('a place of %i pixels has %i columns', (width, columns) => {
+  const place = fitIn(width);
+  expect(place.columns).toBe(columns);
+  expect(place.columns * place.size * 0.6).toBeLessThanOrEqual(width + 0.001);
+  expect(place.size).toBeLessThanOrEqual(15);
+  // From 62 columns on a part has its wide look. Getting there makes the letters only a little smaller.
+  if (columns >= 62) expect(place.size).toBeGreaterThanOrEqual(12.5);
+});
+
+test('the picture with 62 columns shows as long as the running part has fewer than 80', () => {
+  const [, from, to] = /@container \((\d+)px <= width < (\d+)px\) \{\s*\.still\.medium \{ display: block; \}/.exec(read('style.css')).map(Number);
+  expect([from - 1, from, to - 1, to].map(width => fitIn(width).columns)).toEqual([51, 62, 79, 80]);
+});
+
+test('a part is in the page before it paints, or a browser makes its letters too heavy', () => {
+  const js = read('site.js');
+  const [added, painted] = ['element.append(canvas)', 'await mount(canvas'].map(code => js.indexOf(code));
+  expect(added).toBeGreaterThan(0);
+  expect(added).toBeLessThan(painted);
+  expect(js).not.toContain('canvas.remove()');
 });
 
 test('an address in a command breaks after a slash, and what gets copied has nothing extra in it', () => {

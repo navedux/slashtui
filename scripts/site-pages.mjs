@@ -47,8 +47,8 @@ const trail = (...steps) => ({
 const rowsHtml = rows => rows.map(row => `<div>${row || ' '}</div>`).join('');
 /** A picture of a terminal, as wide as its columns. */
 export const still = (rows, columns, width = '', narrow) => `<div class="still${width}" style="--columns:${columns};--rows:${rows.length}${narrow ? `;--narrow:${narrow}` : ''}">${rowsHtml(rows)}</div>`;
-/** The same at 48 columns for a narrow place and at 80 for the rest. Only one of them shows. */
-const stills = (small, normal, [few, many] = [48, 80], narrow) => `${still(small, few, ' small', narrow)}${still(normal, many, ' normal')}`;
+/** The same at 48 columns for a narrow place and at 80 for the rest, and at 62 where a part can stand in a card. Only one of them shows. */
+const stills = (small, normal, [few, many] = [48, 80], narrow, medium) => `${still(small, few, ' small', narrow)}${medium ? still(medium, 62, ' medium') : ''}${still(normal, many, ' normal')}`;
 
 const typed = new Set(['prompt-box', 'text-input', 'password-input', 'searchable-select', 'command-palette', 'model-selector', 'field', 'wizard']);
 const handy = ['left', 'right', 'up', 'down', 'space', 'tab', 'enter', 'esc'];
@@ -70,13 +70,13 @@ export function demo(part, read, {picture = part.name, name = nameOf(part.title)
   const recorded = read(picture);
   // A window that is held to a number of rows shows the end of a long screen, like a terminal does.
   const fit = shot => (hold ? endOf(shot, hold.window) : roomFor(Math.max(shot.rows, tallest[part.name] ?? 0), shot));
-  const [small, normal] = [fit(recorded.small), fit(recorded.normal)];
+  const [small, medium, normal] = [recorded.small, recorded.medium ?? recorded.normal, recorded.normal].map(fit);
   // In a place that's narrower than the recording more lines break.
   const narrow = hold ? small.rows : Math.max(small.rows, recorded.narrow ?? 0);
   const isLive = hasKeys(part);
   const role = isLive ? ` role="application" tabindex="0" data-takes-keys aria-label="${name}, running. Its keys work while you are in it, and ${part.name === 'split-pane' ? 'Shift+Tab' : 'Tab'} leaves it."` : ` role="img" aria-label="${name} in a terminal"`;
   const touch = touchKeys(part);
-  return `<div class="stage"><div class="demo" data-part="${part.name}" data-rows="${small.rows} ${normal.rows} ${narrow}"${columns ? ` data-columns="${columns}"` : ''}${hold ? ` data-hold="${attribute(JSON.stringify(hold))}"` : ''}${given ? ` data-options="${attribute(JSON.stringify(given))}"` : ''}${more}${role}${columns === 48 ? ' style="--wide:min(100%,432px)"' : ''}>${columns === 48 ? still(small.screen, 48) : stills(small.screen, normal.screen, widths, narrow)}</div>${touch.length > 0 ? `<div class="touch js">${touch.map(keyButton).join('')}</div>` : ''}</div>`;
+  return `<div class="stage"><div class="demo" data-part="${part.name}" data-rows="${small.rows} ${normal.rows} ${narrow} ${medium.rows}"${columns ? ` data-columns="${columns}"` : ''}${hold ? ` data-hold="${attribute(JSON.stringify(hold))}"` : ''}${given ? ` data-options="${attribute(JSON.stringify(given))}"` : ''}${more}${role}${columns === 48 ? ' style="--wide:min(100%,432px)"' : ''}>${columns === 48 ? still(small.screen, 48) : stills(small.screen, normal.screen, widths, narrow, more.includes('data-fit') && medium.screen)}</div>${touch.length > 0 ? `<div class="touch js">${touch.map(keyButton).join('')}</div>` : ''}</div>`;
 }
 
 // --- the sheet everything is drawn on ---

@@ -1,5 +1,5 @@
 // Running the parts, changing them, copying and finding. Without this file every page still says and shows everything.
-import {fillIn, markWidths, themeCode} from './code.js';
+import {fillIn, fitIn, markWidths, most, themeCode} from './code.js';
 import {copy} from './copy.js';
 import {countStars, shortNumber} from './stars.js';
 import {joinList} from './waitlist.js';
@@ -100,14 +100,14 @@ const shuffle = () => {
 
 const wantsStill = matchMedia('(prefers-reduced-motion: reduce)');
 let isStill = wantsStill.matches || stored.get('still') === true;
-/** Bigger text than this looks like a poster and not like a terminal. */
-const most = 15;
 
 function demoOn(element) {
   const {dataset} = element;
   const canvas = document.createElement('canvas');
+  // In the page before its first picture, and out of sight. Anywhere else a browser makes the letters too heavy.
+  element.append(canvas);
   const takesKeys = 'takesKeys' in dataset;
-  const [small, normal, narrow] = dataset.rows.split(' ').map(Number);
+  const [small, normal, narrow, medium] = dataset.rows.split(' ').map(Number);
   let options = JSON.parse(dataset.options ?? '{}');
   let app;
   let isStarting = false;
@@ -115,10 +115,7 @@ function demoOn(element) {
   // Someone who asked for less motion keeps the picture until they change or press something.
   let isAsked = false;
   let isBroken = false;
-  const showPicture = () => {
-    canvas.remove();
-    delete dataset.live;
-  };
+  const showPicture = () => delete dataset.live;
 
   const measure = () => {
     const width = element.clientWidth;
@@ -131,9 +128,8 @@ function demoOn(element) {
       return {columns, size: width / letters / 0.6, rows: isSmall ? small : normal};
     }
     if ('fit' in dataset) {
-      // As many columns as there is room for. A part needs 40 of them, and 80 are a usual window.
-      const columns = Math.min(80, Math.max(40, Math.floor(width / most / 0.6)));
-      return {columns, size: Math.min(most, width / columns / 0.6), rows: columns < 48 ? narrow : columns < 60 ? small : normal};
+      const place = fitIn(width);
+      return {...place, rows: place.columns < 48 ? narrow : place.columns < 62 ? small : place.columns < 80 ? medium : normal};
     }
     const columns = Number(dataset.columns) || (width < 560 ? 48 : 80);
     const size = Math.min(most, width / (Number(dataset.most) || columns) / 0.6);
@@ -185,8 +181,6 @@ function demoOn(element) {
         still: isStill,
         onChange({rows}) {
           showSize(rows);
-          if ('live' in dataset) return;
-          element.append(canvas);
           dataset.live = '';
         },
         onKey: name => element.dispatchEvent(new CustomEvent('hit', {detail: name, bubbles: true})),
