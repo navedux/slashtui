@@ -241,6 +241,24 @@ test('a deploy that fails is not higher than its picture either, so nothing unde
   }
 }, 15_000);
 
+test('the edit on the first page is not higher than its picture on the narrowest phone', async () => {
+  const heights = new Set();
+  const {shows} = await start('diff-approval', {columns: 40, rows: 21, onChange: ({rows}) => heights.add(rows)});
+  await shows(/Always/);
+  expect(Array.from(heights)).toEqual([21]);
+});
+
+test('the page hears every key a part gets, its own and those of a visitor', async () => {
+  const heard = [];
+  const {app, shows} = await start('text-input', {still: false, play: [100, ':down', 60_000], onKey: name => heard.push(name)});
+  await vi.waitFor(() => expect(heard).toEqual(['down']));
+  app.start();
+  await shows(/\S/);
+  for (const key of ['K', 'a', ' ', 'Backspace', 'ArrowLeft']) app.key({key});
+  app.press('ctrl+k');
+  await vi.waitFor(() => expect(heard).toEqual(['down', 'K', 'a', 'space', 'backspace', 'left', 'ctrl+k']));
+});
+
 test('a part that breaks says so, so the page can show its picture again', async () => {
   const onFail = vi.fn();
   const {app, shows} = await start('text-input', {onFail});

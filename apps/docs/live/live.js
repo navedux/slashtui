@@ -1,6 +1,7 @@
 // Runs the kit's own parts on a page: the same code people copy, in the same emulator their editor uses, on a canvas.
 import {codeLines, defineTheme, Stage, ThemeProvider} from '@slashtui/core';
-import {createElement as h, useSyncExternalStore} from 'react';
+import {createElement as h, useLayoutEffect, useSyncExternalStore} from 'react';
+import {useScope} from 'slashtui:keys';
 import {startApp} from 'slashtui:start';
 import {plays, parts, themes} from 'slashtui:parts';
 import {cellOf, paint} from './paint.js';
@@ -50,11 +51,25 @@ const playOf = part => {
   return [...play.slice(0, -1), readMs, ...(asks.has(part) ? [] : [play.at(-1)])];
 };
 
+/** Hears every key the part gets: a visitor's, and those it presses by itself. */
+function Ears({onKey}) {
+  const {router} = useScope();
+  useLayoutEffect(() => {
+    let heard = router.last;
+    return router.subscribe(() => {
+      if (router.last === heard) return;
+      heard = router.last;
+      onKey(heard.name);
+    });
+  }, [onKey, router]);
+  return null;
+}
+
 /**
  * Starts a part on a canvas. `window` is how many rows its terminal has, and `settle` how many ms it gets before anybody sees it, so it can start full. It plays by itself until `start()` gives someone the keys, and again after `leave()`.
- * `onFail` hears about a part that broke. `onChange` hears about every new picture: how many rows it takes, and whether someone has the keys.
+ * `onFail` hears about a part that broke. `onChange` hears about every new picture: how many rows it takes, and whether someone has the keys. `onKey` hears the name of every key.
  */
-export async function mount(canvas, {part, columns = 80, size = 15, rows: least = 1, window: high = windowRows, settle = 0, play = playOf(part), options = {}, look = {}, still = false, onChange = () => {}, onLeave = () => {}, onFail = () => {}}) {
+export async function mount(canvas, {part, columns = 80, size = 15, rows: least = 1, window: high = windowRows, settle = 0, play = playOf(part), options = {}, look = {}, still = false, onChange = () => {}, onKey = () => {}, onLeave = () => {}, onFail = () => {}}) {
   const {Demo, fillsWindow} = await parts[part]();
   await globalThis.document?.fonts?.load?.(`${size}px ${font}`);
 
@@ -73,7 +88,7 @@ export async function mount(canvas, {part, columns = 80, size = 15, rows: least 
     const over = () => {
       again = setTimeout(() => startAgain({round: now.round + 1}), againMs);
     };
-    return h(ThemeProvider, {theme: themeOf(theme), density: density ?? 'comfortable'}, h(Stage, {key: round, play, live, onExit: over, onEscape: leave}, h(Demo, chosen)));
+    return h(ThemeProvider, {theme: themeOf(theme), density: density ?? 'comfortable'}, h(Stage, {key: round, play, live, onExit: over, onEscape: leave}, h(Ears, {onKey}), h(Demo, chosen)));
   }
 
   let most = least;

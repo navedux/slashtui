@@ -36,6 +36,9 @@ const entitiesIn = text => text.replaceAll(/&(?:amp|lt|gt|quot);/g, entity => en
 const textIn = html => entitiesIn(html.replaceAll(/<(script|style)\b[^]*?<\/\1>/g, '').replaceAll(/<[^>]+>/g, ''));
 const meta = (html, name) => entitiesIn(new RegExp(`<meta (?:name|property)="${name}" content="([^"]*)">`).exec(html)?.[1] ?? '');
 const dataIn = html => Array.from(html.matchAll(/<script type="application\/ld\+json">([^]*?)<\/script>/g), ([, json]) => JSON.parse(json));
+/** Every tag of a page in order. One that has no end is empty. */
+const tagsIn = html =>
+  Array.from(html.replaceAll(/<(script|style)\b([^>]*)>[^]*?<\/\1>/g, '<$1$2></$1>').matchAll(/<(\/?)([a-z][a-z\d]*)\b[^>]*>/g), ([tag, isEnd, name]) => ({tag, name, isEnd: Boolean(isEnd), isEmpty: /^(?:meta|link|br|hr|img|input|wbr|path)$/.test(name) || tag.endsWith('/>')}));
 /** The address a page has online. */
 const addressOf = page => `https://slashui.dev/${page.replace(/(?:^index)?\.html$/, '')}`;
 
@@ -72,8 +75,8 @@ describe.each(pages)('%s', page => {
 
   test('every tag is closed, every id is there once, and nothing is missing in the text', () => {
     const open = [];
-    for (const [tag, isEnd, name] of html.replaceAll(/<(script|style)\b([^>]*)>[^]*?<\/\1>/g, '<$1$2></$1>').matchAll(/<(\/?)([a-z][a-z\d]*)\b[^>]*>/g)) {
-      if (/^(?:meta|link|br|hr|img|input|wbr|path)$/.test(name) || tag.endsWith('/>')) continue;
+    for (const {tag, name, isEnd, isEmpty} of tagsIn(html)) {
+      if (isEmpty) continue;
       if (!isEnd) open.push(name);
       else expect(open.pop(), `${tag} on ${page}`).toBe(name);
     }
@@ -233,6 +236,35 @@ test('without its script a page still shows a picture of the part, and nothing t
   for (const [form] of html.matchAll(/<form\b[^>]*>/g)) expect(form).toContain('js');
 });
 
+test('without its script the first page shows no switch, slider or keyboard that does nothing', () => {
+  const dead = [];
+  const open = [false];
+  for (const {tag, name, isEnd, isEmpty} of tagsIn(read('index.html'))) {
+    if (isEnd) {
+      open.pop();
+      continue;
+    }
+    const waits = open.at(-1) || name === 'dialog' || /class="(?:[^"]* )?js[ "]/.test(tag);
+    if (/^(?:input|button|canvas)$/.test(name) && !waits) dead.push(tag);
+    if (!isEmpty) open.push(waits);
+  }
+  expect(dead).toEqual([]);
+});
+
+test('in high contrast no word has the colour of what is under it', () => {
+  const [, block] = /\[data-theme="high-contrast"\]\{([^}]*)\}/.exec(read('style.css'));
+  const colors = Object.fromEntries(block.split(';').map(one => /^(?:--)?([\w-]+):(.*)$/.exec(one).slice(1)));
+  const under = band => (colors[band] === 'transparent' ? 'var(--ground)' : colors[band]);
+  for (const [words, band] of [['onBand', 'addBand'], ['onBand', 'selectionBand'], ['accent', 'selectionBand'], ['muted', 'selectionBand'], ['onAccent', 'accentBand']]) expect(colors[words], `${words} on ${band}`).not.toBe(under(band));
+});
+
+test('the slanted ends of a button have the colour of the button', () => {
+  // They are characters, so a recording gives them a text colour. Without one they are white.
+  const bands = Array.from(read('style.css').matchAll(/\.b-(\w+)\{background:/g), ([, role]) => role);
+  expect(bands).toContain('selectionBand');
+  for (const role of bands) expect(read('style.css'), role).toContain(`.c-${role}{color:var(--${role})}`);
+});
+
 test('says what it is and why, and never talks about something to pay for', () => {
   const text = textIn(read('index.html'));
   expect(text).toContain('a terminal UI library');
@@ -359,6 +391,20 @@ test('a deploy has room for its longest ending from the start', () => {
     expect(rows, page).toBe(`${tallest.deploy} ${tallest.deploy}`);
     for (const still of stills.split('class="still').slice(1)) expect(still.match(/<div>/g), page).toHaveLength(tallest.deploy);
   }
+});
+
+test('on a phone the edit has room for all its lines from the start', () => {
+  const html = read('index.html');
+  const [, rows, small] = /data-part="diff-approval" data-rows="(\d+) [^"]+"[^]*?class="still small"([^]*?)class="still normal"/.exec(html.slice(html.indexOf('id="same"')));
+  // So many the real part takes at 40 columns, see live.test.mjs.
+  expect(rows).toBe('21');
+  expect(small.match(/<div>/g)).toHaveLength(21);
+});
+
+test('a command that goes to a place on the first page finds it', () => {
+  const places = Array.from(read('site.js').matchAll(/goTo\('#([^']+)'\)/g), ([, id]) => id);
+  expect(places.length).toBeGreaterThan(2);
+  for (const id of places) expect(read('index.html')).toContain(` id="${id}"`);
 });
 
 test('the way out it names is the one that works', () => {

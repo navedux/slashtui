@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {frames, themes} from '../packages/demo/dist/packages/demo/src/themes.js';
 import titles from '../apps/docs/titles.json' with {type: 'json'};
-import {fillIn, markWidths, themeCode, usualOf} from '../apps/docs/site/code.js';
+import {fillIn, themeCode, usualOf} from '../apps/docs/site/code.js';
 import {options} from '../registry/examples/options.ts';
 import {escape} from './cells.mjs';
 import {dial} from './logo.mjs';
@@ -12,8 +12,8 @@ import {addCommand, keyInWords, makeItYours} from './pages.mjs';
 import {site} from './registry.mjs';
 
 const root = join(import.meta.dirname, '..');
-const source = 'https://github.com/navedux/slashtui';
-const octocat = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.01 8.01 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82a7.6 7.6 0 0 0-4 0c-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94l.01 1.49c0 .21-.15.45-.55.38A8 8 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>';
+export const source = 'https://github.com/navedux/slashtui';
+export const octocat = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.01 8.01 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82a7.6 7.6 0 0 0-4 0c-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94l.01 1.49c0 .21-.15.45-.55.38A8 8 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>';
 /** The way to the repository. On a phone the top only has room for its first word, a screen reader says all of it. */
 const star = `<a class="star" href="${source}">${octocat}<span>star<span class="far"> on GitHub</span></span></a>`;
 
@@ -45,7 +45,7 @@ const trail = (...steps) => ({
 
 const rowsHtml = rows => rows.map(row => `<div>${row || ' '}</div>`).join('');
 /** A picture of a terminal, as wide as its columns. */
-const still = (rows, columns, width = '') => `<div class="still${width}" style="--columns:${columns}">${rowsHtml(rows)}</div>`;
+export const still = (rows, columns, width = '') => `<div class="still${width}" style="--columns:${columns}">${rowsHtml(rows)}</div>`;
 /** The same at 48 columns for a narrow place and at 80 for the rest. Only one of them shows. */
 const stills = (small, normal, [few, many] = [48, 80]) => `${still(small, few, ' small')}${still(normal, many, ' normal')}`;
 
@@ -56,7 +56,7 @@ const hasKeys = part => part.keys.length > 0;
 /** The keys that also stand under a part as buttons, for hands without a keyboard. */
 const touchKeys = part => handy.filter(key => part.keys.some(({keys}) => keys.includes(key)));
 /** How to try a part. A phone has no keyboard for it, so there it's the buttons. */
-const hintFor = part =>
+export const hintFor = part =>
   hasKeys(part) ? `<b class="js typed">${typed.has(part.name) ? 'click it and type.' : 'click it, then use the keys.'}</b>${touchKeys(part).length > 0 ? '<b class="js touched">use the keys under it.</b>' : ''}` : '';
 
 /** How many rows a part takes when a visitor answers it another way than its recording does. They are free from the start, so the page never jumps. */
@@ -65,11 +65,12 @@ const roomFor = (rows, {screen}) => ({rows, screen: Array.from({length: rows}, (
 
 const endOf = ({screen}, rows) => ({rows, screen: screen.slice(-rows)});
 /** A part that runs. Until it does, and without JavaScript, its fullest moment stands there. */
-function demo(part, read, {picture = part.name, name = nameOf(part.title), columns, widths, hold, given, more = ''} = {}) {
+export function demo(part, read, {picture = part.name, name = nameOf(part.title), columns, widths, hold, given, atLeast = 0, more = ''} = {}) {
   const recorded = read(picture);
   // A window that is held to a number of rows shows the end of a long screen, like a terminal does.
-  const fit = hold ? screen => endOf(screen, hold.window) : tallest[part.name] ? screen => roomFor(tallest[part.name], screen) : screen => screen;
-  const [small, normal] = [fit(recorded.small), fit(recorded.normal)];
+  const fit = hold ? shot => endOf(shot, hold.window) : (shot, rows = 0) => roomFor(Math.max(shot.rows, tallest[part.name] ?? 0, rows), shot);
+  // `atLeast` is for a place that's narrower than the recording. More lines break there.
+  const [small, normal] = [fit(recorded.small, atLeast), fit(recorded.normal)];
   const isLive = hasKeys(part);
   const role = isLive ? ` role="application" tabindex="0" data-takes-keys aria-label="${name}, running. Its keys work while you are in it, and ${part.name === 'split-pane' ? 'Shift+Tab' : 'Tab'} leaves it."` : ` role="img" aria-label="${name} in a terminal"`;
   const touch = touchKeys(part);
@@ -77,13 +78,13 @@ function demo(part, read, {picture = part.name, name = nameOf(part.title), colum
 }
 
 /** Choices in a row, with a line under the one that's on. */
-const tabs = (name, choices, chosen, label) =>
+export const tabs = (name, choices, chosen, label) =>
   `<div class="tabs js" role="radiogroup" aria-label="${attribute(label)}">${choices.map(([value, text = value]) => `<label><input type="radio" name="${name}" value="${attribute(String(value))}"${value === chosen ? ' checked' : ''}><span>${escape(String(text))}</span></label>`).join('')}</div>`;
 
-const copyLine = text => `<div class="copy line"><code>${escape(text)}</code>${copyButton}</div>`;
+export const copyLine = text => `<div class="copy line"><code>${escape(text)}</code>${copyButton}</div>`;
 
 export const accents = {yellow: '#ffd21f', orange: '#ff7a2f', red: '#ff5a52', pink: '#ff7ac2', violet: '#a98bff', blue: '#5b9dff', cyan: '#3fd3df', green: '#52d98b'};
-const swatch = (value, name, color) => `<label><input type="radio" name="accent" value="${value}" aria-label="${name}"${value ? '' : ' checked'}><span style="--color:${color}"></span></label>`;
+export const swatch = (value, name, color) => `<label><input type="radio" name="accent" value="${value}" aria-label="${name}"${value ? '' : ' checked'}><span style="--color:${color}"></span></label>`;
 /** What someone can change about every part at once. */
 const look = `<form class="opts js" data-look>
 <span>theme</span>${tabs('theme', themes.map(({name}) => [name, name.replace('-', ' ')]), 'slash', 'Theme')}
@@ -94,7 +95,7 @@ const look = `<form class="opts js" data-look>
 </form>`;
 
 /** That look as code. It changes with the choices. */
-const lookCode = `<div class="copy"><pre data-theme-code><code>${colored(themeCode({}), 'tsx')}</code></pre>${copyButton}</div>`;
+export const lookCode = `<div class="copy"><pre data-theme-code><code>${colored(themeCode({}), 'tsx')}</code></pre>${copyButton}</div>`;
 
 /** A part's own options, from the list the examples take. */
 function ownOptions(name) {
@@ -111,7 +112,7 @@ function ownOptions(name) {
 
 const usual = name => usualOf(options[name] ?? {});
 /** The line that brings a part in, and the part. With `follows`, it changes with the options on the page. */
-function pieceBlock(part, {follows = false} = {}) {
+export function pieceBlock(part, {follows = false} = {}) {
   const code = !part.piece ? part.example.code : follows ? `${part.use}\n\n${part.piece}` : part.piece;
   return codeBlock(fillIn(code, usual(part.name)), 'tsx').replace('<pre>', follows ? `<pre data-use="${attribute(code)}">` : '<pre>');
 }
@@ -136,7 +137,7 @@ const early = `<script>{const r=document.documentElement;r.dataset.js='';try{con
 /** Counts visits for the owner. Stores nothing in the browser. The key is public, and only works for slashui.dev. */
 const counter = '<script defer src="https://collect.tracwell.app/script.js" data-project-key="tw_live_20f1eddaa8f6497dbaddec761e73e919" data-collection-mode="private" data-respect-do-not-track="true"></script>';
 
-function page(all, {title, description, path, markdown, data, fonts, isHome = false, main}) {
+export function page(all, {title, description, path, markdown, data, fonts, isHome = false, main}) {
   const about = attribute(plain(description));
   return `<!doctype html>
 <html lang="en" data-theme="slash">
@@ -157,9 +158,9 @@ ${path ? `<link rel="canonical" href="${addressOf(path)}">\n<meta property="og:u
 <link rel="icon" href="/icon.svg">
 ${fonts.map(file => `<link rel="preload" href="/fonts/${file}" as="font" type="font/woff2" crossorigin>`).join('\n')}
 <link rel="stylesheet" href="/style.css">
-${markdown ? `<link rel="alternate" type="text/markdown" href="${markdown}">\n` : ''}${early}
+${isHome ? '<link rel="stylesheet" href="/home.css">\n' : ''}${markdown ? `<link rel="alternate" type="text/markdown" href="${markdown}">\n` : ''}${early}
 ${isHome ? '<link rel="modulepreload" href="/tube.js">\n' : ''}<script type="module" src="/site.js"></script>
-${counter}
+${isHome ? '<script type="module" src="/home.js"></script>\n' : ''}${counter}
 <noscript><style>.js{display:none!important}</style></noscript>
 ${data ? `<script type="application/ld+json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>\n` : ''}</head>
 <body>
@@ -192,156 +193,6 @@ ${Array.from(byGroup(parts), ([title, some]) => group(title, some.map(part => en
 </nav>`;
 }
 const beside = (all, here, main) => `<div class="s">\n${rail(all, here)}\n<article>\n${main.filter(Boolean).join('\n')}\n</article>\n</div>`;
-
-// --- the first page ---
-
-const chapters = [
-  {
-    id: 'agents',
-    title: 'Made for agents',
-    text: ['every screen a coding agent needs, from the first prompt to the last test.', '<b>Enter</b> confirms, arrows move, <b>Esc</b> leaves.'],
-    parts: [
-      ['agent-health', 'health', 'one strip per agent. colour only when something broke.'],
-      ['plan-list', 'to-dos', 'what the agent will do, and where it is.'],
-      ['prompt-box', 'prompt', 'it grows with the text, and finds files and commands.'],
-      ['diff-approval', 'diff', 'an edit that waits for a yes.'],
-      ['agent-run', 'run', 'every step on one clock. the slow one stands out.'],
-      ['context-meter', 'context', 'what fills the context window, dot by dot.'],
-      ['agent-turn', 'whole session', 'the parts above, put together.'],
-    ],
-  },
-  {
-    id: 'charts',
-    title: 'Charts',
-    text: ['real charts, drawn with the characters your terminal already has.', 'no images, no plugins.'],
-    parts: [
-      ['activity-lanes', 'lanes', 'one line and its lanes, on the same clock.'],
-      ['before-after', 'before / after', 'two sets of numbers, back to back.'],
-      ['usage-chart', 'usage', 'anything that goes up and down.'],
-      ['activity-map', 'a year', 'a square for each day.'],
-      ['dot-histogram', 'seats', 'a dot for each seat. hollow ones are free.'],
-    ],
-  },
-  {
-    id: 'motion',
-    title: 'Motion with a job',
-    text: ['each one tells you something: it is working, how far it is, it is done.', 'for people who ask for less motion, it stands still.'],
-    parts: [
-      ['update-card', 'update', 'a new version. its texture becomes the progress bar.'],
-      ['loader', 'loaders', 'five ways to say it is working.'],
-      ['dot-title', 'title', 'big lettering for the first second of your app.'],
-    ],
-  },
-  {
-    id: 'keys',
-    title: 'Keys first',
-    text: ['every part works without a mouse.', 'you get the shortcuts, the focus and the way out for free.'],
-    parts: [
-      ['command-palette', 'palette', 'every command, found by typing. ctrl+k opens it.'],
-      ['select', 'picker', 'one choice from a short list.'],
-      ['table', 'table', 'rows you can walk through.'],
-    ],
-  },
-];
-
-const say = (text, hint = '') => `<p class="say">${text} ${hint}</p>`;
-/** Pieces that take turns. Without JavaScript all of them show. */
-const turns = (name, entries, label) =>
-  `${tabs(name, entries.map(({value, text}) => [value, text]), entries[0].value, label)}${entries.map(({value, html}, i) => `<div class="turn${i > 0 ? ' later' : ''}" data-turn="${name}" data-value="${attribute(value)}">${html}</div>`).join('\n')}`;
-
-const chapter = ({id, title, text, side}, body) => `<section class="s" id="${id}">\n<div class="rail"><h2>${title}</h2>${text.map(line => `<p>${line}</p>`).join('')}${side ?? ''}</div>\n<div>${body}</div>\n</section>`;
-
-/** What git asks today, in git's own colours. */
-const bare = escape(`--- a/src/pay/charge.ts
-+++ b/src/pay/charge.ts
-@@ -1,5 +1,5 @@
--export async function charge(cart) {
-+export async function charge(cart, tries = 1) {
-   const res = await post('/pay', cart);
--  if (!res.ok) return charge(cart);
-+  if (!res.ok && tries > 0) return charge(cart, tries - 1);
-   return res.json();
- }
-Apply this hunk to src/pay/charge.ts [y,n,q,a,d,s,e,p,?]? `).replaceAll(/^(@@|[-+])(?!--|\+\+).*$/gm, (line, sign) => `<span class="c-${{'-': 'danger', '+': 'success'}[sign] ?? 'info'}">${line}</span>`);
-
-/** For people who want whole apps. The answer comes from a program that isn't in this repository. */
-const waitlist = `<form class="opts js join" data-waitlist novalidate>
-<label for="waitlist-wants">which app do you need?</label>
-<input type="text" id="waitlist-wants" name="wants" autocomplete="off" maxlength="300" placeholder="optional">
-<label for="waitlist-email">email</label>
-<input type="email" id="waitlist-email" name="email" autocomplete="email" maxlength="254" aria-describedby="waitlist-wrong" required>
-<div hidden><input type="text" name="leave_empty" tabindex="-1" autocomplete="off"></div>
-<p class="wrong" id="waitlist-wrong" role="alert"></p>
-<button type="submit" class="hl" disabled>join the waitlist</button>
-</form>
-<p class="say js" data-waitlist-after tabindex="-1">you get one email when it is ready. your address is kept for that, and for nothing else.</p>
-<noscript><p class="say">the waitlist needs JavaScript. everything else here works without it.</p></noscript>`;
-
-export function homePage(all, read, fonts) {
-  const part = name => all.parts.find(one => one.name === name);
-  const toAgent = name => `Read ${site}/llms.txt and add ${name} to this app.`;
-  // The part that says the most in one look. It's full from the start and only its choice moves:
-  // a session that grows would push everything in it around.
-  const looksAround = [2400, ':down', 1100, ':down', 1100, ':up', 1100, ':up'];
-  // A browser has the first question up after 0.4 s, and a question takes no key in its first 0.3 s.
-  const waiting = {window: 26, settle: 900, play: Array.from({length: 40}, () => looksAround).flat()};
-  const session = {columns: 48, hold: waiting, given: {request: 'The payment test fails about one time in five. Find out why.', pace: 0}};
-  const chapterOf = one =>
-    chapter(one, turns(one.id, one.parts.map(([name, text, line]) => ({value: name, text, html: `${say(line, hintFor(part(name)))}${demo(part(name), read)}${pieceBlock(part(name))}<p class="links"><a href="/docs/${name}">all options of ${nameOf(part(name).title).toLowerCase()}</a></p>`})), one.title));
-  const [agents, charts, motion, keys] = chapters;
-  const approval = part('diff-approval');
-
-  const main = `<div class="hero">
-<div class="tube js" data-nosnippet>
-<canvas aria-hidden="true"></canvas>
-<form class="js"><input type="text" name="ask" placeholder="type / to see what you can do" role="combobox" aria-label="Type a command, or the name of a part" aria-expanded="false" aria-controls="commands" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" data-1p-ignore data-lpignore="true"><ul class="sr" role="listbox" id="commands" aria-label="Commands and parts"></ul></form>
-</div>
-<div class="mark" data-nosnippet>${demo(part('dot-title'), read, {picture: 'mark', widths: markWidths, given: {children: 'slashui', texture: 'slashes', height: 16}, more: ' data-fill aria-hidden="true"'})}</div>
-<div class="two">
-<div>
-<h1><span class="sr">slashui, </span>a terminal UI library for Ink and React.</h1>
-<p>${all.parts.length} parts for agents, charts and motion. copy the code and change everything. free and open source, no account.</p>
-<div class="go"><a class="hl" href="${source}">${octocat}<span>star on GitHub</span></a>${copyLine('npx slashtui')}</div>
-</div>
-<div>${demo(part('agent-turn'), read, session)}</div>
-</div>
-</div>
-
-${chapter(
-  {id: 'same', title: 'Same edit', text: ['people judge your tool by what they see in the terminal.', 'both of these ask to change the same two lines. one is easier to read, and to answer.']},
-  `<p class="say">without slashui</p><pre class="bare">${bare}<span class="cursor"> </span></pre>${say('with slashui', hintFor(approval)).replace('class="say"', 'class="say with"')}${demo(approval, read)}`,
-)}
-
-${chapterOf(agents)}
-
-${chapter(
-  {id: 'change', title: 'Change everything', text: ['one theme colours every part, and this page.', '<span class="js typed">press <b>T</b> anywhere to try the next one.</span>'], side: ''},
-  `${look}${demo(part('agent-turn'), read)}${lookCode}<p class="links"><button type="button" class="js" data-do="shuffle">surprise me</button><a href="/docs/themes">how themes work</a></p>`,
-)}
-
-${[charts, motion, keys].map(chapterOf).join('\n\n')}
-
-${chapter(
-  {id: 'window', title: 'Any window', text: ['people split their terminal in four. every part drops what matters least and keeps going.', 'make it narrower and see what goes.']},
-  `${say('a whole screen, made of the free parts.', '<b class="js">drag the number.</b>')}<div class="ruler js"><u></u><input type="range" min="40" max="112" value="96" aria-label="Width of the window, in columns"><output>96</output></div>${demo(part('app-shell'), read, {more: ' data-ruler data-most="112"'})}`,
-)}
-
-${chapter(
-  {id: 'add', title: 'Add one', text: ['the code lands in your project. change every line.']},
-  `<p class="say">with your agent</p>${copyLine(toAgent('diff-approval'))}<p class="say with">with the command line. it works in any Node project: no Tailwind, no web app, no components.json.</p>${copyLine(addCommand('diff-approval'))}<p class="say with">see them all in your own terminal first. that's slashtui, with a t.</p>${copyLine('npx slashtui')}<p class="links"><a href="/docs/start">get started</a><a href="/docs/coding-agents">how agents use it</a></p>`,
-)}
-
-${chapter({id: 'pro', title: 'slashui Pro', text: ['whole terminal apps, made of the free parts.', `not ready yet. the ${all.parts.length} parts stay free.`]}, waitlist)}`;
-  const description = `${all.parts.length} free, open source terminal UI components for coding agents and command line tools. Built with Ink, React and TypeScript. Copy one, change everything.`;
-  const data = {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {'@type': 'WebSite', name: 'slashui', alternateName: ['slashtui', 'slashui.dev'], url: addressOf('/')},
-      {'@type': 'SoftwareApplication', name: 'slashui', description, url: addressOf('/'), image: addressOf('/share.png'), applicationCategory: 'DeveloperApplication', operatingSystem: 'macOS, Linux, Windows', license: 'https://opensource.org/license/mit', isAccessibleForFree: true, offers: {'@type': 'Offer', price: 0, priceCurrency: 'USD'}},
-    ],
-  };
-  return page(all, {title: 'slashui: terminal UI components for React and Ink', description, path: '/', data, fonts, isHome: true, main});
-}
 
 // --- all parts ---
 

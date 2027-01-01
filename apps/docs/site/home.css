@@ -1,0 +1,431 @@
+/* The first page under its screen: one sheet with one grid on it, and an instrument in every part of it.
+   Light is always a colour of the theme, so it works in all of them. */
+
+:root {
+  --hair: color-mix(in srgb, var(--text) 13%, var(--ground));
+  --tick: color-mix(in srgb, var(--text) 78%, var(--ground));
+  --panel: color-mix(in srgb, var(--text) 3%, var(--ground));
+  --ink: linear-gradient(var(--tick) 0 0);
+  --side: 40px;
+  --out: cubic-bezier(0.19, 1, 0.22, 1);
+  --inout: cubic-bezier(0.645, 0.045, 0.355, 1);
+}
+
+/* --- the sheet --- */
+
+.two .bay { --pad: 27px; }
+.two .foot { align-content: center; min-height: 44px; padding: 0; }
+section.s, footer { position: relative; border-inline: 1px solid var(--hair); }
+section.s { display: block; padding: 0 0 120px; }
+/* The lines go on to both ends of the window. */
+section.s::before, footer::before { content: ''; position: absolute; top: 0; left: 50%; width: 100vw; margin-left: -50vw; border-top: 1px solid var(--hair); pointer-events: none; }
+
+/* A cross on every corner, where the lines meet. */
+section.s::after, .cells > .cell::before, footer::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  background: var(--ink) 0 5px / 11px 1px, var(--ink) 5px 0 / 1px 11px, var(--ink) 100% 5px / 11px 1px, var(--ink) calc(100% - 5px) 0 / 1px 11px, var(--ink) 0 calc(100% - 5px) / 11px 1px, var(--ink) 5px 100% / 1px 11px, var(--ink) 100% calc(100% - 5px) / 11px 1px, var(--ink) calc(100% - 5px) 100% / 1px 11px;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+:is(section.s, footer)::after { inset: -5px -6px auto; height: 11px; background: var(--ink) 0 5px / 11px 1px, var(--ink) 5px 0 / 1px 11px, var(--ink) 100% 5px / 11px 1px, var(--ink) calc(100% - 5px) 0 / 1px 11px; background-repeat: no-repeat; }
+
+.head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 46ch); align-items: end; gap: 24px 64px; padding: 104px var(--side) 0; }
+.s h2 { font: 500 52px/1.04 var(--mono); letter-spacing: -0.055em; text-transform: none; text-wrap: balance; }
+.head p { color: var(--muted); text-wrap: pretty; }
+.head p b { color: var(--text); font-weight: 400; }
+.head.mid { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 20px; text-align: center; }
+.head.mid p { max-width: 54ch; }
+
+/* Drawn behind what stands on it. */
+.light { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+:is(.scan, .desk, .turner, .hands, .plan, .app, .cell):has(> .light) { position: relative; isolation: isolate; }
+
+/* --- a part on its stand --- */
+
+/* The panel, a gap, and the marks around it, like the buttons have. */
+.bay { --pad: 34px; position: relative; isolation: isolate; min-width: 0; padding: 44px var(--pad) 7px; }
+.bay::before { content: ''; position: absolute; inset: 7px; z-index: -1; background: linear-gradient(color-mix(in srgb, var(--text) 5%, transparent), transparent 140px), var(--panel); box-shadow: inset 0 0 0 1px var(--hair); }
+.bay::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  --near: var(--lock);
+  --far: calc(100% - var(--lock));
+  background: var(--ink) var(--near) var(--near) / 14px 1px, var(--ink) var(--near) var(--near) / 1px 14px, var(--ink) var(--far) var(--near) / 14px 1px, var(--ink) var(--far) var(--near) / 1px 14px, var(--ink) var(--near) var(--far) / 14px 1px, var(--ink) var(--near) var(--far) / 1px 14px, var(--ink) var(--far) var(--far) / 14px 1px, var(--ink) var(--far) var(--far) / 1px 14px;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+.bay:has(.demo:focus) { --lock: 4px; --tick: var(--text); }
+/* Comes on when the part runs: a bright edge, and its light on the panel. */
+.lamp { position: absolute; inset: 7px 7px auto; z-index: -1; height: 190px; background: radial-gradient(56% 100% at 50% 0, light-dark(color-mix(in srgb, var(--accent) 4%, transparent), color-mix(in srgb, var(--accent) 13%, transparent)), transparent); opacity: 0; pointer-events: none; }
+.lamp::before { content: ''; position: absolute; inset: 0 12% auto; height: 1px; background: linear-gradient(90deg, transparent, var(--accent) 30% 70%, transparent); }
+.bay:has([data-live]) > .lamp { opacity: 1; }
+/* Who has the keys shows on the stand, not as a second box inside of it. */
+.bay .demo[data-takes-keys]:focus { outline-color: transparent; }
+.bay:has(.demo:focus)::before { box-shadow: inset 0 0 0 1px var(--line); }
+.bay:has(.demo:focus-visible)::before { box-shadow: inset 0 0 0 1px var(--text); }
+.bay .demo[data-part]::after { content: none; }
+/* Its name and how big it is, and under them what it's for. */
+.foot { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; align-content: flex-start; justify-content: space-between; gap: 0 24px; margin-top: 30px; padding-bottom: 18px; color: var(--muted); font-size: 13px; line-height: 1.5; box-shadow: 0 -1px var(--hair); }
+.foot::after { content: attr(data-size) / ''; position: absolute; top: 0; right: 0; color: var(--subtle); line-height: 44px; font-variant-numeric: tabular-nums; }
+.foot:not([data-size])::after { content: none; }
+.foot a { display: flex; align-items: center; width: max-content; min-height: 44px; color: var(--text); }
+.foot a::before { content: '[' / ''; margin-right: 0.5ch; color: var(--subtle); }
+.foot a::after { content: ']' / ''; margin-left: 0.5ch; color: var(--subtle); }
+.try b { font-weight: 400; }
+.try b::before { content: '/ ' / ''; color: var(--subtle); }
+.has, .bay:has(.demo:focus) .try b { display: none; }
+.bay:has(.demo:focus) .try .has { display: inline; color: var(--text); }
+
+/* Parts that take turns on one stand. It keeps its height, or the page would jump. */
+.turn { display: grid; grid-template-rows: minmax(0, 1fr) auto; height: var(--high); }
+.turn .stage { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.turn .demo { display: grid; align-content: center; }
+
+/* --- cells on the grid --- */
+
+.cells { display: grid; gap: 16px; }
+.cell { position: relative; min-width: 0; padding: 0; border: 0; }
+.cells > .cell { box-shadow: 0 0 0 1px var(--hair); }
+.cells .bay { --pad: 28px; display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100%; padding-bottom: 0; }
+.cells .bay .stage { align-self: center; }
+.cells .bay::after { content: none; }
+.cells .bay::before { inset: 0; box-shadow: none; }
+.cells .lamp { inset: 0 0 auto; }
+
+/* --- same edit --- */
+
+.scan { --beam: calc(26px + (100% - 52px) * var(--at)); margin-top: 64px; overflow: clip; border-block: 1px solid var(--hair); }
+.tag { margin-bottom: 16px; color: var(--subtle); }
+/* Over the first letter of the part, which has two free columns in front of it. */
+.out .tag { margin-left: 18px; }
+.tag b { color: var(--text); font-weight: 400; }
+.tag b::before { content: '/ ' / ''; color: var(--subtle); }
+/* On a small screen one is over the other, with the light between them. */
+.raw { padding: 24px var(--side) 60px; }
+.out { padding: 52px var(--side) 32px; }
+.out .demo[data-part]::after { content: none; }
+.beam { position: relative; height: 2px; background: var(--accent); box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 70%, transparent), 0 0 70px 6px color-mix(in srgb, var(--accent) 30%, transparent); }
+.scan input { display: none; }
+/* From here on both are whole when the light is at rest: 60 columns on its left, and the 62 that buttons in a row need on its right. */
+@media (min-width: 1264px) {
+  html[data-js] .scan { height: 492px; }
+  html[data-js] .scan input { display: block; }
+  .tag { height: 44px; margin-bottom: 28px; line-height: 44px; }
+  .scan .bare { overflow: visible; }
+  html[data-js] .scan :is(.raw, .out) { position: absolute; inset: 0; }
+  /* The same lines of code stand on the same height on both sides. */
+  html[data-js] .raw { padding: 34px 0 0 40px; clip-path: inset(0 calc(100% - var(--beam)) 0 0); }
+  html[data-js] .raw pre { margin-top: -20.1px; }
+  html[data-js] .raw[data-drawn] pre, html[data-js] .raw[data-drawn] pre * { color: transparent; background: none; }
+  html[data-js] .out { padding: 34px 16px 0 624px; clip-path: inset(0 0 0 var(--beam)); }
+  html[data-js] .beam { position: absolute; inset: 0 auto 0 var(--beam); width: 2px; height: auto; margin-left: -1px; }
+  .beam::before, .beam::after { content: ''; position: absolute; left: -21px; width: 44px; height: 9px; background: var(--ground); box-shadow: inset 0 0 0 1px var(--tick); }
+  .beam::before { top: -1px; }
+  .beam::after { bottom: -1px; }
+}
+/* A slider whose thumb is the thing it moves. Only the thumb takes the pointer, so what's under the rest of it still works. */
+.scan input, .edge input { --thumb: 52px; position: absolute; inset: 0; width: 100%; height: 100%; appearance: none; outline: none; touch-action: pan-y; pointer-events: none; }
+:is(.scan, .edge) input::-webkit-slider-runnable-track { height: 100%; }
+:is(.scan, .edge) input::-webkit-slider-thumb { appearance: none; width: var(--thumb); height: 100%; cursor: ew-resize; pointer-events: auto; }
+:is(.scan, .edge) input::-moz-range-track { height: 100%; }
+:is(.scan, .edge) input::-moz-range-thumb { width: var(--thumb); height: 100%; border: 0; border-radius: 0; background: none; cursor: ew-resize; pointer-events: auto; }
+.scan input:focus-visible { outline: 1px solid var(--text); outline-offset: -4px; }
+
+/* --- made for agents --- */
+
+.desk { display: grid; grid-template-columns: 124px minmax(0, 1fr) 124px; gap: 56px 88px; margin-top: 72px; padding: 0 0 8px; }
+/* The light has more room than the instrument, or its panel would cut it off. */
+.desk .light { inset: -150px 0 -60px; height: calc(100% + 210px); }
+.desk .bay { --pad: 27px; --high: 520px; grid-area: 1 / 2 / 4 / 3; }
+.switches { display: contents; }
+.switches label { position: relative; display: flex; align-items: center; justify-content: center; height: 52px; color: var(--muted); font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; user-select: none; touch-action: manipulation; }
+.switches label::before { content: ''; position: absolute; inset: 5px; background: var(--ground); box-shadow: inset 0 0 0 1px var(--hair); }
+.switches label::after { content: ''; position: absolute; inset: 0; background: var(--ink) 0 0 / 8px 1px, var(--ink) 0 0 / 1px 8px, var(--ink) 100% 0 / 8px 1px, var(--ink) 100% 0 / 1px 8px, var(--ink) 0 100% / 8px 1px, var(--ink) 0 100% / 1px 8px, var(--ink) 100% 100% / 8px 1px, var(--ink) 100% 100% / 1px 8px; background-repeat: no-repeat; opacity: 0.45; pointer-events: none; }
+.switches input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.switches span { position: relative; pointer-events: none; }
+.switches label:has(:checked) { color: var(--onAccent); }
+.switches label:has(:checked)::before { background: var(--accentBand); box-shadow: none; }
+.switches label:has(:checked)::after { opacity: 1; }
+.switches label:has(:focus-visible) { outline: 1px solid var(--text); outline-offset: 4px; }
+.switches label:nth-child(-n + 3) { grid-column: 1; }
+.switches label:nth-child(n + 4) { grid-column: 3; }
+.switches label:nth-child(3n + 1) { grid-row: 1; align-self: end; }
+.switches label:nth-child(3n + 2) { grid-row: 2; align-self: center; }
+.switches label:nth-child(3n + 3) { grid-row: 3; align-self: start; }
+.switches label:nth-child(7) { grid-area: 4 / 2; justify-self: center; width: 216px; }
+.wire { position: absolute; top: 0; left: 100%; width: 88px; height: 69px; overflow: visible; fill: none; stroke: var(--line); stroke-width: 1; pointer-events: none; }
+.switches label:nth-child(3n + 1) .wire { top: 26px; }
+.switches label:nth-child(3n + 2) .wire { top: -8px; }
+.switches label:nth-child(3n + 3) .wire { top: -43px; }
+.switches label:nth-child(n + 4):not(:nth-child(7)) .wire { left: auto; right: 100%; transform: scaleX(-1); }
+.switches label:nth-child(7) .wire { left: 50%; top: -56px; width: 1px; height: 56px; }
+.switches :checked ~ .wire { stroke: var(--accent); filter: drop-shadow(0 0 5px color-mix(in srgb, var(--accent) 70%, transparent)); }
+.pulse { stroke-width: 3; stroke-dasharray: 16 200; stroke-dashoffset: 17; opacity: 0; }
+
+/* --- change everything --- */
+
+/* The dial leaves four corners free. What it's for stands in them. */
+.turner { display: grid; grid-template-columns: minmax(0, 1fr) min(640px, 100%) minmax(0, 1fr); grid-template-rows: auto 1fr; padding: 64px var(--side) 72px; }
+.turner .head { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 0; }
+.turner .head p { max-width: 24ch; }
+.turner .links { grid-area: 2 / 1; flex-direction: column; align-self: end; margin: 0; }
+.ring { grid-area: 1 / 2 / 3 / 3; container-type: inline-size; position: relative; aspect-ratio: 1; touch-action: pan-y; }
+.ring svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.scale { z-index: -1; fill: none; stroke: var(--line); }
+.scale .faint { stroke: var(--hair); stroke-dasharray: 2 7; }
+.ring label { position: absolute; inset: 0; pointer-events: none; }
+.ring input { position: absolute; left: 50%; top: 50%; opacity: 0; pointer-events: none; }
+.ring svg path { fill: none; }
+.ring .plate { fill: color-mix(in srgb, var(--ground) 86%, var(--text)); pointer-events: auto; cursor: pointer; transition: fill 150ms ease; }
+.ring .rim { stroke: color-mix(in srgb, var(--accent) 46%, var(--ground)); stroke-width: 1.5; }
+.ring .inner { stroke: color-mix(in srgb, var(--accent) 26%, var(--ground)); }
+.ring text { fill: var(--muted); font-size: 11.5px; letter-spacing: 0.04em; text-anchor: middle; pointer-events: none; }
+.ring .marks { pointer-events: none; }
+.ring .marks path { stroke: currentColor; stroke-width: 3.6; opacity: 0.5; }
+.ring label:has(:checked) { z-index: 1; }
+.ring :checked + svg .plate { fill: color-mix(in srgb, var(--ground) 78%, var(--accent)); }
+.ring :checked + svg .rim { stroke: var(--accent); stroke-width: 3; filter: drop-shadow(0 0 10px var(--accent)); }
+.ring :checked + svg text { fill: var(--text); }
+.ring :checked + svg .marks path { opacity: 1; }
+.ring label:has(:focus-visible) .rim { stroke: var(--text); stroke-width: 5; }
+.needle { position: absolute; inset: 17%; z-index: 2; border-radius: 50%; cursor: grab; transform: rotate(45deg); user-select: none; }
+.needle[data-held] { cursor: grabbing; }
+/* A finger on the slash turns it. Next to it the page still scrolls. */
+.needle i { touch-action: none; position: absolute; top: 11.75cqw; bottom: 11.75cqw; left: 50%; width: 8.2cqw; margin-left: -4.1cqw; background: linear-gradient(var(--accent), color-mix(in srgb, var(--accent) 52%, var(--ground))); box-shadow: 0 0 44px color-mix(in srgb, var(--accent) 34%, transparent); }
+.needle i::before { content: ''; position: absolute; left: 50%; bottom: 100%; width: 2px; height: 2.8cqw; margin: 0 0 1cqw -1px; background: var(--accent); }
+.needle i::after { content: ''; position: absolute; inset: -5cqw calc(50% - max(50%, 22px)); }
+
+.readout { grid-area: 1 / 3 / 3 / 4; display: flex; flex-direction: column; justify-content: space-between; padding-left: 20px; }
+.readout .theme { font-size: 20px; letter-spacing: -0.02em; text-align: right; }
+.readout .theme b { font-weight: 400; }
+.readout dl { font-size: 13px; }
+.readout dl > div { display: flex; align-items: center; justify-content: space-between; height: 34px; box-shadow: 0 1px var(--hair); color: var(--muted); }
+.readout dt { display: flex; align-items: center; gap: 12px; }
+.readout dt i { width: 20px; height: 12px; background: currentColor; clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+.readout dd { font-variant-numeric: tabular-nums; }
+
+.deck { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-block: 1px solid var(--hair); }
+.deck .cell { padding: 24px 28px 28px; }
+.deck .cell + .cell { border-left: 1px solid var(--hair); }
+.deck legend { float: left; width: 100%; margin-bottom: 18px; color: var(--subtle); font-size: 13px; }
+.picks { clear: both; display: flex; flex-wrap: wrap; gap: 6px; }
+.picks label { position: relative; display: grid; align-content: center; justify-items: center; gap: 6px; min-width: 76px; height: 76px; padding: 0 8px; color: var(--muted); font-size: 12px; cursor: pointer; user-select: none; touch-action: manipulation; box-shadow: inset 0 0 0 1px var(--hair); }
+.picks input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.picks span { pointer-events: none; }
+.picture { color: var(--text); font-size: 14px; line-height: 1.2; white-space: pre; }
+.picks label:has(:checked) { color: var(--text); background: var(--raised); box-shadow: inset 0 0 0 1px var(--tick); }
+.picks label:has(:focus-visible) { outline: 1px solid var(--text); outline-offset: 3px; }
+/* All four are as high as two rows. */
+.picks:is(.by-three, .by-two, .tall) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.picks:is(.by-two, .tall) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.picks:is(.by-three, .by-two, .tall) label { min-width: 0; padding: 0; }
+.picks.tall label { grid-template-rows: 1fr auto; align-content: stretch; align-items: center; height: 158px; padding-bottom: 18px; }
+.picks.swatches { display: grid; grid-template-columns: repeat(3, 48px); gap: 7px; margin: 0; }
+.picks.swatches label { min-width: 0; width: 48px; height: 48px; padding: 0; box-shadow: none; }
+.picks.swatches label:has(:checked) { background: none; box-shadow: inset 0 0 0 1px var(--tick); }
+.picks.swatches :checked + span { height: 18px; }
+.reel { display: block; height: 1.2em; overflow: hidden; font-style: normal; }
+.reel i { display: block; font-style: normal; text-align: center; }
+
+.result { padding: 72px var(--side); }
+.result .bay { width: 788px; max-width: 100%; margin: 0 auto; }
+.pair { grid-template-columns: 330px minmax(0, 1fr); }
+.pair .cell { padding: 32px var(--side); }
+.pair p { max-width: 44ch; color: var(--muted); text-wrap: pretty; }
+.pair p b { color: var(--text); font-weight: 400; }
+.pair .copy { margin: 0; background: none; padding: 0; }
+.pair .copy > button { top: 0; right: 0; background: var(--ground); box-shadow: -2ch 0 0 var(--ground); }
+
+/* --- charts and motion --- */
+
+/* One pixel down, and the lines of its cells are on the line of the sheet. */
+.wall { grid-template-columns: repeat(12, minmax(0, 1fr)); padding-top: 1px; }
+.wall .cell { grid-column: span 4; }
+.wall .big { grid-column: span 8; }
+.wall .half { grid-column: span 6; }
+.wall .head { grid-template-columns: minmax(0, 1fr); gap: 20px; align-content: end; height: 100%; padding: 40px; }
+/* The line under one of these three takes two rows, so they all have the room. */
+:is(#motion, #motion ~ .cell) .foot { min-height: 104px; }
+.waits { display: grid; gap: 22px; align-self: center; }
+
+/* --- keys first --- */
+
+.hands { margin-top: 48px; }
+.hands > .tabs { justify-content: center; margin-bottom: 28px; }
+.hands .bay { --high: 400px; width: 788px; max-width: calc(100% - 2 * var(--side)); margin: 0 auto; }
+.board { display: grid; gap: 6px; width: min(904px, 80%); margin: 24px auto -90px; transform: perspective(1500px) rotateX(54deg); transform-origin: 50% 0; }
+.board > div { display: flex; gap: 6px; }
+.cap { flex: var(--w) 1 0; display: grid; place-items: center; min-width: 0; height: 54px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line), 0 5px 0 -1px var(--hair); color: var(--muted); font-size: 15px; text-align: center; transition: background-color 600ms ease-out, color 600ms ease-out, box-shadow 600ms ease-out, transform 120ms ease-out; }
+.cap i { font-style: normal; }
+html[data-still] .cap { transition: none; }
+.cap:is([data-hit], [data-down], :active) { background: var(--accentBand); color: var(--onAccent); box-shadow: 0 0 34px color-mix(in srgb, var(--accent) 60%, transparent); transform: translateY(4px); transition-duration: 0ms; }
+
+/* --- any window --- */
+
+.plan { margin-top: 64px; padding: 0 var(--side); }
+/* The part keeps its room. Only the window around it ends where someone pulls its edge to. */
+.edge { --top: 120; --end: calc(var(--wide, 100% - 2 * var(--pad)) + 2 * var(--pad)); padding-block: 78px 82px; }
+.edge .still { font-size: min(15px, calc(100cqw / var(--top) / 0.6)); }
+/* Nothing between the part and its window, or the scale would be wrong. */
+.bay.edge { --pad: 7px; }
+.edge::before { inset: 55px auto 55px 7px; width: calc(var(--end) - 14px); }
+.edge::after { inset: 48px auto 48px 0; width: var(--end); }
+.edge .lamp { inset: 55px auto auto 7px; width: calc(var(--end) - 14px); }
+.edge input { --thumb: 44px; inset: 48px auto 48px calc(40 * var(--letter) + 2 * var(--pad) - 25px); width: calc((var(--top) - 40) * var(--letter) + var(--thumb)); height: auto; }
+/* The grip: where the edge is, and that it can be taken. */
+.edge input::-webkit-slider-thumb { background: var(--ink) 50% 50% / 1px 44px no-repeat, var(--ink) calc(50% - 4px) 50% / 1px 26px no-repeat, var(--ink) calc(50% + 4px) 50% / 1px 26px no-repeat, linear-gradient(var(--ground) 0 0) 50% 50% / 17px 60px no-repeat; }
+.edge input::-moz-range-thumb { background: var(--ink) 50% 50% / 1px 44px no-repeat, var(--ink) calc(50% - 4px) 50% / 1px 26px no-repeat, var(--ink) calc(50% + 4px) 50% / 1px 26px no-repeat, linear-gradient(var(--ground) 0 0) 50% 50% / 17px 60px no-repeat; }
+.edge input:focus-visible::-webkit-slider-thumb { outline: 1px solid var(--text); outline-offset: -8px; }
+.edge input:focus-visible::-moz-range-thumb { outline: 1px solid var(--text); outline-offset: -8px; }
+.measure { position: absolute; top: 8px; left: 7px; width: calc(var(--end) - 14px); height: 28px; line-height: 28px; text-align: center; font-size: 13px; color: var(--muted); background: var(--ink) 0 50% / 1px 15px no-repeat, var(--ink) 100% 50% / 1px 15px no-repeat, linear-gradient(var(--line) 0 0) 0 50% / 100% 1px no-repeat; }
+.measure span { padding: 0 14px; background: var(--ground); }
+.measure output { color: var(--text); font-variant-numeric: tabular-nums; }
+.rule { position: absolute; left: var(--pad); bottom: 0; width: calc(var(--top) * var(--letter) + 1px); height: 38px; color: var(--subtle); font-size: 11px; background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px calc(10 * var(--letter))) 0 0 / 100% 12px no-repeat, repeating-linear-gradient(90deg, var(--hair) 0 1px, transparent 1px var(--letter)) 0 0 / 100% 6px no-repeat; }
+.rule span { position: absolute; top: 14px; left: calc(var(--at) * var(--letter)); width: 40px; margin-left: -20px; text-align: center; }
+.plan > .foot { margin: 20px 0 0; padding-top: 6px; }
+
+/* --- add one --- */
+
+.ways { margin-top: 72px; }
+/* The commands start where the code below them starts. */
+.ways .cell { display: grid; grid-template-columns: 290px minmax(0, 1fr); align-items: center; gap: 0 28px; padding: 30px var(--side) 18px; }
+.ways h3 { font: 400 18px/1.4 var(--mono); letter-spacing: -0.02em; }
+.ways .cell p:not(.links) { margin-top: 8px; color: var(--muted); text-wrap: pretty; }
+.ways .copy { grid-row: 1 / 3; grid-column: 2; gap: 16px; margin: 0; }
+.ways .links { margin: 6px 0 0; }
+#add .pair { margin-top: 16px; }
+
+/* --- slashui Pro --- */
+
+.app { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 0 32px; padding-top: 40px; }
+.app .head { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 88px 0 0; }
+.ask { padding-right: var(--side); }
+/* One screen, taken apart. Each piece hangs over the place it belongs to. */
+.apart { display: grid; place-items: center; height: 640px; user-select: none; }
+.stack { --most: 10px; --row: 13px; --lift: 78px; position: relative; width: 480px; height: calc(var(--rows) * var(--row)); margin-top: 210px; transform-style: preserve-3d; transform: rotateX(57deg) rotateZ(-45deg); }
+.sheet { position: absolute; inset: calc(var(--from, 0) * var(--row) - 6px) -6px auto; height: calc(var(--high, var(--rows)) * var(--row) + 12px); padding: 6px; box-shadow: inset 0 0 0 1px var(--line); background: color-mix(in srgb, var(--ground) 82%, transparent); transform-style: preserve-3d; transform: translateZ(calc(var(--i, 0) * var(--lift))); }
+.sheet .still { opacity: 0.72; }
+.sheet > span { position: absolute; left: 100%; top: 0; padding-left: 12px; color: var(--muted); font-size: 12px; line-height: 1; white-space: nowrap; }
+.sheet + .sheet::before, .sheet + .sheet::after { content: ''; position: absolute; top: 100%; width: 1px; height: calc(var(--i) * var(--lift)); background: repeating-linear-gradient(var(--line) 0 3px, transparent 3px 7px); transform: rotateX(-90deg); transform-origin: 0 0; }
+.sheet + .sheet::before { left: 0; }
+.sheet + .sheet::after { right: 0; }
+
+/* --- around it --- */
+
+footer::before { height: 0; border-bottom: 0; }
+footer { gap: 0 20px; padding: 32px var(--side) 40px; }
+
+@media (hover: hover) {
+  .switches label:hover { color: var(--text); }
+  .switches label:has(:checked):hover { color: var(--onAccent); }
+  .switches label:hover::after { opacity: 1; }
+  .picks label:hover { color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
+  .picks.swatches label:hover { box-shadow: inset 0 0 0 1px var(--line); }
+  .picks label:has(:checked):hover { box-shadow: inset 0 0 0 1px var(--tick); }
+  .ring .plate:hover { fill: color-mix(in srgb, var(--ground) 76%, var(--text)); }
+  .foot a:hover::before, .foot a:hover::after { color: var(--text); }
+  .edge input:hover { --tick: var(--text); }
+  .cap:not(:active, [data-hit], [data-down]):hover { color: var(--text); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-still]) {
+    & .lamp { transition: opacity 700ms ease; }
+    & .bay { transition: --lock 150ms cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+    & .switches :checked ~ .wire .pulse { animation: pulse 420ms var(--inout); }
+    & .needle:not([data-held]) { transition: transform 420ms var(--out); }
+    & .reel i { animation: reel calc(var(--frames) * 90ms) steps(var(--frames)) infinite; }
+  }
+  @keyframes pulse { from { stroke-dashoffset: 17; opacity: 1; } to { stroke-dashoffset: -100; opacity: 1; } }
+  @keyframes reel { to { transform: translateY(-100%); } }
+}
+
+/* --- narrow --- */
+
+@media (max-width: 1199px) {
+  .desk { column-gap: 44px; }
+  .wire { width: 44px; }
+  /* Without its corners the dial stands between what it's for and what it says. */
+  .turner { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 40px; padding-top: 88px; }
+  .turner .head { justify-items: center; text-align: center; }
+  .turner .head p { max-width: 54ch; }
+  .turner :is(.ring, .readout, .links) { grid-area: auto; }
+  .ring { width: min(640px, 100%); }
+  .readout { gap: 16px; width: min(640px, 100%); padding: 0; }
+  .readout .theme { text-align: center; }
+  .readout dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; }
+  .turner .links { order: 1; flex-direction: row; }
+  .deck { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .deck .cell + .cell { border-left: 0; }
+  .deck .cell:nth-child(even) { border-left: 1px solid var(--hair); }
+  .deck .cell:nth-child(n + 3) { border-top: 1px solid var(--hair); }
+  .stack { zoom: 0.78; }
+  .join { grid-template-columns: minmax(0, 1fr); }
+  .join :is(.wrong, .hl) { grid-column: 1; }
+}
+@media (max-width: 900px) {
+  :root { --side: 20px; }
+  .two .bay { max-width: 486px; }
+  section.s { padding-bottom: 88px; }
+  .head, .head.mid { grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 16px; padding-top: 64px; text-align: left; }
+  .s h2 { font-size: 36px; }
+  .bay, .cells .bay { --pad: 20px; }
+  .turn { height: auto; min-height: 320px; }
+  .scan { margin-top: 48px; }
+  .desk { display: block; margin-top: 40px; padding: 0 12px; }
+  .desk .bay { --pad: 20px; margin-top: 20px; }
+  .switches { display: flex; flex-wrap: wrap; gap: 4px; }
+  .switches label { flex: 1 1 auto; min-width: 104px; padding: 0 20px; }
+  .switches label:nth-child(7) { width: auto; }
+  .wire { display: none; }
+  .turner { justify-items: start; padding-top: 64px; }
+  .turner .head { justify-items: start; text-align: left; }
+  .turner .ring { justify-self: center; }
+  .result { padding: 48px 12px; }
+  .pair, .ways .cell, .app { grid-template-columns: minmax(0, 1fr); }
+  .wall .cell:nth-child(n) { grid-column: 1 / -1; }
+  .wall .head { height: auto; padding: 220px 20px 32px; }
+  .ways { margin-top: 48px; }
+  .hands .bay { max-width: calc(100% - 24px); }
+  .board { gap: 3px; width: 90%; margin-bottom: -60px; }
+  .board > div { gap: 3px; }
+  .cap { height: 34px; font-size: 11px; }
+  .plan { margin-top: 40px; padding: 0 12px; }
+  .ways .cell { padding: 24px 20px 12px; }
+  .ways .copy { grid-area: auto; margin-top: 16px; }
+  .ask { padding: 0 20px; }
+  .app, .app .head { padding-top: 0; }
+  .apart { height: 560px; overflow: clip; }
+}
+@media (max-width: 699px) { .edge { --top: 50; } }
+/* Where the keys stand under the part as buttons, it needs the room for them. */
+@media (pointer: coarse) and (min-width: 901px) { .desk .bay { --high: 584px; } .hands .bay { --high: 464px; } }
+@media (pointer: coarse) and (min-width: 1264px) { html[data-js] .scan { height: 560px; } }
+@media (max-width: 560px) {
+  .s h2 { font-size: 32px; }
+  .ring text { display: none; }
+  .ring .marks path { stroke-width: 5; }
+  .bay, .desk .bay, .cells .bay { --pad: 17px; }
+  .two .foot::after { content: none; }
+  .readout dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .deck { grid-template-columns: minmax(0, 1fr); }
+  .deck .cell { padding: 20px; }
+  .deck .cell:nth-child(even) { border-left: 0; }
+  .deck .cell + .cell { border-top: 1px solid var(--hair); }
+  .readout dl { font-size: 12px; }
+  .readout dt { gap: 8px; }
+  /* All the room there is for the window, or its text gets too small. */
+  .plan { padding: 0; }
+  .plan > .foot { margin-inline: 20px; }
+  .apart { height: 480px; }
+  .sheet > span { display: none; }
+  /* A narrow terminal cuts a line wherever it ends. */
+  .out .tag { margin-left: 14px; }
+  .raw .bare { font-size: 12px; white-space: pre-wrap; word-break: break-all; }
+  .stack { zoom: 0.56; }
+  .cap { height: 26px; font-size: 9px; }
+}
+@media (forced-colors: active) { :root { --tick: CanvasText; --hair: CanvasText; --line: CanvasText; } .light { display: none; } }

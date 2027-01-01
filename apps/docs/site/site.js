@@ -63,9 +63,12 @@ function showLook() {
   for (const label of all('[data-theme-name]')) label.textContent = `[${look.theme.replace('-', ' ')}]`;
   for (const input of all('[data-look] input')) input.checked = input.value === (look[input.name] ?? '');
   for (const pre of all('[data-theme-code]')) showCode(pre, themeCode({...look, accent: look.accent || undefined}));
+  const colors = getComputedStyle(page);
+  for (const place of all('[data-color]')) place.textContent = colors.getPropertyValue(`--${place.dataset.color}`).trim();
   // On the page of a part, the code for the look is only there once it's another one.
   const isOwn = look.accent || Object.entries(usualLook).some(([name, value]) => look[name] !== value);
   for (const place of all('[data-own-look]')) place.hidden = !isOwn;
+  document.dispatchEvent(new Event('look'));
 }
 
 /** Code with the kit's own colours for it. */
@@ -124,15 +127,23 @@ function demoOn(element) {
       canvas.style.setProperty('--letters', letters);
       return {columns, size: width / letters / 0.6, rows: isSmall ? small : normal};
     }
+    if ('fit' in dataset) {
+      // As many columns as there is room for. A part needs 40 of them, and 80 are a usual window.
+      const columns = Math.min(80, Math.max(40, Math.floor(width / most / 0.6)));
+      return {columns, size: Math.min(most, width / columns / 0.6), rows: columns < 60 ? small : normal};
+    }
     const columns = Number(dataset.columns) || (width < 560 ? 48 : 80);
     const size = Math.min(most, width / (Number(dataset.most) || columns) / 0.6);
     return {columns, size, rows: columns === 48 ? small : columns === 80 ? normal : 1};
   };
+  const foot = element.parentElement.parentElement.querySelector('.foot');
+  const stand = element.closest('.edge') ?? element;
   /** The line under a part is as wide as its window, and says how big that is. */
   const showSize = rows => {
     const {columns, size} = measure();
-    element.style.setProperty('--wide', `${columns * size * 0.6}px`);
-    element.dataset.size = `${columns} × ${rows}`;
+    stand.style.setProperty('--letter', `${size * 0.6}px`);
+    stand.style.setProperty('--wide', `${columns * size * 0.6}px`);
+    for (const place of [element, foot]) if (place && rows) place.dataset.size = `${columns} × ${rows}`;
   };
   // Someone who can't see it hears what a key did, once they stop pressing.
   let speaking;
@@ -175,6 +186,7 @@ function demoOn(element) {
           element.append(canvas);
           dataset.live = '';
         },
+        onKey: name => element.dispatchEvent(new CustomEvent('hit', {detail: name, bubbles: true})),
         onLeave: () => element.blur(),
         onFail(error) {
           console.error(error);
@@ -199,7 +211,10 @@ function demoOn(element) {
     const now = `${next.columns} ${next.size}`;
     if (now === last) return;
     last = now;
-    showSize(next.rows);
+    // Its picture has other letters, so its room is kept from the start.
+    if ('fit' in dataset) element.style.minHeight = `${next.rows * Math.round(next.size * 1.34)}px`;
+    // How many rows it takes at any other width is only known once it runs.
+    showSize(('fit' in dataset || [48, 80].includes(next.columns)) && next.rows);
     app?.setColumns(next.columns, next.size, next.rows);
   }).observe(element);
   new IntersectionObserver(
@@ -271,7 +286,8 @@ function demoOn(element) {
 }
 
 const demos = all('.demo[data-part]').map(demoOn);
-const demoIn = element => demos.find(demo => element?.contains(demo.element));
+/** The part in there. Where several take turns, the one that shows. */
+const demoIn = element => demos.find(demo => element?.contains(demo.element) && demo.element.checkVisibility());
 
 // --- choosing ---
 
@@ -287,10 +303,9 @@ function changeOwn(form) {
 
 addEventListener('input', ({target}) => {
   if (target.form && 'waitlist' in target.form.dataset) showWrong(target.form, {text: ''});
-  else if (target.type === 'range') {
-    const [demo] = demos.filter(({element}) => 'ruler' in element.dataset);
-    showRuler(target);
-    demo.setColumns(Number(target.value), {isSliding: true});
+  else if (target.name === 'edge') {
+    showEdge(target);
+    demoIn(target.closest('.edge')).setColumns(Number(target.value), {isSliding: true});
   } else if (target.name === 'columns') demoIn(target.closest('article')).setColumns(target.value);
   else if (target.closest('[data-own]')) changeOwn(target.closest('[data-own]'));
   else if (target.closest('[data-look]')) setLook({[target.name]: target.value, ...(target.name === 'theme' && {accent: ''})});
@@ -342,33 +357,19 @@ addEventListener('submit', event => {
 // Off until now: without this script the browser would put the address in the link of the page.
 one('[data-waitlist] button')?.removeAttribute('disabled');
 
-function showRuler(input) {
-  const ruler = input.closest('.ruler');
-  // The end of the bar is where the window ends.
-  ruler.style.setProperty('--at', `${(input.value / input.max) * 100}%`);
-  one('output', ruler).textContent = input.value;
-}
-/** Where someone puts the pointer on the ruler is where the window should end, whatever a slider thinks. */
-function slideTo(event) {
-  const input = event.currentTarget;
-  const {left, width} = input.getBoundingClientRect();
-  input.value = Math.round(((event.clientX - left) / width) * input.max);
-  input.dispatchEvent(new Event('input', {bubbles: true}));
-}
-for (const input of all('.ruler input')) {
-  // A phone has room for fewer columns before the text gets too small.
-  if (innerWidth < 700) Object.assign(input, {max: 64, value: 48});
-  const [demo] = demos.filter(({element}) => 'ruler' in element.dataset);
-  demo.element.dataset.most = input.max;
-  demo.element.dataset.columns = input.value;
-  showRuler(input);
-  input.addEventListener('pointerdown', event => {
-    event.preventDefault();
-    input.focus({preventScroll: true});
-    input.setPointerCapture(event.pointerId);
-    slideTo(event);
-  });
-  input.addEventListener('pointermove', event => input.hasPointerCapture(event.pointerId) && slideTo(event));
+// --- the window someone pulls at ---
+
+const showEdge = input => {
+  one('output', input.closest('.edge')).textContent = input.value;
+};
+for (const input of all('[name="edge"]')) {
+  const stand = input.closest('.edge');
+  // A phone has room for fewer columns before the text gets too small. home.css says how many.
+  const most = Number(getComputedStyle(stand).getPropertyValue('--top')) || input.max;
+  if (most < input.max) Object.assign(input, {max: most, value: most - 4});
+  Object.assign(one('.demo', stand).dataset, {most: input.max, columns: input.value});
+  for (const mark of all('.rule span', stand)) mark.hidden = Number(mark.textContent) > input.max;
+  showEdge(input);
 }
 
 // --- buttons ---
@@ -413,6 +414,8 @@ find.addEventListener('click', event => event.target === find && find.close());
 
 const showStill = () => {
   for (const button of all('[data-do="still"]')) button.setAttribute('aria-pressed', String(isStill));
+  page.toggleAttribute('data-still', isStill);
+  document.dispatchEvent(new Event('still'));
 };
 const jobs = {
   theme: nextTheme,
@@ -486,11 +489,16 @@ addEventListener('click', ({target}) => {
   const button = target.closest?.('button');
   if (!button) return;
   if ('copy' in button.dataset) copyBeside(button);
-  else if (button.dataset.key) demoIn(button.closest('.stage') ?? button.closest('article'))?.press(button.dataset.key);
-  else jobs[button.dataset.do]?.();
+  else if (button.dataset.cap === 'ctrl') button.toggleAttribute('data-down');
+  else if (button.dataset.key) {
+    // A mouse presses one key at a time, so ctrl stays down until the next one.
+    const ctrl = one('.cap[data-down]');
+    delete ctrl?.dataset.down;
+    demoIn(button.closest('.stage') ?? button.closest('.hands') ?? button.closest('article'))?.press(`${ctrl ? 'ctrl+' : ''}${button.dataset.key}`);
+  } else jobs[button.dataset.do]?.();
 });
 // A press on a key of the page must not take the keys away from the part.
-addEventListener('pointerdown', event => event.target.closest?.('.key') && event.preventDefault());
+addEventListener('pointerdown', event => event.target.closest?.('[data-key], .cap') && event.preventDefault());
 
 addEventListener('keydown', event => {
   const {key, target} = event;

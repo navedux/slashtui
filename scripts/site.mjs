@@ -10,7 +10,8 @@ import {themes} from '../packages/demo/dist/packages/demo/src/themes.js';
 import {buildLive} from './live.mjs';
 import {icon} from './logo.mjs';
 import {buildPages, writePages} from './pages.mjs';
-import {addressOf, changelogPage, guidePage, homePage, notFound, partPage, partsPage} from './site-pages.mjs';
+import {homePage} from './site-home.mjs';
+import {addressOf, changelogPage, guidePage, notFound, partPage, partsPage} from './site-pages.mjs';
 
 const root = join(import.meta.dirname, '..');
 const clips = join(root, 'apps/docs/clips');
@@ -25,16 +26,16 @@ function themeStyles() {
   const all = themes.map(theme => {
     const side = theme.name === 'paper' ? 'light' : 'dark';
     const {background, text} = theme.window[side];
-    // High contrast has bold and inverse in the place of colours.
-    const colors = Object.entries(theme[side]).map(([role, [color]]) => {
-      if (String(color).startsWith('#')) return [role, color];
-      return [role, role === 'track' ? 'color-mix(in srgb, var(--text) 45%, var(--ground))' : role.startsWith('on') ? 'var(--ground)' : !isBand(role) || /^(?:accent|selection)Band$/.test(role) ? 'var(--text)' : 'transparent'];
-    });
+    // High contrast has bold and inverse in the place of colours. A picture of another theme needs greys for it, or words would be as bright as what's under them.
+    const grey = share => `color-mix(in srgb, var(--text) ${share}%, var(--ground))`;
+    const plain = {track: grey(45), selectionBand: grey(25), accentBand: 'var(--text)', onAccent: 'var(--ground)'};
+    const colors = Object.entries(theme[side]).map(([role, [color]]) => [role, String(color).startsWith('#') ? color : plain[role] ?? (isBand(role) ? 'transparent' : 'var(--text)')]);
     const own = {ground: background, ...Object.fromEntries(colors), text, own: `${Object.fromEntries(colors).accentBand}`};
     return `[data-theme="${theme.name}"]{color-scheme:${side};${Object.entries(own).map(([name, color]) => `--${name}:${color}`).join(';')}}`;
   });
   const roles = Object.keys(themes[0].dark).filter(role => role !== 'text');
-  return [...all, ...roles.map(role => (isBand(role) ? `.b-${role}{background:var(--${role})}` : `.c-${role}{color:var(--${role})}`))].join('\n');
+  // A band is also a text colour: its slanted ends are characters.
+  return [...all, ...roles.map(role => `.c-${role}{color:var(--${role})}${isBand(role) ? `.b-${role}{background:var(--${role})}` : ''}`)].join('\n');
 }
 
 // --- building and showing ---
@@ -63,7 +64,7 @@ export function buildSite(folder = join(root, 'apps/docs/dist'), read = recorded
   // And the Markdown copy of a page says which page it belongs to, so a search shows the page.
   put('_headers', `/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/docs/*.md\n  Link: <${addressOf('/docs/:splat')}>; rel="canonical"\n`);
   // The pictures are the README's, and npm can only show one that's online.
-  for (const file of ['site.js', 'code.js', 'copy.js', 'tube.js', 'waitlist.js', 'readme-dark.svg', 'readme-light.svg', 'share.png']) copyFileSync(join(root, 'apps/docs/site', file), join(folder, file));
+  for (const file of ['home.css', 'home.js', 'site.js', 'code.js', 'copy.js', 'tube.js', 'waitlist.js', 'readme-dark.svg', 'readme-light.svg', 'share.png']) copyFileSync(join(root, 'apps/docs/site', file), join(folder, file));
   return all;
 }
 
